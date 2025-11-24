@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
-import heroProduct from "@/assets/hero-product.png";
+import { SimpleAnimation } from "@/components/SimpleAnimation";
 
 export const Hero = () => {
   return (
@@ -38,15 +38,9 @@ export const Hero = () => {
             </div>
           </div>
           
-          {/* Right: Product Image */}
+          {/* Right: Animation */}
           <div className="relative animate-slide-in-right">
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl hover-lift">
-              <img 
-                src={heroProduct} 
-                alt="TikTok Analysis Chrome Extension Interface"
-                className="w-full h-auto"
-              />
-            </div>
+            <SimpleAnimation />
           </div>
         </div>
       </div>

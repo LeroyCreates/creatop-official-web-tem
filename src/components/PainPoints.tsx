@@ -9,7 +9,7 @@ const painPoints = [
   },
   {
     icon: Target,
-    title: "靠运气爆款？",
+    title: "靠运气做爆款？",
     description: "不懂爆款背后的逻辑，盲目模仿效果差。流量忽高忽低，始终找不到稳定出单的方法。",
   },
   {

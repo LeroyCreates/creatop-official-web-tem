@@ -6,8 +6,8 @@ import featureLibrary from "@/assets/feature-library.png";
 const features = [
   {
     icon: BarChart3,
-    title: "01. AI 深度拆解爆款",
-    subtitle: "看懂爆款背后的卖货逻辑",
+    title: "AI 深度拆解爆款",
+    subtitle: "",
     points: [
       "一键提取视频的脚本结构。精准识别黄金前3秒、痛点引入和成交话术,帮你快速掌握热门视频的成功公式。",
     ],
@@ -18,8 +18,8 @@ const features = [
   },
   {
     icon: FileText,
-    title: "02. 撰写高转化脚本",
-    subtitle: "上传产品,复用爆款框架",
+    title: "撰写高转化脚本",
+    subtitle: "",
     points: [
       "选中一个热门视频框架,填入你的产品信息,30秒生成可直接拍摄的带货文案。",
     ],
@@ -30,8 +30,8 @@ const features = [
   },
   {
     icon: FolderOpen,
-    title: "03. 收集沉淀灵感素材",
-    subtitle: "搭建你的专属创意资产库",
+    title: "收集沉淀灵感素材",
+    subtitle: "",
     points: [
       "一键收藏高播放量的带货素材、脚本支持分类管理和随时调用。彻底告别\"找素材难\"的困扰,随时激发创作灵感。",
     ],
@@ -219,7 +219,9 @@ export const Features = () => {
                 
                 <div>
                   <h3 className="text-4xl font-bold mb-3">{feature.title}</h3>
-                  <p className="text-xl text-muted-foreground">{feature.subtitle}</p>
+                  {feature.subtitle && (
+                    <p className="text-xl text-muted-foreground">{feature.subtitle}</p>
+                  )}
                 </div>
                 
                 <ul className="space-y-4">

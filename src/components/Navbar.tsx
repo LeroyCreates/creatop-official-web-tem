@@ -54,6 +54,12 @@ export const Navbar = () => {
               核心功能
             </button>
             <button
+              onClick={() => scrollToSection("testimonials")}
+              className="text-foreground/80 hover:text-foreground transition-colors"
+            >
+              用户评价
+            </button>
+            <button
               onClick={() => scrollToSection("pricing")}
               className="text-foreground/80 hover:text-foreground transition-colors"
             >

@@ -12,12 +12,12 @@ export const Hero = () => {
           {/* Left: Content */}
           <div className="animate-fade-in space-y-8">
             <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
-              让爆款从碰运气变成可复制
+              让爆款从这里开始
             </h1>
             
             <div className="space-y-4">
               <p className="text-xl lg:text-2xl text-muted-foreground">
-                拆解爆款逻辑，一键生成高转化脚本
+                拆解爆款内容逻辑，一键生成高转化脚本，多维检测违禁词，生产能卖货的好内容
               </p>
             </div>
             

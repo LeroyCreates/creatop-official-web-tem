@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
-import { SimpleAnimation } from "@/components/SimpleAnimation";
+import heroPluginDemo from "@/assets/hero-plugin-demo.png";
 
 export const Hero = () => {
   return (
@@ -38,9 +38,29 @@ export const Hero = () => {
             </div>
           </div>
           
-          {/* Right: Animation */}
+          {/* Right: Plugin Demo */}
           <div className="relative animate-slide-in-right">
-            <SimpleAnimation />
+            <div className="relative rounded-xl overflow-hidden shadow-2xl border border-border/50">
+              <img 
+                src={heroPluginDemo} 
+                alt="插件界面示意" 
+                className="w-full h-auto"
+                style={{
+                  filter: 'blur(0px)',
+                }}
+              />
+              {/* Blur overlay for text areas */}
+              <div className="absolute inset-0 pointer-events-none">
+                {/* Right side text panel blur */}
+                <div className="absolute top-[15%] right-0 w-[45%] h-[70%] backdrop-blur-md bg-background/10" />
+                {/* Left side video info blur */}
+                <div className="absolute top-[60%] left-0 w-[50%] h-[35%] backdrop-blur-sm bg-background/5" />
+              </div>
+              {/* Watermark */}
+              <div className="absolute bottom-4 right-4 px-3 py-1.5 bg-black/60 backdrop-blur-sm text-white text-xs rounded-md border border-white/20">
+                界面示意图
+              </div>
+            </div>
           </div>
         </div>
       </div>

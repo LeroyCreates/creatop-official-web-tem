@@ -75,11 +75,7 @@ export const Pricing = () => {
           {plans.map((plan, index) => (
             <Card 
               key={index}
-              className={`p-8 relative transition-all hover:shadow-xl hover:border-primary/50 ${
-                plan.highlighted 
-                  ? "border-primary border-2 shadow-xl md:-mt-4 md:mb-4" 
-                  : "border-border hover:border-primary"
-              }`}
+              className="p-8 relative transition-all hover:shadow-xl hover:border-primary/50 border-border hover:border-primary"
             >
               {plan.badge && (
                 <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary">

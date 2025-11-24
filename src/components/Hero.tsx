@@ -17,7 +17,7 @@ export const Hero = () => {
             
             <div className="space-y-4">
               <p className="text-xl lg:text-2xl text-muted-foreground">
-                Creatop 拆解爆款逻辑，一键生成高转化脚本，高效打造能出单的带货内容
+                拆解爆款逻辑，一键生成高转化脚本
               </p>
             </div>
             

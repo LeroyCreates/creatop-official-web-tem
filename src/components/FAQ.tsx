@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     question: "免费版额度用完后怎么办？",
-    answer: "免费版的 3 次分析额度用完后，您可以在插件内随时订阅 Standard 或 Professional 计划",
+    answer: "免费版的额度用完后，您可以在插件内随时订阅 Standard 或 Professional 计划",
   },
   {
     question: "支持哪些语言的脚本生成？",

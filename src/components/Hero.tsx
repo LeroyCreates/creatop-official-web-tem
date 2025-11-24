@@ -12,12 +12,12 @@ export const Hero = () => {
           {/* Left: Content */}
           <div className="animate-fade-in space-y-8">
             <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
-              让爆款视频，从碰运气变成可复制
+              让爆款从碰运气变成可复制
             </h1>
             
             <div className="space-y-4">
               <p className="text-xl lg:text-2xl text-muted-foreground">
-                拆解爆款逻辑，一键生成高转化脚本，Creatop 帮你高效打造能出单的带货内容
+                Creatop 拆解爆款逻辑，一键生成高转化脚本，高效打造能出单的带货内容
               </p>
             </div>
             
@@ -33,7 +33,7 @@ export const Hero = () => {
                 <div className="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center">
                   <span className="text-success text-xs">✓</span>
                 </div>
-                <span>已为卖家生成 50,00+ 条高转化带货脚本</span>
+                <span>已为卖家生成 5,000+ 条高转化带货脚本</span>
               </div>
             </div>
           </div>

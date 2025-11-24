@@ -1,20 +1,20 @@
 import { Card } from "@/components/ui/card";
-import { Search, Clock, TrendingDown } from "lucide-react";
+import { Lightbulb, Target, TrendingUp } from "lucide-react";
 
 const painPoints = [
   {
-    icon: Search,
-    title: "憋不出脚本，每天盯着屏幕发愁？",
+    icon: Lightbulb,
+    title: "缺乏灵感？",
     description: "刷几小时视频也找不到灵感，看着竞品爆单，自己连开头第一句话都憋不出来。",
   },
   {
-    icon: Clock,
-    title: "偶尔爆一条靠运气，下一条还是没流量？",
+    icon: Target,
+    title: "靠运气爆款？",
     description: "不懂爆款背后的逻辑，盲目模仿效果差。流量忽高忽低，始终找不到稳定出单的方法。",
   },
   {
-    icon: TrendingDown,
-    title: "视频播放量不错，但就是没人买货？",
+    icon: TrendingUp,
+    title: "有流量无转化？",
     description: "视频拍得很美却不出单？因为不懂用户的购买心理和成交逻辑，白白浪费了拍摄成本和流量。",
   },
 ];
@@ -23,12 +23,9 @@ export const PainPoints = () => {
   return (
     <section className="py-24 bg-muted/30">
       <div className="container mx-auto px-6 lg:px-20">
-        <h2 className="text-4xl lg:text-5xl font-bold text-center mb-4">
+        <h2 className="text-4xl lg:text-5xl font-bold text-center mb-16">
           做 TikTok 带货，你是否也陷入了这些死循环？
         </h2>
-        <p className="text-center text-muted-foreground text-lg mb-16">
-          别担心，Creatop 用 AI 帮你打破这些僵局。
-        </p>
         
         <div className="grid md:grid-cols-3 gap-8">
           {painPoints.map((point, index) => (

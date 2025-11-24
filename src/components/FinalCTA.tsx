@@ -20,10 +20,6 @@ export const FinalCTA = () => {
           <Download className="mr-3 h-6 w-6" />
           <div className="font-bold">立即免费安装插件</div>
         </Button>
-        
-        <div className="mt-12 text-white/90 text-lg">
-          <span>✓ 已为卖家生成 50,00+ 条高转化带货脚本</span>
-        </div>
       </div>
     </section>
   );

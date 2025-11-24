@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
-import { SimpleAnimation } from "@/components/SimpleAnimation";
+import heroAnimation from "@/assets/hero-animation.png";
 
 export const Hero = () => {
   return (
@@ -38,9 +38,13 @@ export const Hero = () => {
             </div>
           </div>
           
-          {/* Right: Animation */}
+          {/* Right: Product Image */}
           <div className="relative animate-slide-in-right">
-            <SimpleAnimation />
+            <img 
+              src={heroAnimation} 
+              alt="产品界面展示" 
+              className="w-full h-auto rounded-2xl shadow-2xl"
+            />
           </div>
         </div>
       </div>

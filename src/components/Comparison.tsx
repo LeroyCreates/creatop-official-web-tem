@@ -1,17 +1,17 @@
 import { Card } from "@/components/ui/card";
-import { Sparkles, TrendingUp, DollarSign } from "lucide-react";
+import { Zap, Layers, Gem } from "lucide-react";
 
 const advantages = [
   {
-    icon: Sparkles,
+    icon: Zap,
     title: "基于深度拆解的爆款逻辑，生成比通用 AI 更懂带货的高转化脚本。",
   },
   {
-    icon: TrendingUp,
+    icon: Layers,
     title: "将爆款转化为清晰的脚本公式，为每一次创作提供成功的参考框架。",
   },
   {
-    icon: DollarSign,
+    icon: Gem,
     title: "每月仅需几十美金，即可拥有 7x24 小时待命的资深编导。",
   },
 ];

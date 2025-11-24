@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 217 33% 17%;
+    
+    --card: 0 0% 100%;
+    --card-foreground: 217 33% 17%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 217 33% 17%;
+    
+    /* Primary purple - main brand color */
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 262 83% 68%;
+    
+    /* Secondary gray */
+    --secondary: 217 19% 35%;
+    --secondary-foreground: 0 0% 100%;
+    
+    /* Muted backgrounds */
+    --muted: 210 40% 96%;
+    --muted-foreground: 217 19% 46%;
+    
+    /* Accent colors */
+    --accent: 328 86% 70%;
+    --accent-foreground: 0 0% 100%;
+    
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 262 83% 58%;
+    
+    --radius: 0.75rem;
+    
+    /* Custom design tokens */
+    --hero-gradient: linear-gradient(135deg, hsl(262, 83%, 58%) 0%, hsl(328, 86%, 70%) 100%);
+    --subtle-bg: 210 40% 98%;
+    --section-spacing: 6rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+}
+
+@layer utilities {
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+  
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(262, 83%, 58%) 0%, hsl(328, 86%, 70%) 100%);
+  }
+  
+  .gradient-subtle {
+    background: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(210, 40%, 98%) 100%);
+  }
+
+  /* 3D perspective and transform styles */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+
+  .hover-tilt-card {
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .group:hover .hover-tilt-card {
+    transform: rotateX(2deg) rotateY(-2deg);
+  }
+
+  /* Z-axis layer control for depth effect */
+  .layer-1 {
+    transition: transform 0.5s;
+    transform: translateZ(0px);
+  }
+
+  .layer-2 {
+    transition: transform 0.5s;
+    transform: translateZ(20px);
+  }
+
+  .layer-3 {
+    transition: transform 0.5s;
+    transform: translateZ(40px);
+  }
+
+  .group:hover .layer-2 {
+    transform: translateZ(30px) translateY(-5px);
+  }
+
+  .group:hover .layer-3 {
+    transform: translateZ(60px) translateY(-10px);
+  }
+
+  /* Floating animation for feature images */
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+}

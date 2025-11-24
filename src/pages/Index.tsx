@@ -20,7 +20,9 @@ const Index = () => {
       <div id="features">
         <Features />
       </div>
-      <UseCases />
+      <div id="testimonials">
+        <UseCases />
+      </div>
       <Comparison />
       <div id="pricing">
         <Pricing />

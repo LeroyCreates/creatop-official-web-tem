@@ -89,10 +89,10 @@ export const translations = {
       features: "Features",
       testimonials: "Testimonials",
       pricing: "Pricing",
-      cta: "Add to Chrome - It's Free"
+      cta: "Add to Chrome"
     },
     hero: {
-      title: "Where Viral Content Begins",
+      title: "Viral Content Starts Here",
       subtitle: "Crack the viral code. Generate winning scripts. Avoid shadowbans. All in one click.",
       cta: "Add to Chrome - It's Free",
       achievement: "Powering 5,000+ viral scripts — and counting."
@@ -100,14 +100,14 @@ export const translations = {
     painPoints: {
       title: "Struggling with TikTok Commerce?",
       items: [
-        { title: "Stuck in doomscrolling?", description: "" },
-        { title: "Stop relying on luck.", description: "Turn content into a science, not a guessing game." },
+        { title: "Stuck in doomscrolling?", description: "Hours wasted. Zero ideas." },
+        { title: "Playing the guessing game?", description: "Turn content into a science." },
         { title: "Views without sales?", description: "You're leaving money on the table." }
       ]
     },
     features: {
       title: "Complete TikTok Commerce Solution",
-      subtitle: "Deep Analysis · Script Writing · Asset Management — Every step optimized",
+      subtitle: "Video Analysis · Script Writing · Asset Management — Every step optimized",
       items: [
         { title: "AI-Powered Viral Analysis", points: ["Spot the 'Golden 3 Seconds' instantly."] },
         { title: "High-Converting Scripts", points: ["From product link to shoot-ready script in seconds."] },

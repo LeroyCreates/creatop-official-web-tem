@@ -14,7 +14,7 @@ export const Hero = () => {
         <div className="grid lg:grid-cols-[1.2fr,1fr] gap-12 items-center">
           {/* Left: Content */}
           <div className="animate-fade-in space-y-8">
-            <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
+            <h1 className="text-3xl lg:text-5xl font-bold leading-tight whitespace-nowrap">
               {t.hero.title}
             </h1>
             

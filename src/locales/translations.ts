@@ -89,33 +89,33 @@ export const translations = {
       features: "Features",
       testimonials: "Testimonials",
       pricing: "Pricing",
-      cta: "Install Free"
+      cta: "Add to Chrome - It's Free"
     },
     hero: {
       title: "Where Viral Content Begins",
-      subtitle: "Decode viral content logic, generate high-converting scripts instantly, and detect prohibited words. Create content that sells.",
-      cta: "Install Free",
-      achievement: "Generated 5,000+ high-converting scripts"
+      subtitle: "Crack the viral code. Generate winning scripts. Avoid shadowbans. All in one click.",
+      cta: "Add to Chrome - It's Free",
+      achievement: "Powering 5,000+ viral scripts — and counting."
     },
     painPoints: {
       title: "Struggling with TikTok Commerce?",
       items: [
-        { title: "No Inspiration?", description: "Spend hours scrolling without ideas. Watch competitors succeed while you struggle with the first sentence." },
-        { title: "Relying on Luck?", description: "Don't understand what makes content viral. Random results with no consistent strategy." },
-        { title: "Traffic but No Sales?", description: "Beautiful videos that don't convert? Missing buyer psychology wastes production costs and traffic." }
+        { title: "Stuck in doomscrolling?", description: "" },
+        { title: "Stop relying on luck.", description: "Turn content into a science, not a guessing game." },
+        { title: "Views without sales?", description: "You're leaving money on the table." }
       ]
     },
     features: {
       title: "Complete TikTok Commerce Solution",
       subtitle: "Deep Analysis · Script Writing · Asset Management — Every step optimized",
       items: [
-        { title: "AI-Powered Viral Analysis", points: ["Extract script structure instantly. Identify golden 3-second hooks and conversion tactics."] },
-        { title: "High-Converting Scripts", points: ["Select viral frameworks, add product details, generate shoot-ready copy in 30 seconds."] },
-        { title: "Organize Creative Assets", points: ["Save high-performing content with one click. Never struggle finding inspiration again."] }
+        { title: "AI-Powered Viral Analysis", points: ["Spot the 'Golden 3 Seconds' instantly."] },
+        { title: "High-Converting Scripts", points: ["From product link to shoot-ready script in seconds."] },
+        { title: "Organize Creative Assets", points: ["Build your inspiration library. Never start from a blank page again."] }
       ]
     },
     testimonials: {
-      title: "What Users Say About Creatop",
+      title: "Loved by Creators. Trusted by Sellers.",
       subtitle: "Brands and creators find growth solutions here",
       items: [
         { name: "Alex", role: "Cross-Border Tech Seller", quote: "Manual analysis took 2+ hours per video. With Creatop, I decode viral logic in minutes. Script output increased 10x.", tags: ["10x Faster Scripts", "80% Cost Reduction"] },
@@ -125,9 +125,9 @@ export const translations = {
     comparison: {
       title: "Why Choose Creatop",
       items: [
-        "Deep analysis creates scripts smarter than generic AI—built for commerce.",
+        "Generic AI guesses. Creatop knows. Built strictly for TikTok commerce.",
         "Transform viral content into clear formulas for consistent success.",
-        "Get a 24/7 expert scriptwriter for just tens of dollars monthly."
+        "Your 24/7 Viral Expert. For less than the cost of a lunch."
       ]
     },
     pricing: {
@@ -153,14 +153,14 @@ export const translations = {
     faq: {
       title: "FAQ",
       items: [
-        { question: "Do I need to register?", answer: "No complex registration. Install the Chrome extension and sign in with Google instantly." },
+        { question: "Do I need to register?", answer: "Frictionless Setup. Install, sign in with Google, and go." },
         { question: "What after free credits?", answer: "Upgrade to Standard or Professional anytime from the extension." },
         { question: "Which languages supported?", answer: "Creatop supports major languages including English, Spanish, Indonesian, Thai for global TikTok markets." }
       ]
     },
     finalCTA: {
-      title: "Ready to Create Your Next Viral Hit?",
-      cta: "Install Free Now"
+      title: "Your next viral hit is one click away.",
+      cta: "Add to Chrome - It's Free"
     },
     footer: {
       copyright: "© 2025 Razestar Tech. All rights reserved.",

@@ -8,10 +8,10 @@ export const UseCases = () => {
   return (
     <section className="py-24 bg-gradient-to-b from-background to-muted/30">
       <div className="container mx-auto px-6 lg:px-20">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-            {t.testimonials.title}
-          </h2>
+      <div className="text-center mb-16">
+        <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+          {t.testimonials.title}
+        </h2>
           <p className="text-xl text-muted-foreground">
             {t.testimonials.subtitle}
           </p>

@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -73,7 +72,6 @@ export const Navbar = () => {
           <div className="flex items-center gap-4">
             <LanguageSwitcher />
             <Button className="shadow-lg hover:shadow-xl transition-all">
-              <Download className="mr-2 h-4 w-4" />
               {t.navbar.cta}
             </Button>
           </div>

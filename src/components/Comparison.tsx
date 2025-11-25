@@ -1,34 +1,24 @@
 import { Card } from "@/components/ui/card";
 import { Zap, Layers, Gem } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const advantages = [
-  {
-    icon: Zap,
-    title: "基于深度拆解的爆款逻辑，生成比通用 AI 更懂带货的高转化脚本。",
-  },
-  {
-    icon: Layers,
-    title: "将爆款转化为清晰的脚本公式，为每一次创作提供成功的参考框架。",
-  },
-  {
-    icon: Gem,
-    title: "每月仅需几十美金，即可拥有 7x24 小时待命的资深编导。",
-  },
-];
+const icons = [Zap, Layers, Gem];
 
 export const Comparison = () => {
+  const { t } = useLanguage();
+  
   return (
     <section className="py-24 bg-muted/20">
       <div className="container mx-auto px-6 lg:px-20">
         <div className="text-center mb-16">
           <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-            为什么众多卖家、达人选择 Creatop？
+            {t.comparison.title}
           </h2>
         </div>
         
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {advantages.map((advantage, index) => {
-            const Icon = advantage.icon;
+          {t.comparison.items.map((item, index) => {
+            const Icon = icons[index];
             return (
               <Card 
                 key={index}
@@ -39,7 +29,7 @@ export const Comparison = () => {
                     <Icon className="w-8 h-8 text-primary" />
                   </div>
                   <p className="text-lg leading-relaxed text-foreground/90">
-                    {advantage.title}
+                    {item}
                   </p>
                 </div>
               </Card>

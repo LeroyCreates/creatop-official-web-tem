@@ -27,7 +27,7 @@ export const Pricing = () => {
     },
     {
       name: "Standard",
-      period: "30天 | 3000 " + (t.pricing.credits || "积分"),
+      period: (t.pricing.days || "30天") + " | 3000 " + (t.pricing.credits || "积分"),
       price: "$16.99",
       originalPrice: "$19.99",
       badge: t.pricing.bestValue,
@@ -47,7 +47,7 @@ export const Pricing = () => {
     },
     {
       name: "Professional",
-      period: "30天 | 12000 " + (t.pricing.credits || "积分"),
+      period: (t.pricing.days || "30天") + " | 12000 " + (t.pricing.credits || "积分"),
       price: "$49.99",
       originalPrice: "$59.99",
       description: "",

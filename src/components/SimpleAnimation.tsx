@@ -1,32 +1,34 @@
 import { useEffect, useState } from "react";
 import { Search, Sparkles, Shield } from "lucide-react";
-
-const cards = [
-  {
-    icon: Search,
-    title: "发现爆款视频",
-    description: "一键分析播放量、互动数据",
-    gradient: "from-primary/20 to-primary/5",
-    iconColor: "text-primary",
-  },
-  {
-    icon: Sparkles,
-    title: "AI 生成脚本",
-    description: "复用爆款框架，快速创作",
-    gradient: "from-pink-500/20 to-pink-500/5",
-    iconColor: "text-pink-500",
-  },
-  {
-    icon: Shield,
-    title: "智能合规检测",
-    description: "自动识别并替换违禁词",
-    gradient: "from-blue-500/20 to-blue-500/5",
-    iconColor: "text-blue-500",
-  },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const SimpleAnimation = () => {
+  const { t } = useLanguage();
   const [currentCard, setCurrentCard] = useState(0);
+
+  const cards = [
+    {
+      icon: Search,
+      title: t.simpleAnimation.cards[0].title,
+      description: t.simpleAnimation.cards[0].description,
+      gradient: "from-primary/20 to-primary/5",
+      iconColor: "text-primary",
+    },
+    {
+      icon: Sparkles,
+      title: t.simpleAnimation.cards[1].title,
+      description: t.simpleAnimation.cards[1].description,
+      gradient: "from-pink-500/20 to-pink-500/5",
+      iconColor: "text-pink-500",
+    },
+    {
+      icon: Shield,
+      title: t.simpleAnimation.cards[2].title,
+      description: t.simpleAnimation.cards[2].description,
+      gradient: "from-blue-500/20 to-blue-500/5",
+      iconColor: "text-blue-500",
+    },
+  ];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -34,7 +36,7 @@ export const SimpleAnimation = () => {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [cards.length]);
 
   const card = cards[currentCard];
   const Icon = card.icon;

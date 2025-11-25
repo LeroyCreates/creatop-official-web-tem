@@ -2,10 +2,13 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
 
 export const Navbar = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -30,6 +33,20 @@ export const Navbar = () => {
     }
   };
 
+  const handleNavClick = (sectionId: string) => {
+    if (location.pathname !== '/') {
+      // 如果不在首页，先跳转到首页
+      navigate('/');
+      // 等待页面加载后滚动
+      setTimeout(() => {
+        scrollToSection(sectionId);
+      }, 100);
+    } else {
+      // 如果在首页，直接滚动
+      scrollToSection(sectionId);
+    }
+  };
+
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -41,28 +58,28 @@ export const Navbar = () => {
       <div className="container mx-auto px-6 lg:px-20">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <div className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
             <img src={logo} alt="Creatop.AI" className="w-10 h-10 object-contain" />
             <span className="text-xl font-bold">Creatop.AI</span>
-          </div>
+          </Link>
 
           {/* Navigation Links */}
           <div className="hidden md:flex items-center gap-8">
             <button
-              onClick={() => scrollToSection("features")}
-              className="text-foreground/80 hover:text-foreground transition-colors"
+              onClick={() => handleNavClick("features")}
+              className="text-foreground/80 hover:text-foreground transition-colors cursor-pointer"
             >
               {t.navbar.features}
             </button>
             <button
-              onClick={() => scrollToSection("testimonials")}
-              className="text-foreground/80 hover:text-foreground transition-colors"
+              onClick={() => handleNavClick("testimonials")}
+              className="text-foreground/80 hover:text-foreground transition-colors cursor-pointer"
             >
               {t.navbar.testimonials}
             </button>
             <button
-              onClick={() => scrollToSection("pricing")}
-              className="text-foreground/80 hover:text-foreground transition-colors"
+              onClick={() => handleNavClick("pricing")}
+              className="text-foreground/80 hover:text-foreground transition-colors cursor-pointer"
             >
               {t.navbar.pricing}
             </button>

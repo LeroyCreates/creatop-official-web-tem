@@ -47,7 +47,7 @@ export const Pricing = () => {
     },
     {
       name: "Professional",
-      period: (t.pricing.days || "30天") + " | 12000 " + (t.pricing.credits || "积分"),
+      period: (t.pricing.days || "30天") + " | 8000 " + (t.pricing.credits || "积分"),
       price: "$49.99",
       originalPrice: "$59.99",
       description: "",

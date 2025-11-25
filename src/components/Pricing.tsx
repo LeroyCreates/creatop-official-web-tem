@@ -2,72 +2,76 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const plans = [
-  {
-    name: "Free",
-    period: "60 积分",
-    price: "$0",
-    description: "",
-    features: [
-      { text: "智能视频分析 (3次/月)", included: true },
-      { text: "视频与音乐下载", included: true },
-      { text: "100个素材库存储额度", included: true },
-      { text: "数据查看与导出", included: true },
-      { text: "AI脚本生成", included: false },
-      { text: "违禁词检测", included: false },
-    ],
-    cta: "立即使用",
-    highlighted: false,
-  },
-  {
-    name: "Standard",
-    period: "30天 | 3000 积分",
-    price: "$16.99",
-    originalPrice: "$19.99",
-    badge: "性价比最高",
-    description: "解锁全部核心功能，性价比最高",
-    note: "适合：个人创作者、小型工作室",
-    features: [
-      { text: "智能视频分析 (100次/月)", included: true },
-      { text: "视频与音乐下载", included: true },
-      { text: "1000个素材库存储额度", included: true },
-      { text: "数据查看与导出", included: true },
-      { text: "AI脚本生成", included: true },
-      { text: "违禁词检测", included: true },
-      { text: "Excel数据导出", included: true },
-    ],
-    cta: "立即使用",
-    highlighted: true,
-  },
-  {
-    name: "Professional",
-    period: "30天 | 12000 积分",
-    price: "$49.99",
-    originalPrice: "$59.99",
-    description: "",
-    note: "适合：MCN机构、专业团队",
-    features: [
-      { text: "智能视频分析 (400次/月)", included: true },
-      { text: "视频与音乐下载", included: true },
-      { text: "10000个素材库存储额度", included: true },
-      { text: "数据查看与导出", included: true },
-      { text: "AI脚本生成", included: true },
-      { text: "违禁词检测", included: true },
-      { text: "脚本分享功能", included: true },
-    ],
-    cta: "立即使用",
-    highlighted: false,
-  },
-];
 
 export const Pricing = () => {
+  const { t } = useLanguage();
+  
+  const plans = [
+    {
+      name: "Free",
+      period: "60 " + (t.pricing.credits || "积分"),
+      price: "$0",
+      description: "",
+      features: [
+        { text: t.pricing.features.analysis + " (3/月)", included: true },
+        { text: t.pricing.features.download, included: true },
+        { text: "100 " + t.pricing.features.storage, included: true },
+        { text: t.pricing.features.dataExport, included: true },
+        { text: t.pricing.features.scriptGen, included: false },
+        { text: t.pricing.features.prohibited, included: false },
+      ],
+      cta: t.pricing.cta,
+      highlighted: false,
+    },
+    {
+      name: "Standard",
+      period: "30天 | 3000 " + (t.pricing.credits || "积分"),
+      price: "$16.99",
+      originalPrice: "$19.99",
+      badge: t.pricing.bestValue,
+      description: t.pricing.standardDesc || "解锁全部核心功能，性价比最高",
+      note: t.pricing.suitFor + (t.pricing.standardNote || "个人创作者、小型工作室"),
+      features: [
+        { text: t.pricing.features.analysis + " (100/月)", included: true },
+        { text: t.pricing.features.download, included: true },
+        { text: "1000 " + t.pricing.features.storage, included: true },
+        { text: t.pricing.features.dataExport, included: true },
+        { text: t.pricing.features.scriptGen, included: true },
+        { text: t.pricing.features.prohibited, included: true },
+        { text: t.pricing.features.excelExport, included: true },
+      ],
+      cta: t.pricing.cta,
+      highlighted: true,
+    },
+    {
+      name: "Professional",
+      period: "30天 | 12000 " + (t.pricing.credits || "积分"),
+      price: "$49.99",
+      originalPrice: "$59.99",
+      description: "",
+      note: t.pricing.suitFor + (t.pricing.professionalNote || "MCN机构、专业团队"),
+      features: [
+        { text: t.pricing.features.analysis + " (400/月)", included: true },
+        { text: t.pricing.features.download, included: true },
+        { text: "10000 " + t.pricing.features.storage, included: true },
+        { text: t.pricing.features.dataExport, included: true },
+        { text: t.pricing.features.scriptGen, included: true },
+        { text: t.pricing.features.prohibited, included: true },
+        { text: t.pricing.features.scriptShare, included: true },
+      ],
+      cta: t.pricing.cta,
+      highlighted: false,
+    },
+  ];
+  
   return (
     <section className="py-24">
       <div className="container mx-auto px-6 lg:px-20">
         <div className="text-center mb-16">
           <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-            选择适合你的计划
+            {t.pricing.title}
           </h2>
         </div>
         

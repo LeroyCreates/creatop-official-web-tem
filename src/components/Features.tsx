@@ -2,45 +2,8 @@ import { BarChart3, FileText, FolderOpen, Check, Play, FileCode, Plus, User } fr
 import featureAnalysis from "@/assets/feature-analysis.png";
 import featureScript from "@/assets/feature-script.png";
 import featureLibrary from "@/assets/feature-library.png";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const features = [
-  {
-    icon: BarChart3,
-    title: "AI 深度拆解爆款",
-    subtitle: "",
-    points: [
-      "一键提取视频的脚本结构。精准识别黄金前3秒、痛点引入和成交话术,帮你快速掌握热门视频的成功公式。",
-    ],
-    image: featureAnalysis,
-    imageAlt: "AI Video Analysis Feature Interface",
-    reverse: false,
-    demoType: "scan",
-  },
-  {
-    icon: FileText,
-    title: "撰写高转化脚本",
-    subtitle: "",
-    points: [
-      "选中一个热门视频框架,填入你的产品信息,30秒生成可直接拍摄的带货文案。",
-    ],
-    image: featureScript,
-    imageAlt: "Script Generation Feature Interface",
-    reverse: true,
-    demoType: "script",
-  },
-  {
-    icon: FolderOpen,
-    title: "收集沉淀灵感素材",
-    subtitle: "",
-    points: [
-      "一键收藏高播放量的带货素材、脚本支持分类管理和随时调用。彻底告别\"找素材难\"的困扰,随时激发创作灵感。",
-    ],
-    image: featureLibrary,
-    imageAlt: "Content Library Feature Interface",
-    reverse: false,
-    demoType: "library",
-  },
-];
 
 const ScanDemo = () => (
   <div className="relative group perspective-1000">
@@ -184,15 +147,50 @@ const LibraryDemo = () => (
 );
 
 export const Features = () => {
+  const { t } = useLanguage();
+  
+  const features = [
+    {
+      icon: BarChart3,
+      title: t.features.items[0].title,
+      subtitle: "",
+      points: t.features.items[0].points,
+      image: featureAnalysis,
+      imageAlt: "AI Video Analysis Feature Interface",
+      reverse: false,
+      demoType: "scan" as const,
+    },
+    {
+      icon: FileText,
+      title: t.features.items[1].title,
+      subtitle: "",
+      points: t.features.items[1].points,
+      image: featureScript,
+      imageAlt: "Script Generation Feature Interface",
+      reverse: true,
+      demoType: "script" as const,
+    },
+    {
+      icon: FolderOpen,
+      title: t.features.items[2].title,
+      subtitle: "",
+      points: t.features.items[2].points,
+      image: featureLibrary,
+      imageAlt: "Content Library Feature Interface",
+      reverse: false,
+      demoType: "library" as const,
+    },
+  ];
+  
   return (
     <section className="py-24">
       <div className="container mx-auto px-6 lg:px-20">
         <div className="text-center mb-20">
           <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-            全方位赋能 TikTok 带货内容制作
+            {t.features.title}
           </h2>
           <p className="text-xl text-muted-foreground">
-            深度拆解 · 撰写脚本 · 素材管理 —— 让每一个环节都更高效
+            {t.features.subtitle}
           </p>
         </div>
         

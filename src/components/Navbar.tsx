@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import logo from "@/assets/logo.png";
 
 export const Navbar = () => {
   const { t } = useLanguage();
@@ -42,9 +43,7 @@ export const Navbar = () => {
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-xl">C</span>
-            </div>
+            <img src={logo} alt="Creatop.AI" className="w-10 h-10 object-contain" />
             <span className="text-xl font-bold">Creatop.AI</span>
           </div>
 

@@ -4,13 +4,14 @@ export const translations = {
       features: "核心功能",
       testimonials: "用户评价",
       pricing: "价格",
-      cta: "免费安装插件"
+      cta: "免费安装"
     },
     hero: {
-      title: "让爆款从这里开始",
-      subtitle: "拆解爆款内容逻辑，一键生成高转化脚本，多维检测违禁词，生产能卖货的好内容",
-      cta: "免费安装插件",
-      achievement: "已为卖家生成 5,000+ 条高转化带货脚本"
+      title: "Creatop.AI",
+      tagline: "Viral Content Starts Here",
+      subtitle: "全方位赋能 TikTok 带货内容制作",
+      cta: "免费安装",
+      achievement: "已帮助 10,000+ 创作者提升内容质量"
     },
     painPoints: {
       title: "做 TikTok 带货，你是否也陷入了这些死循环？",
@@ -85,13 +86,14 @@ export const translations = {
       features: "Features",
       testimonials: "Testimonials",
       pricing: "Pricing",
-      cta: "Install Free"
+      cta: "Install For Free"
     },
     hero: {
-      title: "Where Viral Content Begins",
-      subtitle: "Decode viral content logic, generate high-converting scripts instantly, and detect prohibited words. Create content that sells.",
-      cta: "Install Free",
-      achievement: "Generated 5,000+ high-converting scripts"
+      title: "Creatop.AI",
+      tagline: "Viral Content Starts Here",
+      subtitle: "Empower TikTok Content Creation with Complete Solutions",
+      cta: "Install For Free",
+      achievement: "Helped 10,000+ creators improve content quality"
     },
     painPoints: {
       title: "Struggling with TikTok Commerce?",
@@ -163,7 +165,7 @@ export const translations = {
   },
   "id": {
     navbar: { features: "Fitur", testimonials: "Testimoni", pricing: "Harga", cta: "Instal Gratis" },
-    hero: { title: "Konten Viral Dimulai Di Sini", subtitle: "Analisis logika konten viral, buat skrip berkonversi tinggi, dan deteksi kata terlarang.", cta: "Instal Gratis", achievement: "5,000+ skrip berkonversi tinggi dibuat" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Analisis logika konten viral, buat skrip berkonversi tinggi, dan deteksi kata terlarang.", cta: "Instal Gratis", achievement: "5,000+ skrip berkonversi tinggi dibuat" },
     painPoints: { title: "Tantangan TikTok Commerce?", items: [{ title: "Kehabisan Inspirasi?", description: "Scroll berjam-jam tanpa ide. Lihat kompetitor sukses saat Anda kesulitan." }, { title: "Mengandalkan Keberuntungan?", description: "Tidak paham apa yang membuat konten viral. Hasil tidak konsisten." }, { title: "Traffic Tinggi Tanpa Penjualan?", description: "Video bagus tapi tidak konversi? Kurang memahami psikologi pembeli." }] },
     features: { title: "Solusi Lengkap TikTok Commerce", subtitle: "Analisis Mendalam · Skrip · Manajemen Aset", items: [{ title: "Analisis Viral Bertenaga AI", points: ["Ekstrak struktur skrip instan. Identifikasi 3 detik emas."] }, { title: "Skrip Berkonversi Tinggi", points: ["Pilih framework viral, hasilkan copy siap shoot dalam 30 detik."] }, { title: "Kelola Aset Kreatif", points: ["Simpan konten performa tinggi sekali klik."] }] },
     testimonials: { title: "Apa Kata Pengguna", subtitle: "Brand dan kreator menemukan solusi di sini", items: [{ name: "Alex", role: "Penjual Teknologi", quote: "Analisis manual 2+ jam. Dengan Creatop, skrip meningkat 10x.", tags: ["Skrip 10x Cepat", "Biaya Turun 80%"] }, { name: "Sarah", role: "Influencer Kecantikan", quote: "Creatop mengungkap 3 detik emas. Satu video $3,000+ komisi!", tags: ["$3,000+ Per Video", "Terobosan Traffic"] }] },
@@ -175,7 +177,7 @@ export const translations = {
   },
   "fr": {
     navbar: { features: "Fonctionnalités", testimonials: "Témoignages", pricing: "Tarifs", cta: "Installer" },
-    hero: { title: "Là Où Commence Le Contenu Viral", subtitle: "Décryptez la logique virale, générez des scripts à haute conversion.", cta: "Installer", achievement: "5,000+ scripts générés" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Décryptez la logique virale, générez des scripts à haute conversion.", cta: "Installer", achievement: "5,000+ scripts générés" },
     painPoints: { title: "Difficultés avec TikTok?", items: [{ title: "Manque d'Inspiration?", description: "Des heures de scroll sans idées." }, { title: "Compter sur la Chance?", description: "Résultats aléatoires sans stratégie." }, { title: "Trafic Sans Ventes?", description: "Belles vidéos qui ne convertissent pas?" }] },
     features: { title: "Solution Complète", subtitle: "Analyse · Scripts · Gestion", items: [{ title: "Analyse Virale IA", points: ["Extrayez la structure instantanément."] }, { title: "Scripts Haute Conversion", points: ["Générez du copy en 30 secondes."] }, { title: "Organisez Vos Actifs", points: ["Sauvegardez en un clic."] }] },
     testimonials: { title: "Témoignages", subtitle: "Solutions de croissance", items: [{ name: "Alex", role: "Vendeur Tech", quote: "Avec Creatop, scripts x10.", tags: ["10x Plus Rapides", "Réduction 80%"] }, { name: "Sarah", role: "Influenceuse", quote: "3,000$+ en commissions!", tags: ["3,000$+ par Vidéo", "Percée"] }] },
@@ -187,7 +189,7 @@ export const translations = {
   },
   "ja": {
     navbar: { features: "機能", testimonials: "お客様の声", pricing: "料金", cta: "無料インストール" },
-    hero: { title: "バイラルコンテンツはここから", subtitle: "バイラルロジックを解読し、高コンバージョンスクリプトを生成。", cta: "無料インストール", achievement: "5,000件以上のスクリプト生成" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "バイラルロジックを解読し、高コンバージョンスクリプトを生成。", cta: "無料インストール", achievement: "5,000件以上のスクリプト生成" },
     painPoints: { title: "TikTokで苦労?", items: [{ title: "インスピレーション不足?", description: "何時間もスクロールしてもアイデアなし。" }, { title: "運に頼る?", description: "バイラルの仕組みが分からない。" }, { title: "トラフィックあるのに売れない?", description: "素敵な動画なのにコンバージョンしない?" }] },
     features: { title: "完全ソリューション", subtitle: "分析・スクリプト・管理", items: [{ title: "AI駆動分析", points: ["スクリプト構造を即座に抽出。"] }, { title: "高コンバージョン", points: ["30秒でコピー生成。"] }, { title: "アセット管理", points: ["ワンクリックで保存。"] }] },
     testimonials: { title: "ユーザーの声", subtitle: "成長ソリューション", items: [{ name: "Alex", role: "テック販売者", quote: "Creatopでスクリプト10倍に。", tags: ["10倍速", "コスト80%削減"] }, { name: "Sarah", role: "インフルエンサー", quote: "3,000ドル以上達成!", tags: ["3,000ドル以上", "突破"] }] },
@@ -199,7 +201,7 @@ export const translations = {
   },
   "es": {
     navbar: { features: "Características", testimonials: "Testimonios", pricing: "Precios", cta: "Instalar" },
-    hero: { title: "Donde Comienza Lo Viral", subtitle: "Decodifica la lógica viral y genera scripts de alta conversión.", cta: "Instalar", achievement: "5,000+ scripts generados" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Decodifica la lógica viral y genera scripts de alta conversión.", cta: "Instalar", achievement: "5,000+ scripts generados" },
     painPoints: { title: "¿Problemas con TikTok?", items: [{ title: "¿Sin Inspiración?", description: "Horas navegando sin ideas." }, { title: "¿Confiando en Suerte?", description: "Resultados aleatorios sin estrategia." }, { title: "¿Tráfico Sin Ventas?", description: "Videos hermosos que no convierten?" }] },
     features: { title: "Solución Completa", subtitle: "Análisis · Scripts · Gestión", items: [{ title: "Análisis Viral IA", points: ["Extrae estructura al instante."] }, { title: "Scripts Alta Conversión", points: ["Genera copy en 30 segundos."] }, { title: "Organiza Activos", points: ["Guarda con un clic."] }] },
     testimonials: { title: "Testimonios", subtitle: "Soluciones de crecimiento", items: [{ name: "Alex", role: "Vendedor Tech", quote: "Con Creatop, scripts 10x.", tags: ["10x Rápidos", "Reducción 80%"] }, { name: "Sarah", role: "Influencer", quote: "$3,000+ en comisiones!", tags: ["$3,000+ Por Video", "Avance"] }] },
@@ -211,7 +213,7 @@ export const translations = {
   },
   "de": {
     navbar: { features: "Funktionen", testimonials: "Erfahrungen", pricing: "Preise", cta: "Installieren" },
-    hero: { title: "Wo Viraler Content Beginnt", subtitle: "Entschlüsseln Sie virale Logik und generieren Sie Scripts.", cta: "Installieren", achievement: "5,000+ Scripts generiert" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Entschlüsseln Sie virale Logik und generieren Sie Scripts.", cta: "Installieren", achievement: "5,000+ Scripts generiert" },
     painPoints: { title: "Probleme mit TikTok?", items: [{ title: "Keine Inspiration?", description: "Stundenlang scrollen ohne Ideen." }, { title: "Auf Glück Vertrauen?", description: "Zufällige Ergebnisse ohne Strategie." }, { title: "Traffic Ohne Verkäufe?", description: "Schöne Videos die nicht konvertieren?" }] },
     features: { title: "Komplettlösung", subtitle: "Analyse · Scripts · Management", items: [{ title: "KI-Analyse", points: ["Extrahieren Sie sofort."] }, { title: "Hochkonvertierende Scripts", points: ["Generieren Sie Copy in 30 Sekunden."] }, { title: "Assets Organisieren", points: ["Speichern mit einem Klick."] }] },
     testimonials: { title: "Erfahrungen", subtitle: "Wachstumslösungen", items: [{ name: "Alex", role: "Tech-Verkäufer", quote: "Mit Creatop, Scripts 10x.", tags: ["10x Schneller", "80% Reduktion"] }, { name: "Sarah", role: "Influencerin", quote: "$3,000+ Provisionen!", tags: ["$3,000+ Pro Video", "Durchbruch"] }] },
@@ -223,7 +225,7 @@ export const translations = {
   },
   "pt": {
     navbar: { features: "Recursos", testimonials: "Depoimentos", pricing: "Preços", cta: "Instalar" },
-    hero: { title: "Onde O Viral Começa", subtitle: "Decodifique lógica viral e gere scripts de alta conversão.", cta: "Instalar", achievement: "5,000+ scripts gerados" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Decodifique lógica viral e gere scripts de alta conversão.", cta: "Instalar", achievement: "5,000+ scripts gerados" },
     painPoints: { title: "Dificuldades com TikTok?", items: [{ title: "Sem Inspiração?", description: "Horas navegando sem ideias." }, { title: "Confiando na Sorte?", description: "Resultados aleatórios sem estratégia." }, { title: "Tráfego Sem Vendas?", description: "Vídeos bonitos que não convertem?" }] },
     features: { title: "Solução Completa", subtitle: "Análise · Scripts · Gestão", items: [{ title: "Análise Viral IA", points: ["Extraia estrutura instantaneamente."] }, { title: "Scripts Alta Conversão", points: ["Gere copy em 30 segundos."] }, { title: "Organize Ativos", points: ["Salve com um clique."] }] },
     testimonials: { title: "Depoimentos", subtitle: "Soluções de crescimento", items: [{ name: "Alex", role: "Vendedor Tech", quote: "Com Creatop, scripts 10x.", tags: ["10x Rápidos", "Redução 80%"] }, { name: "Sarah", role: "Influenciadora", quote: "$3,000+ em comissões!", tags: ["$3,000+ Por Vídeo", "Avanço"] }] },
@@ -235,7 +237,7 @@ export const translations = {
   },
   "ru": {
     navbar: { features: "Функции", testimonials: "Отзывы", pricing: "Цены", cta: "Установить" },
-    hero: { title: "Здесь Начинается Вирусный Контент", subtitle: "Расшифруйте вирусную логику и генерируйте скрипты.", cta: "Установить", achievement: "Создано 5,000+ скриптов" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "Расшифруйте вирусную логику и генерируйте скрипты.", cta: "Установить", achievement: "Создано 5,000+ скриптов" },
     painPoints: { title: "Проблемы с TikTok?", items: [{ title: "Нет Вдохновения?", description: "Часы прокрутки без идей." }, { title: "Полагаетесь на Удачу?", description: "Случайные результаты без стратегии." }, { title: "Трафик Но Нет Продаж?", description: "Красивые видео не конвертируют?" }] },
     features: { title: "Комплексное Решение", subtitle: "Анализ · Скрипты · Управление", items: [{ title: "Вирусный Анализ ИИ", points: ["Извлекайте структуру мгновенно."] }, { title: "Скрипты Высокой Конверсии", points: ["Создайте текст за 30 секунд."] }, { title: "Организуйте Активы", points: ["Сохраняйте одним кликом."] }] },
     testimonials: { title: "Отзывы", subtitle: "Решения для роста", items: [{ name: "Алекс", role: "Продавец Техники", quote: "С Creatop, скрипты в 10 раз.", tags: ["В 10 раз Быстрее", "Снижение 80%"] }, { name: "Сара", role: "Инфлюенсер", quote: "$3,000+ комиссионных!", tags: ["$3,000+ За Видео", "Прорыв"] }] },
@@ -247,7 +249,7 @@ export const translations = {
   },
   "ar": {
     navbar: { features: "المميزات", testimonials: "الشهادات", pricing: "الأسعار", cta: "تثبيت مجاني" },
-    hero: { title: "حيث يبدأ المحتوى الفيروسي", subtitle: "فك شفرة المنطق الفيروسي وإنشاء نصوص عالية التحويل.", cta: "تثبيت مجاني", achievement: "تم إنشاء أكثر من 5,000 نص" },
+    hero: { title: "Creatop.AI", tagline: "Viral Content Starts Here", subtitle: "فك شفرة المنطق الفيروسي وإنشاء نصوص عالية التحويل.", cta: "تثبيت مجاني", achievement: "تم إنشاء أكثر من 5,000 نص" },
     painPoints: { title: "صعوبات مع TikTok؟", items: [{ title: "لا إلهام؟", description: "ساعات من التمرير بدون أفكار." }, { title: "تعتمد على الحظ؟", description: "نتائج عشوائية بدون استراتيجية." }, { title: "حركة بدون مبيعات؟", description: "فيديوهات جميلة لا تتحول؟" }] },
     features: { title: "حل كامل", subtitle: "تحليل · نصوص · إدارة", items: [{ title: "تحليل فيروسي بالذكاء", points: ["استخرج البنية على الفور."] }, { title: "نصوص عالية التحويل", points: ["أنشئ نسخة في 30 ثانية."] }, { title: "نظّم الأصول", points: ["احفظ بنقرة واحدة."] }] },
     testimonials: { title: "شهادات", subtitle: "حلول النمو", items: [{ name: "أليكس", role: "بائع تقنية", quote: "مع Creatop، النصوص 10 أضعاف.", tags: ["أسرع 10 مرات", "تخفيض 80%"] }, { name: "سارة", role: "مؤثرة", quote: "$3,000+ في العمولات!", tags: ["$3,000+ لكل فيديو", "اختراق"] }] },

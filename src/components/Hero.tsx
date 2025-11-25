@@ -18,6 +18,10 @@ export const Hero = () => {
               {t.hero.title}
             </h1>
             
+            <p className="text-base lg:text-lg text-muted-foreground" style={{ fontSize: '0.7em' }}>
+              {t.hero.tagline}
+            </p>
+            
             <div className="space-y-4">
               <p className="text-xl lg:text-2xl text-muted-foreground">
                 {t.hero.subtitle}

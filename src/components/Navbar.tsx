@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export const Navbar = () => {
+  const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -51,27 +54,30 @@ export const Navbar = () => {
               onClick={() => scrollToSection("features")}
               className="text-foreground/80 hover:text-foreground transition-colors"
             >
-              核心功能
+              {t.navbar.features}
             </button>
             <button
               onClick={() => scrollToSection("testimonials")}
               className="text-foreground/80 hover:text-foreground transition-colors"
             >
-              用户评价
+              {t.navbar.testimonials}
             </button>
             <button
               onClick={() => scrollToSection("pricing")}
               className="text-foreground/80 hover:text-foreground transition-colors"
             >
-              价格
+              {t.navbar.pricing}
             </button>
           </div>
 
-          {/* CTA Button */}
-          <Button className="shadow-lg hover:shadow-xl transition-all">
-            <Download className="mr-2 h-4 w-4" />
-            免费安装插件
-          </Button>
+          {/* Language Switcher & CTA */}
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <Button className="shadow-lg hover:shadow-xl transition-all">
+              <Download className="mr-2 h-4 w-4" />
+              {t.navbar.cta}
+            </Button>
+          </div>
         </div>
       </div>
     </nav>

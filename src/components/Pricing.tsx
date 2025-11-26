@@ -15,7 +15,7 @@ export const Pricing = () => {
       price: "$0",
       description: "",
       features: [
-        { text: t.pricing.features.analysis + " (3/月)", included: true },
+        { text: t.pricing.features.analysis + " (3次分析)", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "100 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },
@@ -34,7 +34,7 @@ export const Pricing = () => {
       description: "",
       note: "",
       features: [
-        { text: t.pricing.features.analysis + " (100/月)", included: true },
+        { text: t.pricing.features.analysis + " (100次分析/月)", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "1000 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },
@@ -53,7 +53,7 @@ export const Pricing = () => {
       description: "",
       note: "",
       features: [
-        { text: t.pricing.features.analysis + " (400/月)", included: true },
+        { text: t.pricing.features.analysis + " (400次分析/月)", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "10000 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },

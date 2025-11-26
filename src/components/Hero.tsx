@@ -10,7 +10,7 @@ export const Hero = () => {
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute top-20 right-10 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[80px] pointer-events-none" />
       
-      <div className="container mx-auto px-6 lg:px-20 py-20">
+      <div className="container mx-auto px-6 lg:px-20 py-20 lg:py-32">
         <div className="grid lg:grid-cols-[1.2fr,1fr] gap-12 items-center">
           {/* Left: Content */}
           <div className="animate-fade-in space-y-8">

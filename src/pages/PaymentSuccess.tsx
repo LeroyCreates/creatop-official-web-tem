@@ -91,8 +91,18 @@ const PaymentSuccess = () => {
     if (saved && translations[saved as Language]) {
       return saved as Language;
     }
-    const browserLang = navigator.language.split('-')[0];
-    return translations[browserLang as Language] ? browserLang as Language : 'zh-CN';
+    const browserLang = navigator.language.toLowerCase();
+    if (browserLang.startsWith('zh')) return 'zh-CN';
+    if (browserLang.startsWith('en')) return 'en';
+    if (browserLang.startsWith('id')) return 'id';
+    if (browserLang.startsWith('fr')) return 'fr';
+    if (browserLang.startsWith('ja')) return 'ja';
+    if (browserLang.startsWith('es')) return 'es';
+    if (browserLang.startsWith('de')) return 'de';
+    if (browserLang.startsWith('pt')) return 'pt';
+    if (browserLang.startsWith('ru')) return 'ru';
+    if (browserLang.startsWith('ar')) return 'ar';
+    return 'zh-CN';
   });
   const [dropdownOpen, setDropdownOpen] = useState(false);
 

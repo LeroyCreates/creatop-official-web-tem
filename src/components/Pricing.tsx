@@ -11,11 +11,11 @@ export const Pricing = () => {
   const plans = [
     {
       name: "Free",
-      period: "60 " + (t.pricing.credits || "积分"),
+      period: "60 " + t.pricing.credits,
       price: "$0",
       description: "",
       features: [
-        { text: t.pricing.features.analysis + " (3次分析)", included: true },
+        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.free + ")", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "100 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },
@@ -27,14 +27,14 @@ export const Pricing = () => {
     },
     {
       name: "Standard",
-      period: (t.pricing.days || "30天") + " | 2000 " + (t.pricing.credits || "积分"),
+      period: t.pricing.days + " | 2000 " + t.pricing.credits,
       price: "$16.99",
       originalPrice: "$19.99",
       badge: t.pricing.bestValue,
       description: "",
       note: "",
       features: [
-        { text: t.pricing.features.analysis + " (100次分析/月)", included: true },
+        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.standard + ")", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "1000 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },
@@ -47,13 +47,13 @@ export const Pricing = () => {
     },
     {
       name: "Professional",
-      period: (t.pricing.days || "30天") + " | 8000 " + (t.pricing.credits || "积分"),
+      period: t.pricing.days + " | 8000 " + t.pricing.credits,
       price: "$49.99",
       originalPrice: "$59.99",
       description: "",
       note: "",
       features: [
-        { text: t.pricing.features.analysis + " (400次分析/月)", included: true },
+        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.professional + ")", included: true },
         { text: t.pricing.features.download, included: true },
         { text: "10000 " + t.pricing.features.storage, included: true },
         { text: t.pricing.features.dataExport, included: true },

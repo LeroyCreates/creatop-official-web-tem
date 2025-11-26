@@ -31,8 +31,8 @@ export const Pricing = () => {
       price: "$16.99",
       originalPrice: "$19.99",
       badge: t.pricing.bestValue,
-      description: t.pricing.standardDesc || "解锁全部核心功能，性价比最高",
-      note: t.pricing.suitFor + (t.pricing.standardNote || "个人创作者、小型工作室"),
+      description: "",
+      note: "",
       features: [
         { text: t.pricing.features.analysis + " (100/月)", included: true },
         { text: t.pricing.features.download, included: true },
@@ -51,7 +51,7 @@ export const Pricing = () => {
       price: "$49.99",
       originalPrice: "$59.99",
       description: "",
-      note: t.pricing.suitFor + (t.pricing.professionalNote || "MCN机构、专业团队"),
+      note: "",
       features: [
         { text: t.pricing.features.analysis + " (400/月)", included: true },
         { text: t.pricing.features.download, included: true },

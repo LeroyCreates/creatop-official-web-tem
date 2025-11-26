@@ -55,12 +55,12 @@ export const Navbar = () => {
           : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto px-6 lg:px-20">
-        <div className="flex items-center justify-between h-20">
+      <div className="container mx-auto px-4 lg:px-20">
+        <div className="flex items-center justify-between h-20 gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
-            <img src={logo} alt="Creatop.AI" className="w-10 h-10 object-contain" />
-            <span className="text-xl font-bold">Creatop.AI</span>
+          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0">
+            <img src={logo} alt="Creatop.AI" className="w-8 h-8 md:w-10 md:h-10 object-contain" />
+            <span className="text-lg md:text-xl font-bold">Creatop.AI</span>
           </Link>
 
           {/* Navigation Links */}
@@ -86,9 +86,9 @@ export const Navbar = () => {
           </div>
 
           {/* Language Switcher & CTA */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
             <LanguageSwitcher />
-            <Button className="shadow-lg hover:shadow-xl transition-all">
+            <Button className="shadow-lg hover:shadow-xl transition-all hidden sm:flex">
               {t.navbar.cta}
             </Button>
           </div>

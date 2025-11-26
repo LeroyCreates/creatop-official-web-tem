@@ -79,7 +79,7 @@ export const Pricing = () => {
           {plans.map((plan, index) => (
             <Card 
               key={index}
-              className="p-8 relative transition-all hover:shadow-xl hover:border-primary/50 border-border hover:border-primary"
+              className="p-8 relative transition-all hover:shadow-xl hover:border-primary/50 border-border hover:border-primary flex flex-col"
             >
               {plan.badge && (
                 <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary">
@@ -104,7 +104,7 @@ export const Pricing = () => {
                 )}
               </div>
               
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-8 flex-grow">
                 {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-center gap-2">
                     {feature.included ? (

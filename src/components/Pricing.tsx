@@ -123,6 +123,7 @@ export const Pricing = () => {
                 className="w-full"
                 variant={plan.highlighted ? "default" : "outline"}
                 size="lg"
+                onClick={() => window.open("https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj?hl=zh-CN&utm_source=ext_sidebar", "_blank")}
               >
                 {plan.cta}
               </Button>

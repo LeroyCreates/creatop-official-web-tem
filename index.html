@@ -18,6 +18,11 @@
     <meta name="author" content="Creatop" />
     <meta name="robots" content="index, follow" />
     
+    <!-- Hreflang Multi-language Tags -->
+    <link rel="alternate" hreflang="en" href="https://www.creatop.ai/" />
+    <link rel="alternate" hreflang="zh" href="https://www.creatop.ai/?lang=zh" />
+    <link rel="alternate" hreflang="x-default" href="https://www.creatop.ai/" />
+    
     <!-- Open Graph (Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.creatop.ai/" />
@@ -26,6 +31,7 @@
     <meta property="og:image" content="https://www.creatop.ai/og-image.png" />
     <meta property="og:site_name" content="Creatop" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -34,7 +40,10 @@
     <meta name="twitter:description" content="Generate viral TikTok scripts in seconds. Analyze top-performing videos. Free Chrome extension for TikTok creators." />
     <meta name="twitter:image" content="https://www.creatop.ai/og-image.png" />
     
-    <!-- Fonts & Favicon -->
+    <!-- Font Preload for Performance -->
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2" as="font" type="font/woff2" crossorigin />
+    
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -96,6 +105,53 @@
         "@type": "ContactPoint",
         "email": "support@razestar.com",
         "contactType": "customer support"
+      }
+    }
+    </script>
+    
+    <!-- JSON-LD: Product/Pricing Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": "Creatop - AI TikTok Script Generator",
+      "description": "AI-powered Chrome extension for TikTok creators. Analyze viral videos and generate high-converting scripts.",
+      "brand": {
+        "@type": "Brand",
+        "name": "Creatop"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free Plan",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "description": "3 video analyses, basic script generation"
+        },
+        {
+          "@type": "Offer",
+          "name": "Standard Plan",
+          "price": "16.99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "priceValidUntil": "2025-12-31",
+          "description": "100 video analyses per month, full script generation, priority support"
+        },
+        {
+          "@type": "Offer",
+          "name": "Professional Plan",
+          "price": "49.99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "priceValidUntil": "2025-12-31",
+          "description": "Unlimited video analyses, advanced AI features, dedicated support"
+        }
+      ],
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "reviewCount": "5000"
       }
     }
     </script>

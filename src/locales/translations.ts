@@ -8,7 +8,7 @@ export const translations = {
     },
     hero: {
       title: "让爆款从这里开始",
-      subtitle: "拆解爆款内容逻辑，一键生成高转化脚本,多维检测违禁词，生产能卖货的好内容",
+      subtitle: "拆解爆款内容逻辑,一键生成高转化脚本,多维检测违禁词,生产能卖货的好内容",
       cta: "免费安装插件",
       achievement: "已为卖家生成 5,000+ 条高转化带货脚本",
       imageAlt: "产品界面展示"
@@ -30,27 +30,27 @@ export const translations = {
     },
     features: {
       title: "全方位赋能 TikTok 带货内容制作",
-      subtitle: "深度拆解 · 撰写脚本 · 素材管理 —— 让每一个环节都更高效",
+      subtitle: "深度拆解 - 撰写脚本 - 素材管理 - 让每一个环节都更高效",
       items: [
         { title: "AI 深度拆解爆款", points: ["一键提取视频的脚本结构。精准识别黄金前3秒、痛点引入和成交话术,帮你快速掌握热门视频的成功公式。"] },
         { title: "撰写高转化脚本", points: ["选中一个热门视频框架,填入你的产品信息,30秒生成可直接拍摄的带货文案。"] },
-        { title: "收集沉淀灵感素材", points: ["一键收藏高播放量的带货素材、脚本支持分类管理和随时调用。彻底告别\"找素材难\"的困扰,随时激发创作灵感。"] }
+        { title: "收集沉淀灵感素材", points: ["一键收藏高播放量的带货素材、脚本支持分类管理和随时调用。彻底告别'找素材难'的困扰,随时激发创作灵感。"] }
       ]
     },
     testimonials: {
       title: "听听他们怎么评价 Creatop",
       subtitle: "无论是品牌卖家还是个人达人，都在这里找到了增长答案",
       items: [
-        { name: "Alex", role: "跨境 3C 数码卖家", quote: "以前人工拆解一条竞品视频至少要 2 小时，团队经常憋半天写不出文案。现在用 Creatop，几分钟就能分析透爆款逻辑并仿写。脚本产出效率翻了10倍，做矩阵号再也不缺内容了。", tags: ["脚本产出快 10 倍", "运营成本降低 80%"] },
-        { name: "Sarah", role: "美区美妆带货达人", quote: "以前拍视频全凭感觉，播放量经常卡在几百，更别提带货了。Creatop 帮我找到了爆款的'黄金前3秒'和成交套路。我照着生成的框架拍了一条，不仅流量破了新高，单条视频佣金还超过了 $3,000！", tags: ["单条佣金 $3,000+", "流量突破瓶颈"] }
+        { name: "Alex", role: "跨境 3C 数码卖家", quote: "以前人工拆解一条竞品视频至少要 2 小时,团队经常憋半天写不出文案。现在用 Creatop,几分钟就能分析透爆款逻辑并仿写。脚本产出效率翻了10倍,做矩阵号再也不缺内容了。", tags: ["脚本产出快 10 倍", "运营成本降低 80%"] },
+        { name: "Sarah", role: "美区美妆带货达人", quote: "以前拍视频全凭感觉,播放量经常卡在几百,更别提带货了。Creatop 帮我找到了爆款的黄金前3秒和成交套路。我照着生成的框架拍了一条,不仅流量破了新高,单条视频佣金还超过了 $3,000!", tags: ["单条佣金 $3,000+", "流量突破瓶颈"] }
       ]
     },
     comparison: {
       title: "为什么众多卖家、达人选择 Creatop？",
       items: [
-        "基于深度拆解的爆款逻辑，生成比通用 AI 更懂带货的高转化脚本。",
-        "将爆款转化为清晰的脚本公式，为每一次创作提供成功的参考框架。",
-        "每月仅需几十美金，即可拥有 7x24 小时待命的资深编导。"
+        "基于深度拆解的爆款逻辑,生成比通用 AI 更懂带货的高转化脚本。",
+        "将爆款转化为清晰的脚本公式,为每一次创作提供成功的参考框架。",
+        "每月仅需几十美金,即可拥有 7x24 小时待命的资深编导。"
       ]
     },
     pricing: {
@@ -170,7 +170,7 @@ export const translations = {
     },
     features: {
       title: "Complete TikTok Commerce Solution",
-      subtitle: "Video Analysis · Script Writing · Asset Management — Every step optimized",
+      subtitle: "Video Analysis - Script Writing - Asset Management - Every step optimized",
       items: [
         { title: "AI-Powered Viral Analysis", points: ["Spot the 'Golden 3 Seconds' instantly."] },
         { title: "High-Converting Scripts", points: ["From product link to shoot-ready script in seconds."] },
@@ -182,7 +182,7 @@ export const translations = {
       subtitle: "Brands and creators find growth solutions here",
       items: [
         { name: "Alex", role: "Cross-Border Tech Seller", quote: "Manual analysis took 2+ hours per video. With Creatop, I decode viral logic in minutes. Script output increased 10x.", tags: ["10x Faster Scripts", "80% Cost Reduction"] },
-        { name: "Sarah", role: "US Beauty Influencer", quote: "Used to rely on gut feeling. Creatop revealed the golden 3 seconds. One video earned $3,000+ in commissions!", tags: ["$3,000+ Per Video", "Traffic Breakthrough"] }
+        { name: "Sarah", role: "US Beauty Influencer", quote: "Used to rely on gut feeling. Creatop revealed the golden 3 seconds. One video earned $3000+ in commissions!", tags: ["$3000+ Per Video", "Traffic Breakthrough"] }
       ]
     },
     comparison: {

@@ -47,11 +47,15 @@ export const Hero = () => {
             </div>
           </div>
           
-          {/* Right: Product Image */}
+          {/* Right: Product Image - SEO Optimized */}
           <div className="relative animate-slide-in-right">
             <img 
               src={heroAnimation} 
-              alt={t.hero.imageAlt} 
+              alt={t.hero.imageAlt}
+              width={600}
+              height={400}
+              loading="eager"
+              decoding="async"
               className="w-full h-auto rounded-2xl shadow-2xl"
             />
           </div>

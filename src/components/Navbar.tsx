@@ -88,7 +88,10 @@ export const Navbar = () => {
           {/* Language Switcher & CTA */}
           <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
             <LanguageSwitcher />
-            <Button className="shadow-lg hover:shadow-xl transition-all hidden sm:flex">
+            <Button 
+              className="shadow-lg hover:shadow-xl transition-all hidden sm:flex"
+              onClick={() => window.open("https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj?hl=zh-CN&utm_source=ext_sidebar", "_blank")}
+            >
               {t.navbar.cta}
             </Button>
           </div>

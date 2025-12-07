@@ -25,19 +25,19 @@ export const Footer = () => {
             onClick={() => scrollToSection('features')}
             className="hover:text-primary transition-colors cursor-pointer"
           >
-            {t.nav?.features || 'Features'}
+            {t.navbar.features}
           </button>
           <button 
             onClick={() => scrollToSection('pricing')}
             className="hover:text-primary transition-colors cursor-pointer"
           >
-            {t.nav?.pricing || 'Pricing'}
+            {t.navbar.pricing}
           </button>
           <button 
             onClick={() => scrollToSection('faq')}
             className="hover:text-primary transition-colors cursor-pointer"
           >
-            {t.nav?.faq || 'FAQ'}
+            {t.faq.title}
           </button>
         </div>
         

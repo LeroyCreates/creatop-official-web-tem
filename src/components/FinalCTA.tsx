@@ -18,9 +18,11 @@ export const FinalCTA = () => {
         <Button 
           size="lg" 
           className="bg-white text-primary hover:bg-white/90 text-xl px-12 py-8 shadow-2xl hover-lift"
-          onClick={() => window.open("https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj", "_blank")}
+          asChild
         >
-          <div className="font-bold">{t.finalCTA.cta}</div>
+          <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+            <span className="font-bold">{t.finalCTA.cta}</span>
+          </a>
         </Button>
       </div>
     </section>

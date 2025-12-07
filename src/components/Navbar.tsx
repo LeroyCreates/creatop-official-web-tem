@@ -90,9 +90,11 @@ export const Navbar = () => {
             <LanguageSwitcher />
             <Button 
               className="shadow-lg hover:shadow-xl transition-all hidden sm:flex"
-              onClick={() => window.open("https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj", "_blank")}
+              asChild
             >
-              {t.navbar.cta}
+              <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+                {t.navbar.cta}
+              </a>
             </Button>
           </div>
         </div>

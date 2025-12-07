@@ -28,10 +28,12 @@ export const Hero = () => {
               <Button 
                 size="lg" 
                 className="text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all"
-                onClick={() => window.open("https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj", "_blank")}
+                asChild
               >
-                <Download className="mr-2 h-5 w-5" />
-                {t.hero.cta}
+                <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+                  <Download className="mr-2 h-5 w-5" />
+                  {t.hero.cta}
+                </a>
               </Button>
             </div>
             

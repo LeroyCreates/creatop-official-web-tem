@@ -51,10 +51,7 @@ export const Hero = () => {
           <div className="relative animate-slide-in-right">
             <img 
               src={heroAnimation} 
-              alt={t.hero.imageAlt}
-              width={800}
-              height={600}
-              loading="lazy"
+              alt={t.hero.imageAlt} 
               className="w-full h-auto rounded-2xl shadow-2xl"
             />
           </div>

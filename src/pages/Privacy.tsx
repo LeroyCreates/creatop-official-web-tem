@@ -1,29 +1,12 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Privacy = () => {
   const { language, t } = useLanguage();
   const isRTL = language === 'ar';
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.creatop.ai/" },
-      { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://www.creatop.ai/privacy" }
-    ]
-  };
-
   return (
-    <>
-      <SEO 
-        title="Privacy Policy | Creatop - AI TikTok Script Generator"
-        description="Read Creatop's privacy policy. Learn how we protect your data while you use our AI TikTok script generator and video analysis Chrome extension."
-        canonical="https://www.creatop.ai/privacy"
-        schema={breadcrumbSchema}
-      />
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
@@ -75,7 +58,6 @@ const Privacy = () => {
 
       <Footer />
     </div>
-    </>
   );
 };
 

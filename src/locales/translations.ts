@@ -151,7 +151,7 @@ export const translations = {
       subtitle: "Crack the viral code. Generate winning scripts. Avoid shadowbans. All in one click.",
       cta: "Add to Chrome - It's Free",
       achievement: "Powering 5,000+ viral scripts — and counting.",
-      imageAlt: "Product interface preview"
+      imageAlt: "Creatop Chrome extension analyzing TikTok viral video with AI-powered Golden 3 Seconds hook detection"
     },
     simpleAnimation: {
       cards: [

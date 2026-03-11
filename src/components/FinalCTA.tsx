@@ -20,7 +20,7 @@ export const FinalCTA = () => {
           className="bg-white text-primary hover:bg-white/90 text-xl px-12 py-8 shadow-2xl hover-lift"
           asChild
         >
-          <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+          <a href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
             <span className="font-bold">{t.finalCTA.cta}</span>
           </a>
         </Button>

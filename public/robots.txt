@@ -1,22 +1,7 @@
-# Creatop - AI TikTok Script Generator
-# https://www.creatop.ai
-
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Creatop.ai
 User-agent: *
 Allow: /
-Disallow: /payment-success
-Disallow: /payment-cancel
+Disallow: /pay-msg/payment-success
+Disallow: /pay-msg/payment-cancel
 
-# Sitemap
 Sitemap: https://www.creatop.ai/sitemap.xml

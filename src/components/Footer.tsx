@@ -1,59 +1,76 @@
-import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "react-router-dom";
 
 export const Footer = () => {
-  const { t } = useLanguage();
-  
-  const handlePrivacyClick = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-  
   return (
-    <footer className="bg-secondary text-secondary-foreground">
-      <div className="container mx-auto px-6 lg:px-20 py-16">
-        
-        {/* Internal Links Section */}
-        <div className="pb-8 flex flex-wrap justify-center gap-6 text-sm">
-          <button 
-            onClick={() => scrollToSection('features')}
-            className="hover:text-primary transition-colors cursor-pointer"
-          >
-            {t.navbar.features}
-          </button>
-          <button 
-            onClick={() => scrollToSection('pricing')}
-            className="hover:text-primary transition-colors cursor-pointer"
-          >
-            {t.navbar.pricing}
-          </button>
-          <button 
-            onClick={() => scrollToSection('faq')}
-            className="hover:text-primary transition-colors cursor-pointer"
-          >
-            {t.faq.title}
-          </button>
-        </div>
-        
-        {/* Bottom */}
-        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm opacity-80">
-          <div>{t.footer.copyright}</div>
-          <div className="flex gap-6">
-            <Link 
-              to="/privacy" 
-              onClick={handlePrivacyClick}
-              className="hover:text-primary transition-colors"
-            >
-              {t.footer.privacy}
-            </Link>
+    <footer className="border-t border-border/70 bg-secondary text-secondary-foreground">
+      <div className="container mx-auto px-6 py-16 lg:px-20">
+        <div className="grid gap-10 lg:grid-cols-3">
+
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Product</h3>
+            <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
+              <li>
+                <Link to="/" className="transition hover:text-white">
+                  Homepage
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-white"
+                >
+                  Chrome extension
+                </a>
+              </li>
+              <li>
+                <Link to="/blog" className="transition hover:text-white">
+                  Blog
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Content</h3>
+            <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
+              <li>
+                <Link to="/blog" className="transition hover:text-white">
+                  Blog
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides" className="transition hover:text-white">
+                  Guides
+                </Link>
+              </li>
+              <li>
+                <Link to="/templates" className="transition hover:text-white">
+                  Templates
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Company</h3>
+            <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
+              <li>
+                <Link to="/privacy" className="transition hover:text-white">
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <a href="mailto:support@razestar.com" className="transition hover:text-white">
+                  support@razestar.com
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
+
+        <div className="mt-12 border-t border-white/10 pt-6 text-sm text-secondary-foreground/65">© 2026 Razestar Tech. All rights reserved.</div>
       </div>
     </footer>
   );

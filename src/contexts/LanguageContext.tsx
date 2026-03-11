@@ -33,15 +33,14 @@ const mapBrowserLanguage = (browserLang: string): Language => {
 
 // Detect initial language
 const detectInitialLanguage = (): Language => {
-  // First check localStorage
+  // Keep the marketing experience English-first by default.
   const savedLang = localStorage.getItem('language');
   if (savedLang && (savedLang as Language)) {
     return savedLang as Language;
   }
-  
-  // Then check browser language
-  const browserLang = navigator.language || navigator.languages?.[0] || 'zh-CN';
-  return mapBrowserLanguage(browserLang);
+
+  const browserLang = navigator.language || navigator.languages?.[0] || 'en';
+  return mapBrowserLanguage(browserLang) === 'zh-CN' ? 'en' : mapBrowserLanguage(browserLang);
 };
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {

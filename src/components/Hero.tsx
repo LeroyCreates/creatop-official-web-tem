@@ -30,7 +30,7 @@ export const Hero = () => {
                 className="text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all"
                 asChild
               >
-                <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+                <a href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
                   <Download className="mr-2 h-5 w-5" />
                   {t.hero.cta}
                 </a>

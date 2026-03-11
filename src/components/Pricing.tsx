@@ -2,130 +2,113 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
 
+const plans = [
+  {
+    name: "Free",
+    period: "60 credits",
+    price: "$0",
+    features: [
+      { text: "AI video analysis (3 analyses)", included: true },
+      { text: "Video & music download", included: true },
+      { text: "100 asset storage", included: true },
+      { text: "Basic data export", included: true },
+      { text: "AI script generation", included: false },
+      { text: "Compliance / banned word check", included: false },
+    ],
+    cta: "Get started",
+    highlighted: false,
+  },
+  {
+    name: "Standard",
+    period: "30 days · 2,000 credits",
+    price: "$16.99",
+    originalPrice: "$19.99",
+    badge: "Best value",
+    features: [
+      { text: "AI video analysis (100 analyses / month)", included: true },
+      { text: "Video & music download", included: true },
+      { text: "1,000 asset storage", included: true },
+      { text: "Advanced export", included: true },
+      { text: "AI script generation", included: true },
+      { text: "Compliance / banned word check", included: true },
+      { text: "Excel export", included: true },
+    ],
+    cta: "Choose Standard",
+    highlighted: true,
+  },
+  {
+    name: "Professional",
+    period: "30 days · 8,000 credits",
+    price: "$49.99",
+    originalPrice: "$59.99",
+    features: [
+      { text: "AI video analysis (400 analyses / month)", included: true },
+      { text: "Video & music download", included: true },
+      { text: "10,000 asset storage", included: true },
+      { text: "Advanced export", included: true },
+      { text: "AI script generation", included: true },
+      { text: "Compliance / banned word check", included: true },
+      { text: "Script sharing", included: true },
+    ],
+    cta: "Choose Professional",
+    highlighted: false,
+  },
+];
 
 export const Pricing = () => {
-  const { t } = useLanguage();
-  
-  const plans = [
-    {
-      name: "Free",
-      period: "60 " + t.pricing.credits,
-      price: "$0",
-      description: "",
-      features: [
-        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.free + ")", included: true },
-        { text: t.pricing.features.download, included: true },
-        { text: "100 " + t.pricing.features.storage, included: true },
-        { text: t.pricing.features.dataExport, included: true },
-        { text: t.pricing.features.scriptGen, included: false },
-        { text: t.pricing.features.prohibited, included: false },
-      ],
-      cta: t.pricing.cta,
-      highlighted: false,
-    },
-    {
-      name: "Standard",
-      period: t.pricing.days + " | 2000 " + t.pricing.credits,
-      price: "$16.99",
-      originalPrice: "$19.99",
-      badge: t.pricing.bestValue,
-      description: "",
-      note: "",
-      features: [
-        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.standard + ")", included: true },
-        { text: t.pricing.features.download, included: true },
-        { text: "1000 " + t.pricing.features.storage, included: true },
-        { text: t.pricing.features.dataExport, included: true },
-        { text: t.pricing.features.scriptGen, included: true },
-        { text: t.pricing.features.prohibited, included: true },
-        { text: t.pricing.features.excelExport, included: true },
-      ],
-      cta: t.pricing.cta,
-      highlighted: true,
-    },
-    {
-      name: "Professional",
-      period: t.pricing.days + " | 8000 " + t.pricing.credits,
-      price: "$49.99",
-      originalPrice: "$59.99",
-      description: "",
-      note: "",
-      features: [
-        { text: t.pricing.features.analysis + " (" + t.pricing.analysisCount.professional + ")", included: true },
-        { text: t.pricing.features.download, included: true },
-        { text: "10000 " + t.pricing.features.storage, included: true },
-        { text: t.pricing.features.dataExport, included: true },
-        { text: t.pricing.features.scriptGen, included: true },
-        { text: t.pricing.features.prohibited, included: true },
-        { text: t.pricing.features.scriptShare, included: true },
-      ],
-      cta: t.pricing.cta,
-      highlighted: false,
-    },
-  ];
-  
   return (
     <section className="py-24">
       <div className="container mx-auto px-6 lg:px-20">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-            {t.pricing.title}
-          </h2>
+        <div className="mx-auto mb-16 max-w-3xl text-center">
+          <h2 className="text-4xl font-semibold tracking-tight lg:text-5xl">Simple pricing for creators and operator teams</h2>
+          <p className="mt-4 text-lg leading-8 text-muted-foreground">
+            Start free, then scale into deeper analysis, stronger scripting, and better workflow coverage when the volume is there.
+          </p>
         </div>
-        
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {plans.map((plan, index) => (
-            <Card 
-              key={index}
-              className="p-8 relative transition-all hover:shadow-xl hover:border-primary/50 border-border hover:border-primary flex flex-col"
+
+        <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto">
+          {plans.map((plan) => (
+            <Card
+              key={plan.name}
+              className="relative flex flex-col rounded-[2rem] border border-border/70 p-8 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl"
             >
-              {plan.badge && (
-                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary">
+              {plan.badge ? (
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-primary-foreground">
                   {plan.badge}
                 </Badge>
-              )}
-              
+              ) : null}
+
               <div className="text-center mb-6">
-                <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground mb-2">{plan.period}</p>
-                <div className="flex items-baseline justify-center gap-2 mb-2">
-                  {plan.originalPrice && (
+                <h3 className="text-2xl font-semibold">{plan.name}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{plan.period}</p>
+                <div className="mt-4 flex items-baseline justify-center gap-2">
+                  {plan.originalPrice ? (
                     <span className="text-lg text-muted-foreground line-through">{plan.originalPrice}</span>
-                  )}
-                  <span className="text-5xl font-bold">{plan.price}</span>
+                  ) : null}
+                  <span className="text-5xl font-semibold">{plan.price}</span>
                 </div>
-                {plan.description && (
-                  <p className="text-sm text-primary font-medium mb-2">{plan.description}</p>
-                )}
-                {plan.note && (
-                  <p className="text-xs text-muted-foreground">{plan.note}</p>
-                )}
               </div>
-              
-              <ul className="space-y-3 mb-8 flex-grow">
-                {plan.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-2">
+
+              <ul className="mb-8 flex-grow space-y-3">
+                {plan.features.map((feature) => (
+                  <li key={feature.text} className="flex items-center gap-3">
                     {feature.included ? (
-                      <Check className="w-5 h-5 text-success flex-shrink-0" />
+                      <Check className="h-5 w-5 flex-shrink-0 text-primary" />
                     ) : (
-                      <X className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                      <X className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
                     )}
-                    <span className={feature.included ? "" : "text-muted-foreground"}>
-                      {feature.text}
-                    </span>
+                    <span className={feature.included ? "text-foreground" : "text-muted-foreground"}>{feature.text}</span>
                   </li>
                 ))}
               </ul>
-              
-              <Button 
-                className="w-full"
-                variant={plan.highlighted ? "default" : "outline"}
-                size="lg"
-                asChild
-              >
-                <a href="https://chromewebstore.google.com/detail/creatop-smart-video-analy/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+
+              <Button className="w-full rounded-full" variant={plan.highlighted ? "default" : "outline"} size="lg" asChild>
+                <a
+                  href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {plan.cta}
                 </a>
               </Button>

@@ -204,9 +204,9 @@ export const Navbar = () => {
             </a>
           </Button>
           <Button asChild className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex">
-            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+            <Link to="/tools">
               Get started
-            </a>
+            </Link>
           </Button>
 
           {/* Mobile hamburger */}

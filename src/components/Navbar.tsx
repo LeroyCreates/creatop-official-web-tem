@@ -200,20 +200,49 @@ export const Navbar = () => {
 
         {/* Right side buttons */}
         <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            className="hidden rounded-full md:inline-flex"
-            asChild
-          >
-            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-              Sign in
-            </a>
-          </Button>
-          <Button asChild className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex">
-            <Link to="/tools">
-              Get started
-            </Link>
-          </Button>
+          {isAuthenticated && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="hidden items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 transition hover:bg-muted md:inline-flex">
+                  {user.avatar ? (
+                    <img src={user.avatar} alt="" className="h-7 w-7 rounded-full" />
+                  ) : (
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+                      {(user.userName || user.email || '?')[0].toUpperCase()}
+                    </div>
+                  )}
+                  <span className="max-w-[120px] truncate text-sm font-medium text-foreground">
+                    {user.userName || user.email}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                  {user.email}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                className="hidden rounded-full md:inline-flex"
+                onClick={() => setShowLoginModal(true)}
+              >
+                Sign in
+              </Button>
+              <Button asChild className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex">
+                <Link to="/tools">
+                  Get started
+                </Link>
+              </Button>
+            </>
+          )}
 
           {/* Mobile hamburger */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -296,16 +325,46 @@ export const Navbar = () => {
                 </button>
 
                 <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-                  <Button variant="outline" className="w-full rounded-full" asChild>
-                    <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                      Sign in
-                    </a>
-                  </Button>
-                  <Button className="w-full rounded-full shadow-lg shadow-primary/20" asChild>
-                    <Link to="/tools" onClick={() => setMobileOpen(false)}>
-                      Get started
-                    </Link>
-                  </Button>
+                  {isAuthenticated && user ? (
+                    <>
+                      <div className="flex items-center gap-2 px-4 py-2">
+                        {user.avatar ? (
+                          <img src={user.avatar} alt="" className="h-8 w-8 rounded-full" />
+                        ) : (
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
+                            {(user.userName || user.email || '?')[0].toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium text-foreground">{user.userName}</div>
+                          <div className="truncate text-xs text-muted-foreground">{user.email}</div>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="w-full rounded-full"
+                        onClick={() => { setMobileOpen(false); logout(); }}
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Log out
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outline"
+                        className="w-full rounded-full"
+                        onClick={() => { setMobileOpen(false); setShowLoginModal(true); }}
+                      >
+                        Sign in
+                      </Button>
+                      <Button className="w-full rounded-full shadow-lg shadow-primary/20" asChild>
+                        <Link to="/tools" onClick={() => setMobileOpen(false)}>
+                          Get started
+                        </Link>
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </SheetContent>

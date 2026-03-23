@@ -41,6 +41,8 @@ const App = () => (
                 <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
                 <Route path="/templates" element={<CollectionPage collection="templates" />} />
                 <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
+                <Route path="/tools" element={<ToolsPage />} />
+                <Route path="/tools/:slug" element={<ToolDetailPage />} />
                 
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />

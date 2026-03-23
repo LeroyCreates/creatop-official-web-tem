@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const plans = [
   {
@@ -104,13 +105,9 @@ export const Pricing = () => {
               </ul>
 
               <Button className="w-full rounded-full" variant={plan.highlighted ? "default" : "outline"} size="lg" asChild>
-                <a
-                  href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <Link to="/tools">
                   {plan.cta}
-                </a>
+                </Link>
               </Button>
             </Card>
           ))}

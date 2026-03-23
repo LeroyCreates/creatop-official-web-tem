@@ -100,15 +100,24 @@ const ToolsPage = () => (
       {/* CTA */}
       <section className="border-t border-border bg-muted/30 px-4 py-16">
         <div className="container mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-bold text-foreground">Can't wait? Try the Chrome extension now</h2>
+          <h2 className="text-2xl font-bold text-foreground">Web versions launching soon</h2>
           <p className="mt-3 text-muted-foreground">
-            All tools are available today in our free Chrome extension. Install it in seconds.
+            We're bringing all tools to the web. Stay tuned for updates.
           </p>
-          <Button asChild size="lg" className="mt-6 rounded-full shadow-lg shadow-primary/20">
-            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-              Install free extension
-            </a>
+          <Button size="lg" className="mt-6 rounded-full shadow-lg shadow-primary/20" disabled>
+            Notify me when available
           </Button>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Already available in our{" "}
+            <a
+              href={CHROME_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 transition hover:text-foreground"
+            >
+              free Chrome extension →
+            </a>
+          </p>
         </div>
       </section>
     </main>

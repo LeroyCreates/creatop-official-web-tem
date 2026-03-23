@@ -141,21 +141,30 @@ const ToolDetailPage = () => {
         {/* CTA */}
         <section className="border-t border-border bg-muted/30 px-4 py-16">
           <div className="container mx-auto max-w-lg text-center">
-            <h2 className="text-2xl font-bold text-foreground">Use it today — free</h2>
+            <h2 className="text-2xl font-bold text-foreground">Web version coming soon</h2>
             <p className="mt-3 text-muted-foreground">
-              {tool.title} is available right now in our Chrome extension. The web version is coming soon.
+              We're building {tool.title} for the web. Get notified when it launches.
             </p>
             <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button asChild size="lg" className="rounded-full shadow-lg shadow-primary/20">
-                <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                  <Chrome className="mr-2 h-4 w-4" />
-                  Install Chrome extension
-                </a>
+              <Button size="lg" className="rounded-full shadow-lg shadow-primary/20" disabled>
+                Notify me when available
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-full">
                 <Link to="/tools">View all tools</Link>
               </Button>
             </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Available now in our{" "}
+              <a
+                href={CHROME_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 transition hover:text-foreground"
+              >
+                <Chrome className="mr-1 inline h-3.5 w-3.5" />
+                free Chrome extension →
+              </a>
+            </p>
           </div>
         </section>
       </main>

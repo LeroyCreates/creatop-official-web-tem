@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
 import { Features } from "@/components/Features";
 import { FAQ } from "@/components/FAQ";
@@ -102,18 +103,24 @@ export default function Index() {
                 Creatop turns winning video patterns into shippable scripts, cleaner briefs, and repeatable execution for high-output growth teams.
               </p>
 
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Button asChild size="lg" className="h-12 rounded-full px-7 text-base shadow-lg shadow-primary/20">
-                  <a
-                    href={CHROME_STORE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Start free with Chrome
-                  </a>
+                  <Link to="/tools">
+                    Get started free
+                  </Link>
                 </Button>
-
               </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Also available as a{" "}
+                <a
+                  href={CHROME_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 transition hover:text-foreground"
+                >
+                  Chrome extension →
+                </a>
+              </p>
             </div>
 
             <div className="relative flex items-center justify-center">

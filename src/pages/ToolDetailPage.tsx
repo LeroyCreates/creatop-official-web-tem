@@ -151,20 +151,22 @@ const ToolDetailPage = () => {
         {/* CTA */}
         <section className="border-t border-border bg-muted/30 px-4 py-16">
           <div className="container mx-auto max-w-lg text-center">
-            <h2 className="text-2xl font-bold text-foreground">Web version coming soon</h2>
+            <h2 className="text-2xl font-bold text-foreground">Try {tool.title} now</h2>
             <p className="mt-3 text-muted-foreground">
-              We're building {tool.title} for the web. Get notified when it launches.
+              Use {tool.title} directly in your browser — no extension needed.
             </p>
             <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button size="lg" className="rounded-full shadow-lg shadow-primary/20" disabled>
-                Notify me when available
+              <Button asChild size="lg" className="rounded-full shadow-lg shadow-primary/20">
+                <Link to={`/tools/${slug}/use`}>
+                  Get Started <Sparkles className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-full">
                 <Link to="/tools">View all tools</Link>
               </Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              Available now in our{" "}
+              Also available in our{" "}
               <a
                 href={CHROME_STORE_URL}
                 target="_blank"

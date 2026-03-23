@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
 import { Features } from "@/components/Features";
 import { FAQ } from "@/components/FAQ";

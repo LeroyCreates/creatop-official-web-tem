@@ -1,87 +1,69 @@
 
 
-# 导航栏重构方案：参考顶级产品的信息架构
+# 导航栏重构 + Tools 页面（纯增量，零删除）
 
-## 现状分析
+## 现有资源清单 — 全部保留
 
-当前导航：`Logo | Product | Blog | Guides | Templates | [View pricing] [Start free]`
+| 现有路由 | 页面 | 状态 |
+|---------|------|------|
+| `/` | Index.tsx — 产品主页（Hero、社会证明、用例、工作流、Features、Pricing、FAQ、CTA） | 不动 |
+| `/blog` | CollectionPage — 博客列表 | 不动 |
+| `/blog/:slug` | ContentArticlePage — 博客文章 | 不动 |
+| `/guides` | CollectionPage — 指南列表 | 不动 |
+| `/guides/:slug` | ContentArticlePage — 指南文章 | 不动 |
+| `/templates` | CollectionPage — 模板列表 | 不动 |
+| `/templates/:slug` | ContentArticlePage — 模板文章 | 不动 |
+| `/privacy` | Privacy — 隐私政策 | 不动 |
+| `/pay-msg/*` | 支付结果页 | 不动 |
 
-问题：层级扁平，所有内容并列，缺少工具入口和登录入口，移动端没有汉堡菜单。
+**现有组件全部保留**：Navbar.tsx（在原基础上扩展）、Footer、SEOHead、Features、FAQ、Pricing、FinalCTA、Hero 等所有组件都不删除。
 
-## 竞品参考与设计思路
+## 修改内容（仅添加 / 扩展）
 
-参考 Manus、Jasper、Copy.ai、Notion 等产品的导航模式，采用**分组 + 下拉菜单**的结构：
+### 1. 扩展 Navbar.tsx
+在现有 Navbar 基础上**增加**以下内容，不删除任何现有导航项：
 
-```text
-┌─────────────────────────────────────────────────────────────────────┐
-│  Logo Creatop.ai  │  Home  │  Tools ▾  │  Resources ▾  │  Pricing  │  [Sign in]  [Get started]  │
-└─────────────────────────────────────────────────────────────────────┘
-
-Mobile (< lg):
-┌───────────────────────────────────┐
-│  Logo Creatop.ai       [☰ Menu]  │
-└───────────────────────────────────┘
-  → Sheet slides out with all items
+**Desktop（lg+）导航结构变为：**
+```
+Logo | Home | Tools▾ | Resources▾ | Pricing | [Sign in] [Get started]
 ```
 
-### 各 Tab 定义
+- **Home**：链接到 `/`（替代原来的 `Product` 锚点，因为首页就是产品页）
+- **Tools▾**：新增下拉菜单，含 Video Analyzer、Script Generator、Deep Chat 三项，各带图标和一句话描述
+- **Resources▾**：新增下拉菜单，整合现有的 Blog (`/blog`)、Guides (`/guides`)、Templates (`/templates`)
+- **Pricing**：锚点到 `#pricing`（复用现有 `handleAnchorClick` 逻辑）
+- **Sign in**：outline 按钮（Phase 1 暂链到 Chrome Store，Auth 阶段后改为登录 Modal）
+- **Get started**：primary 按钮 → Chrome Web Store（复用现有链接）
 
-| Tab | 类型 | 内容 |
-|-----|------|------|
-| **Home** | 链接 → `/` | 产品介绍主页（保持不变） |
-| **Tools** | 下拉菜单 | Video Analyzer、Script Generator、Deep Chat（Phase 1 显示为 "Coming soon"，Phase 2 接入真实功能） |
-| **Resources** | 下拉菜单 | Blog (`/blog`)、Guides (`/guides`)、Templates (`/templates`) |
-| **Pricing** | 锚点链接 | 滚动到首页 `#pricing` |
-| **Sign in** | 按钮（outline） | Phase 1 跳转 Chrome Store 或弹出登录 Modal（Auth 接入后） |
-| **Get started** | 按钮（primary） | → Chrome Web Store 链接 |
+**Mobile（< lg）**：新增汉堡菜单图标，点击打开 Sheet，Tools / Resources 用手风琴展开子项。
 
-### Tools 下拉菜单设计
+### 2. 新增 Tools 列表页
+- 创建 `src/pages/ToolsPage.tsx`
+- 路由：`/tools`
+- 展示三个工具卡片：Video Analyzer、Script Generator、Deep Chat
+- 每个卡片带功能预告描述 + "Coming soon" 标签 + CTA 引导安装插件
 
-采用类似 Notion/Linear 的 Mega Menu 风格，每个工具带图标 + 一句话描述：
+### 3. 新增 Tool 详情占位页
+- 创建 `src/pages/ToolDetailPage.tsx`
+- 路由：`/tools/:slug`（slug 为 `video-analyzer`、`script-generator`、`deep-chat`）
+- 简洁设计：工具名称、功能说明、"Coming soon — 目前可通过 Chrome 插件使用" + 安装按钮
 
-```text
-┌─────────────────────────────────────┐
-│  🔍 Video Analyzer                  │
-│  Decode winning patterns from any   │
-│  TikTok video                       │
-│                                     │
-│  📝 Script Generator                │
-│  Turn insights into shoot-ready     │
-│  scripts in seconds                 │
-│                                     │
-│  💬 Deep Chat                       │
-│  AI assistant for content strategy  │
-│  questions                          │
-└─────────────────────────────────────┘
+### 4. App.tsx 添加路由（纯增加）
+在现有路由列表中新增两行：
 ```
+/tools → ToolsPage
+/tools/:slug → ToolDetailPage
+```
+所有现有路由保持原位不变。
 
-Phase 1：点击每个工具项显示 "Coming soon" 提示或跳转到对应的 placeholder 页面。
-Phase 2：接入真实功能，登录后可直接使用。
+## 文件变更汇总
 
-## 实施内容
+| 操作 | 文件 | 说明 |
+|------|------|------|
+| **修改** | `src/components/Navbar.tsx` | 在现有代码基础上扩展：加下拉菜单、汉堡菜单、按钮文案调整 |
+| **创建** | `src/pages/ToolsPage.tsx` | 新文件 |
+| **创建** | `src/pages/ToolDetailPage.tsx` | 新文件 |
+| **修改** | `src/App.tsx` | 新增 2 行路由，不动现有路由 |
 
-### 1. 重构 Navbar 组件
-- 用 Radix NavigationMenu 或自定义下拉实现 Tools / Resources 菜单
-- 添加移动端 Sheet 汉堡菜单（已有 shadcn Sheet 组件）
-- 右侧改为 `Sign in`（outline）+ `Get started`（primary）
-
-### 2. 新增 Tools Placeholder 页面
-- 创建 `/tools` 列表页和 `/tools/video-analyzer`、`/tools/script-generator`、`/tools/deep-chat` 占位页
-- 简洁的 "Coming soon" 设计，带功能预告和 CTA 引导安装插件
-
-### 3. 路由更新
-- `App.tsx` 添加 `/tools`、`/tools/:slug` 路由
-
-### 4. 移动端适配
-- `< lg` 断点显示汉堡菜单图标
-- Sheet 组件展开后，Tools / Resources 以手风琴形式展开子项
-
-## 文件变更
-
-| 操作 | 文件 |
-|------|------|
-| 重写 | `src/components/Navbar.tsx` — 新导航结构 + 下拉 + 移动端 |
-| 创建 | `src/pages/ToolsPage.tsx` — Tools 列表页 |
-| 创建 | `src/pages/ToolDetailPage.tsx` — 单个工具占位页 |
-| 修改 | `src/App.tsx` — 添加 tools 路由 |
+零删除，零破坏。
 

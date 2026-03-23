@@ -3,7 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { Search, FileText, MessageCircle, ArrowLeft, Chrome, Sparkles } from "lucide-react";
+import { Search, FileText, MessageCircle, ShieldAlert, ArrowLeft, Chrome, Sparkles } from "lucide-react";
 
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
@@ -60,6 +60,20 @@ const toolData: Record<
     ],
     icon: MessageCircle,
     gradient: "from-primary-glow to-accent",
+  },
+  "banned-words": {
+    title: "Banned Words Checker",
+    tagline: "Keep your content safe from shadow bans",
+    description:
+      "Scan your scripts and captions for words and phrases that could trigger TikTok's content filters or reduce your reach. Stay compliant and maximize your visibility.",
+    features: [
+      "Real-time script scanning — paste your text and get instant feedback",
+      "Up-to-date banned word database — continuously updated with latest TikTok policies",
+      "Safe alternative suggestions — get recommended replacements for flagged words",
+      "Multi-language support — check content in multiple languages",
+    ],
+    icon: ShieldAlert,
+    gradient: "from-destructive/80 to-primary",
   },
 };
 

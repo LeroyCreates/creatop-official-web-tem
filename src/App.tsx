@@ -4,8 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
 import { Suspense, lazy } from "react";
+import { LoginModal } from "@/components/LoginModal";
 import Index from "./pages/Index";
 
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -15,8 +17,8 @@ const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const ToolsPage = lazy(() => import("./pages/ToolsPage"));
 const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
-
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 
 const queryClient = new QueryClient();
 
@@ -28,30 +30,34 @@ const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Suspense fallback={<RouteLoader />}>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/blog" element={<CollectionPage collection="blog" />} />
-                <Route path="/blog/:slug" element={<ContentArticlePage collection="blog" />} />
-                <Route path="/guides" element={<CollectionPage collection="guides" />} />
-                <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
-                <Route path="/templates" element={<CollectionPage collection="templates" />} />
-                <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
-                <Route path="/tools" element={<ToolsPage />} />
-                <Route path="/tools/:slug" element={<ToolDetailPage />} />
-                
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
-                <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <LoginModal />
+            <BrowserRouter>
+              <Suspense fallback={<RouteLoader />}>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/auth/callback" element={<AuthCallback />} />
+                  <Route path="/blog" element={<CollectionPage collection="blog" />} />
+                  <Route path="/blog/:slug" element={<ContentArticlePage collection="blog" />} />
+                  <Route path="/guides" element={<CollectionPage collection="guides" />} />
+                  <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
+                  <Route path="/templates" element={<CollectionPage collection="templates" />} />
+                  <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
+                  <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/tools/:slug" element={<ToolDetailPage />} />
+                  
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
+                  <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </TooltipProvider>
+        </AuthProvider>
       </LanguageProvider>
     </QueryClientProvider>
   </HelmetProvider>

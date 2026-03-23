@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -23,9 +24,10 @@ const tools = [
     slug: "video-analyzer",
     title: "Video Analyzer",
     tagline: "Decode winning patterns from any TikTok video",
+    description:
+      "Paste any TikTok URL and get an AI-powered breakdown of hooks, pacing, visual style, and engagement triggers.",
     icon: Search,
     gradient: "from-primary to-primary-glow",
-    iconBg: "bg-primary/10",
     highlights: [
       "Hook & opening analysis in seconds",
       "Pacing and transition breakdown",
@@ -37,9 +39,10 @@ const tools = [
     slug: "script-generator",
     title: "Script Generator",
     tagline: "Turn insights into shoot-ready scripts",
+    description:
+      "Generate complete TikTok scripts with proven hooks, compelling body copy, and effective CTAs tailored to your niche.",
     icon: FileText,
     gradient: "from-accent to-primary",
-    iconBg: "bg-accent/10",
     highlights: [
       "Niche-specific hook generation",
       "Multiple format support",
@@ -51,9 +54,10 @@ const tools = [
     slug: "deep-chat",
     title: "Deep Chat",
     tagline: "Your AI content strategist",
+    description:
+      "Have in-depth conversations about TikTok strategy with an AI that understands the platform inside out.",
     icon: MessageCircle,
     gradient: "from-primary-glow to-accent",
-    iconBg: "bg-primary-glow/10",
     highlights: [
       "Personalized strategy sessions",
       "Trend timing predictions",
@@ -65,9 +69,10 @@ const tools = [
     slug: "banned-words",
     title: "Banned Words Checker",
     tagline: "Keep your content safe from shadow bans",
+    description:
+      "Scan your scripts and captions for words and phrases that could trigger TikTok's content filters or reduce your reach.",
     icon: ShieldAlert,
     gradient: "from-destructive/80 to-primary",
-    iconBg: "bg-destructive/10",
     highlights: [
       "Real-time script scanning",
       "Up-to-date banned word database",
@@ -78,6 +83,9 @@ const tools = [
 ];
 
 const ToolsPage = () => {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selected = tools[selectedIndex];
+
   return (
     <>
       <SEOHead
@@ -92,12 +100,12 @@ const ToolsPage = () => {
           <div className="container mx-auto max-w-4xl text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              Your AI Toolkit
+              Your TikTok Creator Workspace
             </div>
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Tools for TikTok{" "}
+              All the AI tools you need,{" "}
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                Creators
+                in one place
               </span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
@@ -106,64 +114,84 @@ const ToolsPage = () => {
           </div>
         </section>
 
-        {/* Tool cards grid */}
+        {/* Tool selector + preview */}
         <section className="px-4 pb-24">
-          <div className="container mx-auto max-w-5xl">
-            <div className="grid gap-6 sm:grid-cols-2">
-              {tools.map((tool) => {
-                const Icon = tool.icon;
-                return (
+          <div className="container mx-auto max-w-4xl">
+            {/* Horizontal tool selector */}
+            <div className="mb-8 flex justify-center">
+              <div className="inline-flex flex-wrap justify-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm sm:gap-3">
+                {tools.map((tool, i) => {
+                  const Icon = tool.icon;
+                  const isActive = i === selectedIndex;
+                  return (
+                    <button
+                      key={tool.slug}
+                      onClick={() => setSelectedIndex(i)}
+                      className={cn(
+                        "group flex flex-col items-center gap-1.5 rounded-xl px-4 py-3 transition-all duration-200 sm:px-6",
+                        isActive
+                          ? "bg-primary text-primary-foreground shadow-md"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span className="text-[11px] font-medium leading-none sm:text-xs">
+                        {tool.title.split(" ").slice(0, 2).join(" ")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Preview card */}
+            <div
+              key={selected.slug}
+              className="animate-fade-in rounded-2xl border border-border bg-card shadow-lg"
+            >
+              <div className="grid gap-0 md:grid-cols-5">
+                {/* Left — info */}
+                <div className="flex flex-col justify-center p-8 md:col-span-3 md:p-10">
                   <div
-                    key={tool.slug}
-                    className="group relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-lg hover:border-primary/30"
+                    className={cn(
+                      "mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-primary-foreground shadow-lg",
+                      selected.gradient
+                    )}
                   >
-                    <div className="p-6 sm:p-8">
-                      {/* Icon */}
-                      <div
-                        className={cn(
-                          "mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-primary-foreground shadow-lg",
-                          tool.gradient
-                        )}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-
-                      {/* Title & tagline */}
-                      <h2 className="text-xl font-bold text-foreground">{tool.title}</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">{tool.tagline}</p>
-
-                      {/* Feature list */}
-                      <ul className="mt-5 space-y-2.5">
-                        {tool.highlights.map((h, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                            <span className="text-sm text-foreground/80">{h}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* CTA */}
-                      <div className="mt-6">
-                        <Button
-                          asChild
-                          variant="outline"
-                          className="group/btn rounded-full border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground"
-                        >
-                          <Link to={`/tools/${tool.slug}`}>
-                            Learn more
-                            <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Coming soon badge */}
-                    <div className="border-t border-border bg-muted/30 px-6 py-3 text-center text-xs font-medium text-muted-foreground">
-                      Coming soon to web · Available in Chrome extension
-                    </div>
+                    <selected.icon className="h-6 w-6" />
                   </div>
-                );
-              })}
+                  <h2 className="text-2xl font-bold text-foreground">{selected.title}</h2>
+                  <p className="mt-1 text-sm font-medium text-primary">{selected.tagline}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {selected.description}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button asChild className="rounded-full shadow-lg shadow-primary/20">
+                      <Link to={`/tools/${selected.slug}`}>
+                        Learn more <ArrowRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Right — highlights */}
+                <div className="border-t border-border bg-muted/30 p-8 md:col-span-2 md:rounded-r-2xl md:border-l md:border-t-0 md:p-10">
+                  <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Key features
+                  </h3>
+                  <ul className="space-y-3">
+                    {selected.highlights.map((h, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span className="text-sm text-foreground">{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-6 rounded-lg bg-primary/5 px-3 py-2 text-center text-xs font-medium text-primary">
+                    Coming soon to web
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>

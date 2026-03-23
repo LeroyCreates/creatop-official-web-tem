@@ -17,6 +17,7 @@ const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const ToolsPage = lazy(() => import("./pages/ToolsPage"));
 const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
+const ToolWorkspacePage = lazy(() => import("./pages/ToolWorkspacePage"));
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 
@@ -48,6 +49,7 @@ const App = () => (
                   <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/tools/:slug" element={<ToolDetailPage />} />
+                  <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
                   
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />

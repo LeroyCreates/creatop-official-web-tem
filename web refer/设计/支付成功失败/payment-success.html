@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付成功 - Payment Success</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: hsl(0 0% 100%);
+            color: hsl(0 0% 3.9%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            border-bottom: 1px solid hsl(0 0% 89.8%);
+            background: hsl(0 0% 98%);
+        }
+
+        .header-content {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: hsl(0 0% 45.1%);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            color: hsl(0 0% 3.9%);
+        }
+
+        /* Language Switcher */
+        .language-switcher {
+            position: relative;
+        }
+
+        .language-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid hsl(0 0% 89.8%);
+            border-radius: 0.5rem;
+            background: hsl(0 0% 100%);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .language-button:hover {
+            background: hsl(0 0% 96.1%);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            right: 0;
+            background: hsl(0 0% 100%);
+            border: 1px solid hsl(0 0% 89.8%);
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 0.5rem;
+            min-width: 200px;
+            display: none;
+            z-index: 50;
+        }
+
+        .language-dropdown.active {
+            display: block;
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .language-option:hover {
+            background: hsl(0 0% 96.1%);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 48rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Success Icon */
+        .icon-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .icon-glow {
+            position: relative;
+        }
+
+        .icon-glow::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 50%;
+            filter: blur(3rem);
+            transform: scale(1.5);
+        }
+
+        .icon-circle {
+            position: relative;
+            width: 8rem;
+            height: 8rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, hsl(142 76% 56%), hsl(142 71% 45%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .check-icon {
+            width: 4rem;
+            height: 4rem;
+            color: white;
+            stroke-width: 3;
+        }
+
+        /* Text Content */
+        .text-content {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            color: hsl(0 0% 3.9%);
+            margin-bottom: 0.5rem;
+        }
+
+        .message {
+            font-size: 1.125rem;
+            color: hsl(0 0% 45.1%);
+        }
+
+        /* Action Button */
+        .button-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        .action-button {
+            padding: 0.75rem 3rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(to right, hsl(221.2 83.2% 53.3%), hsla(221.2, 83.2%, 53.3%, 0.8));
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-button:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            opacity: 0.8;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Confetti -->
+        <div class="confetti-container" id="confetti"></div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <button class="back-button" onclick="window.location.href='/?view=settings'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span id="backText">返回账户设置</span>
+                </button>
+                <div class="language-switcher">
+                    <button class="language-button" onclick="toggleLanguageDropdown()">
+                        <span id="currentLangFlag">🇨🇳</span>
+                        <span id="currentLangName">简体中文</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-wrapper">
+                <!-- Success Icon -->
+                <div class="icon-wrapper">
+                    <div class="icon-glow">
+                        <div class="icon-circle">
+                            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="text-content">
+                    <h1 class="title" id="successTitle">支付成功</h1>
+                    <p class="message" id="successMessage">欢迎开始您的新旅程，有任何问题联系 support@razestar.com</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="button-wrapper">
+                    <button class="action-button" onclick="window.open('https://creatop.ai', '_blank')" id="actionButton">
+                        查看官网
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            'zh-CN': {
+                backText: '返回账户设置',
+                title: '支付成功',
+                message: '欢迎开始您的新旅程，有任何问题联系 support@razestar.com',
+                button: '查看官网',
+                flag: '🇨🇳',
+                name: '简体中文'
+            },
+            'en': {
+                backText: 'Back to Settings',
+                title: 'Payment Successful',
+                message: 'Welcome to your new journey, contact support@razestar.com for any questions',
+                button: 'View Website',
+                flag: '🇺🇸',
+                name: 'English'
+            },
+            'id': {
+                backText: 'Kembali ke Pengaturan',
+                title: 'Pembayaran Berhasil',
+                message: 'Selamat datang di perjalanan baru Anda, hubungi support@razestar.com untuk pertanyaan apapun',
+                button: 'Lihat Situs Web',
+                flag: '🇮🇩',
+                name: 'Bahasa Indonesia'
+            },
+            'fr': {
+                backText: 'Retour aux paramètres',
+                title: 'Paiement réussi',
+                message: 'Bienvenue dans votre nouveau parcours, contactez support@razestar.com pour toute question',
+                button: 'Voir le site Web',
+                flag: '🇫🇷',
+                name: 'Français'
+            },
+            'ja': {
+                backText: '設定に戻る',
+                title: '支払い成功',
+                message: '新しい旅へようこそ、ご質問がございましたら support@razestar.com までご連絡ください',
+                button: 'ウェブサイトを見る',
+                flag: '🇯🇵',
+                name: '日本語'
+            },
+            'es': {
+                backText: 'Volver a la configuración',
+                title: 'Pago exitoso',
+                message: 'Bienvenido a tu nuevo viaje, contacta support@razestar.com para cualquier pregunta',
+                button: 'Ver sitio web',
+                flag: '🇪🇸',
+                name: 'Español'
+            },
+            'de': {
+                backText: 'Zurück zu den Einstellungen',
+                title: 'Zahlung erfolgreich',
+                message: 'Willkommen auf Ihrer neuen Reise, kontaktieren Sie support@razestar.com bei Fragen',
+                button: 'Website ansehen',
+                flag: '🇩🇪',
+                name: 'Deutsch'
+            },
+            'pt': {
+                backText: 'Voltar às configurações',
+                title: 'Pagamento bem-sucedido',
+                message: 'Bem-vindo à sua nova jornada, entre em contato com support@razestar.com para qualquer dúvida',
+                button: 'Ver site',
+                flag: '🇧🇷',
+                name: 'Português'
+            },
+            'ru': {
+                backText: 'Вернуться к настройкам',
+                title: 'Платеж успешен',
+                message: 'Добро пожаловать в ваше новое путешествие, свяжитесь с support@razestar.com по любым вопросам',
+                button: 'Посмотреть сайт',
+                flag: '🇷🇺',
+                name: 'Русский'
+            },
+            'ar': {
+                backText: 'العودة إلى الإعدادات',
+                title: 'تم الدفع بنجاح',
+                message: 'مرحبًا بك في رحلتك الجديدة، اتصل بـ support@razestar.com لأي أسئلة',
+                button: 'عرض الموقع',
+                flag: '🇦🇪',
+                name: 'العربية'
+            }
+        };
+
+        // Initialize language
+        let currentLang = localStorage.getItem('language') || navigator.language.split('-')[0] || 'zh-CN';
+        if (!translations[currentLang]) {
+            currentLang = 'zh-CN';
+        }
+
+        // Generate confetti
+        function createConfetti() {
+            const colors = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#ec4899', '#a78bfa', '#fb923c', '#22d3ee'];
+            const container = document.getElementById('confetti');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (3 + Math.random() * 2) + 's';
+                confetti.style.animation = `confettiFall ${3 + Math.random() * 2}s linear ${Math.random() * 3}s forwards`;
+                confetti.style.width = (8 + Math.random() * 8) + 'px';
+                confetti.style.height = (8 + Math.random() * 8) + 'px';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                container.appendChild(confetti);
+            }
+        }
+
+        // Update language
+        function updateLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('language', lang);
+            
+            const t = translations[lang];
+            document.getElementById('backText').textContent = t.backText;
+            document.getElementById('successTitle').textContent = t.title;
+            document.getElementById('successMessage').textContent = t.message;
+            document.getElementById('actionButton').textContent = t.button;
+            document.getElementById('currentLangFlag').textContent = t.flag;
+            document.getElementById('currentLangName').textContent = t.name;
+            
+            document.documentElement.lang = lang;
+            toggleLanguageDropdown();
+        }
+
+        // Toggle language dropdown
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        // Initialize language dropdown
+        function initLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            Object.keys(translations).forEach(lang => {
+                const option = document.createElement('div');
+                option.className = 'language-option';
+                option.onclick = () => updateLanguage(lang);
+                option.innerHTML = `
+                    <span>${translations[lang].flag}</span>
+                    <span>${translations[lang].name}</span>
+                `;
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('languageDropdown');
+            const button = document.querySelector('.language-button');
+            if (!dropdown.contains(e.target) && !button.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // Initialize
+        createConfetti();
+        initLanguageDropdown();
+        updateLanguage(currentLang);
+    </script>
+</body>
+</html>

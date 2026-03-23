@@ -126,10 +126,6 @@ const ToolDetailPage = () => {
               >
                 <Icon className="h-8 w-8" />
               </div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                Coming Soon to Web
-              </div>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{tool.title}</h1>
               <p className="mt-3 text-lg font-medium text-primary">{tool.tagline}</p>
               <p className="mt-4 max-w-xl text-muted-foreground">{tool.description}</p>

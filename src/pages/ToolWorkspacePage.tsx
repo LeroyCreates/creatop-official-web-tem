@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -52,8 +52,9 @@ const VideoAnalyzerPanel = () => {
   }, [url, toast]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-3">
+    <div className="space-y-4 sm:space-y-6">
+      {/* Input — stack on mobile */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
         <Input
           placeholder="Paste TikTok video URL..."
           value={url}
@@ -61,7 +62,7 @@ const VideoAnalyzerPanel = () => {
           onKeyDown={(e) => e.key === 'Enter' && analyze()}
           className="flex-1"
         />
-        <Button onClick={analyze} disabled={loading || !url.trim()}>
+        <Button onClick={analyze} disabled={loading || !url.trim()} className="w-full sm:w-auto">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
           <span className="ml-2">{loading ? 'Analyzing…' : 'Analyze'}</span>
         </Button>
@@ -72,19 +73,19 @@ const VideoAnalyzerPanel = () => {
       {result && (
         <div className="space-y-4">
           {/* Overview */}
-          <Card className="p-6 space-y-3">
-            <h3 className="text-lg font-semibold text-foreground">{result.videoOverview.title}</h3>
-            <div className="flex flex-wrap gap-2">
+          <Card className="p-4 sm:p-6 space-y-3">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">{result.videoOverview.title}</h3>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {result.videoOverview.contentTags.map((tag, i) => (
-                <Badge key={i} variant="secondary">{tag}</Badge>
+                <Badge key={i} variant="secondary" className="text-xs">{tag}</Badge>
               ))}
             </div>
             <p className="text-sm text-muted-foreground">{result.videoOverview.contentSummary}</p>
 
             {result.videoOverview.performance && (
-              <div className="grid grid-cols-4 gap-3 pt-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-2">
                 {Object.entries(result.videoOverview.performance).map(([k, v]) => (
-                  <div key={k} className="text-center">
+                  <div key={k} className="text-center rounded-lg bg-muted/50 p-2">
                     <div className="text-sm font-medium text-foreground">{v}</div>
                     <div className="text-xs text-muted-foreground capitalize">{k}</div>
                   </div>
@@ -94,7 +95,7 @@ const VideoAnalyzerPanel = () => {
           </Card>
 
           {/* Core Analysis */}
-          <Card className="p-6 space-y-3">
+          <Card className="p-4 sm:p-6 space-y-3">
             <h4 className="font-semibold text-foreground">Core Hotspots</h4>
             <p className="text-sm text-muted-foreground">{result.videoOverview.coreHotspots}</p>
             <h4 className="font-semibold text-foreground">Popular Factors</h4>
@@ -103,11 +104,11 @@ const VideoAnalyzerPanel = () => {
 
           {/* Scene Breakdown */}
           {result.sceneBreakdown.length > 0 && (
-            <Card className="p-6 space-y-3">
+            <Card className="p-4 sm:p-6 space-y-3">
               <h4 className="font-semibold text-foreground">Scene Breakdown</h4>
               <div className="space-y-3">
                 {result.sceneBreakdown.map((scene, i) => (
-                  <div key={i} className="border-l-2 border-primary/30 pl-4 space-y-1">
+                  <div key={i} className="border-l-2 border-primary/30 pl-3 sm:pl-4 space-y-1">
                     <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
                     <p className="text-sm text-foreground">{scene.sceneDescription}</p>
                     {scene.originalDialogue && (
@@ -120,7 +121,7 @@ const VideoAnalyzerPanel = () => {
           )}
 
           {/* Suggestions */}
-          <Card className="p-6 space-y-3">
+          <Card className="p-4 sm:p-6 space-y-3">
             <h4 className="font-semibold text-foreground">Optimization Advice</h4>
             {result.videoSuggestions.optimizationAdvice.map((adv, i) => (
               <div key={i} className="space-y-1">
@@ -133,7 +134,7 @@ const VideoAnalyzerPanel = () => {
 
           {/* Deep Insights */}
           {result.deepInsights?.comprehensiveAnalysis && (
-            <Card className="p-6 space-y-2">
+            <Card className="p-4 sm:p-6 space-y-2">
               <h4 className="font-semibold text-foreground">Deep Insights</h4>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap">
                 {result.deepInsights.comprehensiveAnalysis}
@@ -198,8 +199,8 @@ const ScriptGeneratorPanel = () => {
     setProductInfo((prev) => ({ ...prev, [field]: value }));
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
         <Input placeholder="Product name *" value={productInfo.name} onChange={(e) => update('name', e.target.value)} />
         <Input placeholder="Category" value={productInfo.category} onChange={(e) => update('category', e.target.value)} />
         <Input placeholder="Price" value={productInfo.price} onChange={(e) => update('price', e.target.value)} />
@@ -229,7 +230,7 @@ const ScriptGeneratorPanel = () => {
         rows={2}
       />
 
-      <Button onClick={generate} disabled={loading}>
+      <Button onClick={generate} disabled={loading} className="w-full sm:w-auto">
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
         {loading ? 'Generating…' : 'Generate Script'}
       </Button>
@@ -237,10 +238,10 @@ const ScriptGeneratorPanel = () => {
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       {result && (
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">{result.scriptTitle}</h3>
-            <Button size="sm" variant="outline" onClick={copyScript}>
+        <Card className="p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">{result.scriptTitle}</h3>
+            <Button size="sm" variant="outline" onClick={copyScript} className="w-full sm:w-auto">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
             </Button>
@@ -248,14 +249,14 @@ const ScriptGeneratorPanel = () => {
           <p className="text-sm text-muted-foreground">
             Target: {result.targetAudience} · {result.estimatedDuration}s
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {result.keyPoints.map((kp, i) => (
-              <Badge key={i} variant="secondary">{kp}</Badge>
+              <Badge key={i} variant="secondary" className="text-xs">{kp}</Badge>
             ))}
           </div>
           <div className="space-y-3">
             {result.scenes.map((scene, i) => (
-              <div key={i} className="border-l-2 border-primary/30 pl-4 space-y-1">
+              <div key={i} className="border-l-2 border-primary/30 pl-3 sm:pl-4 space-y-1">
                 <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
                 <p className="text-sm text-foreground font-medium">{scene.dialogue}</p>
                 <p className="text-xs text-muted-foreground">{scene.sceneDescription}</p>
@@ -266,9 +267,9 @@ const ScriptGeneratorPanel = () => {
             ))}
           </div>
           {result.productionGuide?.hashtagSuggestions && (
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-2">
               {result.productionGuide.hashtagSuggestions.map((tag, i) => (
-                <Badge key={i} className="bg-primary/10 text-primary">{tag}</Badge>
+                <Badge key={i} className="bg-primary/10 text-primary text-xs">{tag}</Badge>
               ))}
             </div>
           )}
@@ -284,6 +285,11 @@ const DeepChatPanel = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [context] = useState<DeepChatContext>({});
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
   const send = useCallback(async () => {
     const q = input.trim();
@@ -322,12 +328,12 @@ const DeepChatPanel = () => {
   }, [input, loading, messages, context]);
 
   return (
-    <div className="flex flex-col h-[60vh]">
+    <div className="flex flex-col h-[calc(100dvh-220px)] sm:h-[60vh]">
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto space-y-4 pb-4">
+      <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pb-4">
         {messages.length === 0 && (
-          <div className="flex h-full items-center justify-center">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex h-full items-center justify-center px-4">
+            <p className="text-sm text-muted-foreground text-center">
               Ask any question about TikTok content strategy…
             </p>
           </div>
@@ -338,7 +344,7 @@ const DeepChatPanel = () => {
             className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm ${
+              className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm ${
                 msg.type === 'user'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-foreground'
@@ -355,10 +361,11 @@ const DeepChatPanel = () => {
             </div>
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <div className="flex gap-3 pt-3 border-t border-border">
+      {/* Input — sticky bottom feel */}
+      <div className="flex gap-2 sm:gap-3 pt-3 border-t border-border bg-background">
         <Input
           placeholder="Type your question…"
           value={input}
@@ -366,7 +373,7 @@ const DeepChatPanel = () => {
           onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
           className="flex-1"
         />
-        <Button onClick={send} disabled={loading || !input.trim()} size="icon">
+        <Button onClick={send} disabled={loading || !input.trim()} size="icon" className="shrink-0">
           <Send className="h-4 w-4" />
         </Button>
       </div>
@@ -407,14 +414,15 @@ const BannedWordsPanel = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Textarea
         placeholder="Paste your script or caption here to check for banned words..."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        rows={6}
+        rows={5}
+        className="min-h-[120px]"
       />
-      <Button onClick={check} disabled={loading || !text.trim()}>
+      <Button onClick={check} disabled={loading || !text.trim()} className="w-full sm:w-auto">
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldAlert className="mr-2 h-4 w-4" />}
         {loading ? 'Scanning…' : 'Scan for Banned Words'}
       </Button>
@@ -422,10 +430,10 @@ const BannedWordsPanel = () => {
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       {result && (
-        <Card className="p-6 space-y-4">
+        <Card className="p-4 sm:p-6 space-y-4">
           {/* Score */}
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">
               {result.status === 'clean' ? '✅ Content is Clean' : '⚠️ Violations Found'}
             </h3>
             <Badge
@@ -445,7 +453,7 @@ const BannedWordsPanel = () => {
           {result.violations.length > 0 && (
             <div className="space-y-2">
               {result.violations.map((v, i) => (
-                <div key={i} className="flex items-start gap-3 rounded-lg border border-border p-3">
+                <div key={i} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3 rounded-lg border border-border p-3">
                   <Badge className={severityColor[v.severity] || ''} variant="secondary">
                     {v.severity}
                   </Badge>
@@ -513,9 +521,9 @@ const ToolWorkspacePage = () => {
     return (
       <>
         <Navbar />
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 pt-20">
-          <p className="text-muted-foreground">Please sign in to use this tool.</p>
-          <Button onClick={() => setShowLoginModal(true)}>Sign In</Button>
+        <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 pt-20">
+          <p className="text-muted-foreground text-center">Please sign in to use this tool.</p>
+          <Button onClick={() => setShowLoginModal(true)} className="w-full sm:w-auto">Sign In</Button>
         </main>
         <Footer />
       </>
@@ -529,21 +537,21 @@ const ToolWorkspacePage = () => {
     <>
       <SEOHead title={`${tool.title} — Creatop.ai`} description={`Use ${tool.title} to level up your TikTok content.`} />
       <Navbar />
-      <main className="min-h-screen pt-20 pb-16">
-        <div className="container mx-auto max-w-3xl px-4">
+      <main className="min-h-screen pt-20 pb-8 sm:pb-16">
+        <div className="container mx-auto max-w-3xl px-3 sm:px-4">
           {/* Header */}
-          <div className="mb-8 pt-6">
+          <div className="mb-5 sm:mb-8 pt-4 sm:pt-6">
             <button
               onClick={() => navigate(`/tools/${slug}`)}
-              className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"
+              className="mb-3 sm:mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to {tool.title}
             </button>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Icon className="h-5 w-5" />
+              <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </div>
-              <h1 className="text-2xl font-bold text-foreground">{tool.title}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">{tool.title}</h1>
             </div>
           </div>
 

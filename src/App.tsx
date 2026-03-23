@@ -13,6 +13,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
+const ToolsPage = lazy(() => import("./pages/ToolsPage"));
+const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
 
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 

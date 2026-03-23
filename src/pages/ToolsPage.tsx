@@ -13,6 +13,9 @@ import {
   Sparkles,
   Check,
   Chrome,
+  Link2,
+  Cpu,
+  Lightbulb,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +37,11 @@ const tools = [
       "Engagement trigger detection",
       "Competitor style comparison",
     ],
+    steps: [
+      { icon: Link2, title: "Paste any TikTok URL", description: "Drop a link to any video you want to study" },
+      { icon: Cpu, title: "AI breaks down hooks, pacing & style", description: "Our AI dissects every element that makes it work" },
+      { icon: Lightbulb, title: "Get actionable insights to replicate", description: "Walk away with a clear playbook for your own content" },
+    ],
   },
   {
     slug: "script-generator",
@@ -48,6 +56,11 @@ const tools = [
       "Multiple format support",
       "Trend-aware content creation",
       "A/B script variations",
+    ],
+    steps: [
+      { icon: FileText, title: "Describe your niche & topic", description: "Tell us what you create and who you're speaking to" },
+      { icon: Cpu, title: "AI generates hook + body + CTA", description: "Get a complete script structure optimized for engagement" },
+      { icon: Lightbulb, title: "Get a shoot-ready script in seconds", description: "Copy, customize, and start filming right away" },
     ],
   },
   {
@@ -64,6 +77,11 @@ const tools = [
       "Audience growth advice",
       "Monetization playbooks",
     ],
+    steps: [
+      { icon: MessageCircle, title: "Ask any TikTok strategy question", description: "From growth tactics to monetization — ask anything" },
+      { icon: Cpu, title: "AI analyzes trends & best practices", description: "Draws from real platform data and creator strategies" },
+      { icon: Lightbulb, title: "Get personalized growth advice", description: "Actionable recommendations tailored to your account" },
+    ],
   },
   {
     slug: "banned-words",
@@ -78,6 +96,11 @@ const tools = [
       "Up-to-date banned word database",
       "Safe alternative suggestions",
       "Multi-language support",
+    ],
+    steps: [
+      { icon: FileText, title: "Paste your script or caption", description: "Drop in any text you plan to publish on TikTok" },
+      { icon: Cpu, title: "AI scans against banned word database", description: "Checks every word against our constantly updated list" },
+      { icon: Lightbulb, title: "Get safe alternatives instantly", description: "Replace risky words without losing your message" },
     ],
   },
 ];
@@ -115,7 +138,7 @@ const ToolsPage = () => {
         </section>
 
         {/* Tool selector + preview */}
-        <section className="px-4 pb-24">
+        <section className="px-4 pb-12">
           <div className="container mx-auto max-w-4xl">
             {/* Horizontal tool selector */}
             <div className="mb-8 flex justify-center">
@@ -187,11 +210,41 @@ const ToolsPage = () => {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-6 rounded-lg bg-primary/5 px-3 py-2 text-center text-xs font-medium text-primary">
-                    Coming soon to web
-                  </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Dynamic How it works */}
+        <section className="px-4 pb-24">
+          <div className="container mx-auto max-w-4xl">
+            <h3 className="mb-8 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              How {selected.title} works
+            </h3>
+            <div
+              key={`steps-${selected.slug}`}
+              className="animate-fade-in grid gap-6 sm:grid-cols-3"
+            >
+              {selected.steps.map((step, i) => {
+                const StepIcon = step.icon;
+                return (
+                  <div key={i} className="relative flex flex-col items-center text-center">
+                    {/* Connector line (desktop only) */}
+                    {i < 2 && (
+                      <div className="pointer-events-none absolute left-[calc(50%+2rem)] top-6 hidden h-px w-[calc(100%-4rem)] bg-border sm:block" />
+                    )}
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card shadow-sm">
+                      <StepIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <span className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Step {i + 1}
+                    </span>
+                    <p className="text-sm font-semibold text-foreground">{step.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{step.description}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

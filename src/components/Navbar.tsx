@@ -296,9 +296,9 @@ export const Navbar = () => {
                     </a>
                   </Button>
                   <Button className="w-full rounded-full shadow-lg shadow-primary/20" asChild>
-                    <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                    <Link to="/tools" onClick={() => setMobileOpen(false)}>
                       Get started
-                    </a>
+                    </Link>
                   </Button>
                 </div>
               </div>

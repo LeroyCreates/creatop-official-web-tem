@@ -15,6 +15,11 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/tools" className="transition hover:text-white">
+                  Tools
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
                   target="_blank"

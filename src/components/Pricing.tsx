@@ -105,13 +105,9 @@ export const Pricing = () => {
               </ul>
 
               <Button className="w-full rounded-full" variant={plan.highlighted ? "default" : "outline"} size="lg" asChild>
-                <a
-                  href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <Link to="/tools">
                   {plan.cta}
-                </a>
+                </Link>
               </Button>
             </Card>
           ))}

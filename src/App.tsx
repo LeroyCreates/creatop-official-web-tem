@@ -13,6 +13,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
+const ToolsPage = lazy(() => import("./pages/ToolsPage"));
+const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
 
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 
@@ -39,6 +41,8 @@ const App = () => (
                 <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
                 <Route path="/templates" element={<CollectionPage collection="templates" />} />
                 <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
+                <Route path="/tools" element={<ToolsPage />} />
+                <Route path="/tools/:slug" element={<ToolDetailPage />} />
                 
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />

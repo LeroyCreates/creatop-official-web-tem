@@ -1,27 +1,58 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Menu, ChevronDown, Search, FileText, MessageCircle, BookOpen, Compass, LayoutTemplate } from "lucide-react";
 
-const homeAnchors = [
-  { label: "Product", id: "product" },
+const CHROME_STORE_URL =
+  "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
+
+const toolItems = [
+  {
+    label: "Video Analyzer",
+    description: "Decode winning patterns from any TikTok video",
+    icon: Search,
+    slug: "video-analyzer",
+  },
+  {
+    label: "Script Generator",
+    description: "Turn insights into shoot-ready scripts in seconds",
+    icon: FileText,
+    slug: "script-generator",
+  },
+  {
+    label: "Deep Chat",
+    description: "AI assistant for content strategy questions",
+    icon: MessageCircle,
+    slug: "deep-chat",
+  },
 ];
 
-const contentLinks = [
-  { label: "Blog", to: "/blog" },
-  { label: "Guides", to: "/guides" },
-  { label: "Templates", to: "/templates" },
+const resourceItems = [
+  { label: "Blog", description: "Industry insights & tips", icon: BookOpen, to: "/blog" },
+  { label: "Guides", description: "Step-by-step how-tos", icon: Compass, to: "/guides" },
+  { label: "Templates", description: "Ready-to-use script templates", icon: LayoutTemplate, to: "/templates" },
 ];
 
 export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Close dropdown on route change
+  useEffect(() => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -37,56 +68,242 @@ export const Navbar = () => {
       setTimeout(() => scrollToSection(id), 120);
       return;
     }
-
     scrollToSection(id);
   };
+
+  const toggleDropdown = (name: string) => {
+    setOpenDropdown((prev) => (prev === name ? null : name));
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    if (!openDropdown) return;
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-navbar-dropdown]")) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
+  }, [openDropdown]);
 
   return (
     <nav
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isScrolled ? "border-b border-border/70 bg-white/90 shadow-sm backdrop-blur-xl" : "bg-transparent"
+        isScrolled ? "border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl" : "bg-transparent"
       }`}
     >
       <div className="container mx-auto flex h-20 items-center justify-between gap-6 px-4 lg:px-20">
+        {/* Logo */}
         <Link to="/" className="flex items-center gap-3 transition-opacity hover:opacity-85">
           <img src="/logo.png" alt="Creatop.ai" className="h-10 w-10 object-contain" />
-          <div className="text-lg font-semibold leading-none">Creatop.ai</div>
+          <div className="text-lg font-semibold leading-none text-foreground">Creatop.ai</div>
         </Link>
 
-        <div className="hidden items-center gap-7 lg:flex">
-          {homeAnchors.map((item) => (
+        {/* Desktop nav */}
+        <div className="hidden items-center gap-1 lg:flex">
+          {/* Home */}
+          <Link
+            to="/"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            Home
+          </Link>
+
+          {/* Tools dropdown */}
+          <div className="relative" data-navbar-dropdown>
             <button
-              key={item.id}
-              onClick={() => handleAnchorClick(item.id)}
-              className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+              onClick={() => toggleDropdown("tools")}
+              className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              {item.label}
+              Tools
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "tools" ? "rotate-180" : ""}`}
+              />
             </button>
-          ))}
-          {contentLinks.map((item) => (
-            <Link key={item.to} to={item.to} className="text-sm font-medium text-muted-foreground transition hover:text-foreground">
-              {item.label}
-            </Link>
-          ))}
+            {openDropdown === "tools" && (
+              <div className="absolute left-0 top-full mt-2 w-72 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
+                {toolItems.map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={`/tools/${item.slug}`}
+                    className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted"
+                  >
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <item.icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-foreground">{item.label}</div>
+                      <div className="text-xs text-muted-foreground">{item.description}</div>
+                    </div>
+                  </Link>
+                ))}
+                <div className="mt-1 border-t border-border pt-1">
+                  <Link
+                    to="/tools"
+                    className="block rounded-lg px-3 py-2 text-center text-xs font-medium text-primary transition hover:bg-primary/5"
+                  >
+                    View all tools →
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Resources dropdown */}
+          <div className="relative" data-navbar-dropdown>
+            <button
+              onClick={() => toggleDropdown("resources")}
+              className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              Resources
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "resources" ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openDropdown === "resources" && (
+              <div className="absolute left-0 top-full mt-2 w-64 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
+                {resourceItems.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted"
+                  >
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                      <item.icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-foreground">{item.label}</div>
+                      <div className="text-xs text-muted-foreground">{item.description}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Pricing */}
+          <button
+            onClick={() => handleAnchorClick("pricing")}
+            className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            Pricing
+          </button>
         </div>
 
+        {/* Right side buttons */}
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
             className="hidden rounded-full md:inline-flex"
-            onClick={() => handleAnchorClick("pricing")}
+            asChild
           >
-            View pricing
-          </Button>
-          <Button asChild className="rounded-full shadow-lg shadow-primary/20">
-            <a
-              href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Start free
+            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+              Sign in
             </a>
           </Button>
+          <Button asChild className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex">
+            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+              Get started
+            </a>
+          </Button>
+
+          {/* Mobile hamburger */}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="lg:hidden">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80 overflow-y-auto">
+              <div className="mt-8 flex flex-col gap-2">
+                <Link
+                  to="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted"
+                >
+                  Home
+                </Link>
+
+                {/* Mobile Tools accordion */}
+                <Collapsible>
+                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted">
+                    Tools
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
+                      {toolItems.map((item) => (
+                        <Link
+                          key={item.slug}
+                          to={`/tools/${item.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                        >
+                          <item.icon className="h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      ))}
+                      <Link
+                        to="/tools"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-lg px-3 py-2 text-xs font-medium text-primary transition hover:bg-primary/5"
+                      >
+                        View all tools →
+                      </Link>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+
+                {/* Mobile Resources accordion */}
+                <Collapsible>
+                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted">
+                    Resources
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
+                      {resourceItems.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                        >
+                          <item.icon className="h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+
+                <button
+                  onClick={() => {
+                    setMobileOpen(false);
+                    handleAnchorClick("pricing");
+                  }}
+                  className="rounded-lg px-4 py-3 text-left text-sm font-medium text-foreground transition hover:bg-muted"
+                >
+                  Pricing
+                </button>
+
+                <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+                  <Button variant="outline" className="w-full rounded-full" asChild>
+                    <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                      Sign in
+                    </a>
+                  </Button>
+                  <Button className="w-full rounded-full shadow-lg shadow-primary/20" asChild>
+                    <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                      Get started
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>

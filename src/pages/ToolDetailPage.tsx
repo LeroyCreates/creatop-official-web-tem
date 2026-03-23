@@ -1,0 +1,167 @@
+import { useParams, Link } from "react-router-dom";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { SEOHead } from "@/components/SEOHead";
+import { Button } from "@/components/ui/button";
+import { Search, FileText, MessageCircle, ArrowLeft, Chrome, Sparkles } from "lucide-react";
+
+const CHROME_STORE_URL =
+  "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
+
+const toolData: Record<
+  string,
+  {
+    title: string;
+    tagline: string;
+    description: string;
+    features: string[];
+    icon: typeof Search;
+    gradient: string;
+  }
+> = {
+  "video-analyzer": {
+    title: "Video Analyzer",
+    tagline: "Decode what makes TikTok videos go viral",
+    description:
+      "Paste any TikTok URL and let AI break down the hook, pacing, visual style, audio choice, and engagement triggers. Understand the exact patterns behind top-performing content so you can replicate success.",
+    features: [
+      "Hook analysis — identify what captures attention in the first 3 seconds",
+      "Pacing breakdown — understand rhythm and scene transitions",
+      "Engagement triggers — discover CTAs, comments bait, and share hooks",
+      "Competitor benchmarking — compare your style against viral creators",
+    ],
+    icon: Search,
+    gradient: "from-primary to-primary-glow",
+  },
+  "script-generator": {
+    title: "Script Generator",
+    tagline: "Turn insights into shoot-ready scripts",
+    description:
+      "Generate complete TikTok scripts with proven hooks, compelling body copy, and effective CTAs — all tailored to your niche and style. Stop staring at a blank page.",
+    features: [
+      "Niche-specific hooks — optimized for your content category",
+      "Multiple script formats — talking head, voiceover, skit, tutorial",
+      "Trend integration — weave trending sounds and topics naturally",
+      "A/B variations — get multiple options to test what resonates",
+    ],
+    icon: FileText,
+    gradient: "from-accent to-primary",
+  },
+  "deep-chat": {
+    title: "Deep Chat",
+    tagline: "Your AI content strategist",
+    description:
+      "Have in-depth conversations about your TikTok strategy with an AI that understands the platform inside out. Get personalized advice on content calendars, trend timing, audience growth, and monetization.",
+    features: [
+      "Strategy sessions — plan your content calendar with AI guidance",
+      "Trend analysis — understand what's about to blow up",
+      "Audience insights — learn what your target viewers want",
+      "Growth playbooks — get step-by-step plans for your goals",
+    ],
+    icon: MessageCircle,
+    gradient: "from-primary-glow to-accent",
+  },
+};
+
+const ToolDetailPage = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const tool = slug ? toolData[slug] : null;
+
+  if (!tool) {
+    return (
+      <>
+        <Navbar />
+        <main className="flex min-h-screen items-center justify-center pt-20">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-foreground">Tool not found</h1>
+            <Button asChild variant="outline" className="mt-4 rounded-full">
+              <Link to="/tools">← Back to Tools</Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  const Icon = tool.icon;
+
+  return (
+    <>
+      <SEOHead
+        title={`${tool.title} — Creatop.ai`}
+        description={tool.tagline + ". " + tool.description.slice(0, 120)}
+      />
+      <Navbar />
+      <main className="min-h-screen pt-20">
+        {/* Breadcrumb */}
+        <div className="container mx-auto px-4 pt-6">
+          <Link to="/tools" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All Tools
+          </Link>
+        </div>
+
+        {/* Hero */}
+        <section className="relative overflow-hidden px-4 py-16 lg:py-24">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+          <div className="container mx-auto max-w-3xl">
+            <div className="flex flex-col items-center text-center">
+              <div
+                className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${tool.gradient} text-primary-foreground shadow-xl`}
+              >
+                <Icon className="h-8 w-8" />
+              </div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
+                Coming Soon to Web
+              </div>
+              <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{tool.title}</h1>
+              <p className="mt-3 text-lg font-medium text-primary">{tool.tagline}</p>
+              <p className="mt-4 max-w-xl text-muted-foreground">{tool.description}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section className="px-4 pb-16">
+          <div className="container mx-auto max-w-2xl">
+            <h2 className="mb-6 text-center text-xl font-semibold text-foreground">What you'll get</h2>
+            <div className="grid gap-4">
+              {tool.features.map((feature, i) => (
+                <div key={i} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+                  <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                  <p className="text-sm text-muted-foreground">{feature}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="border-t border-border bg-muted/30 px-4 py-16">
+          <div className="container mx-auto max-w-lg text-center">
+            <h2 className="text-2xl font-bold text-foreground">Use it today — free</h2>
+            <p className="mt-3 text-muted-foreground">
+              {tool.title} is available right now in our Chrome extension. The web version is coming soon.
+            </p>
+            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Button asChild size="lg" className="rounded-full shadow-lg shadow-primary/20">
+                <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                  <Chrome className="mr-2 h-4 w-4" />
+                  Install Chrome extension
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="rounded-full">
+                <Link to="/tools">View all tools</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+};
+
+export default ToolDetailPage;

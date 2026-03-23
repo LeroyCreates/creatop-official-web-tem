@@ -3,7 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { Search, FileText, MessageCircle, ArrowLeft, Chrome, Sparkles } from "lucide-react";
+import { Search, FileText, MessageCircle, ShieldAlert, ArrowLeft, Chrome, Sparkles } from "lucide-react";
 
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";

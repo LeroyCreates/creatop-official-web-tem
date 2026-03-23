@@ -17,6 +17,7 @@ const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const ToolsPage = lazy(() => import("./pages/ToolsPage"));
 const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
+const ToolWorkspacePage = lazy(() => import("./pages/ToolWorkspacePage"));
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 

@@ -27,6 +27,12 @@ const toolItems = [
     icon: MessageCircle,
     slug: "deep-chat",
   },
+  {
+    label: "Banned Words Checker",
+    description: "Keep your content safe from shadow bans",
+    icon: ShieldAlert,
+    slug: "banned-words",
+  },
 ];
 
 const resourceItems = [

@@ -192,8 +192,8 @@ const ToolsPage = () => {
                   </p>
                   <div className="mt-4 sm:mt-6">
                     <Button asChild className="w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
-                      <Link to={`/tools/${selected.slug}`}>
-                        Learn more <ArrowRight className="ml-1 h-4 w-4" />
+                      <Link to={`/tools/${selected.slug}/use`}>
+                        Try Now <Sparkles className="ml-1 h-4 w-4" />
                       </Link>
                     </Button>
                   </div>

@@ -347,6 +347,14 @@ export const Navbar = () => {
                       <Button
                         variant="outline"
                         className="w-full rounded-full"
+                        onClick={() => { setMobileOpen(false); navigate("/settings"); }}
+                      >
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="w-full rounded-full"
                         onClick={() => { setMobileOpen(false); logout(); }}
                       >
                         <LogOut className="mr-2 h-4 w-4" />

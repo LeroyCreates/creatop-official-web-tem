@@ -51,6 +51,7 @@ const App = () => (
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/tools/:slug" element={<ToolDetailPage />} />
                   <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
                   
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />

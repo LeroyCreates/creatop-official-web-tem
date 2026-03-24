@@ -26,6 +26,14 @@ import { generateScript, type ProductInfo, type ScriptGenerationResult } from '@
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
 import { checkBannedWords, type BannedWordsResult } from '@/services/bannedWordsService';
 
+/* ────────── Operation hints per tool ────────── */
+const TOOL_HINTS: Record<string, string> = {
+  'video-analyzer': 'Paste a TikTok video URL below to get started',
+  'script-generator': 'Fill in your product details and generate a script',
+  'deep-chat': 'Ask any content strategy question below',
+  'banned-words': 'Paste your text to scan for restricted words',
+};
+
 /* ────────── Tab config ────────── */
 const TABS = [
   { key: 'video-analyzer', label: 'Analysis', icon: Search },

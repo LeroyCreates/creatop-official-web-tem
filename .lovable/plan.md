@@ -1,26 +1,18 @@
 
 
-# Settings 入口 — 用户头像下拉菜单
+# ToolsPage 按钮直接跳转工作台
 
 ## 改动
 
-### 桌面端（`Navbar.tsx`）
-在用户头像 `DropdownMenuContent` 中，`Log out` 上方新增一个 `Settings` 菜单项，点击跳转 `/settings`。图标用 `Settings` (lucide)。
+### `src/pages/ToolsPage.tsx`
+- 第 194-198 行：把 "Learn more" 按钮改为 "Try Now"，链接从 `/tools/${selected.slug}` 改为 `/tools/${selected.slug}/use`
+- 图标从 `ArrowRight` 改为 `Sparkles`
 
-### 移动端（`Navbar.tsx`）
-在侧边栏用户信息区域（头像+姓名下方），`Log out` 按钮上方，新增一个 `Settings` 按钮，点击跳转 `/settings` 并关闭侧边栏。
-
-### 路由（`App.tsx`）
-添加 `/settings` 路由，lazy load `SettingsPage`。
-
-### 新页面（`src/pages/SettingsPage.tsx`）
-参考之前 Plan 中的 6 个卡片模块：Personal Info、Plan Info、Credits Status、Language、Notification、About。未登录时显示提示并引导登录。
+就一处改动，非常简单。ToolDetailPage 保留不变（SEO 和搜索引擎入口仍需要），只是主入口不再经过它。
 
 ## 文件变更
 
-| 操作 | 文件 | 说明 |
-|------|------|------|
-| 修改 | `src/components/Navbar.tsx` | 桌面端下拉菜单和移动端侧边栏增加 Settings 入口 |
-| 修改 | `src/App.tsx` | 添加 `/settings` 路由 |
-| 创建 | `src/pages/SettingsPage.tsx` | 设置页面，6 个模块卡片布局 |
+| 文件 | 改动 |
+|------|------|
+| `src/pages/ToolsPage.tsx` | 按钮文案改 "Try Now"，链接跳 `/tools/:slug/use` |
 

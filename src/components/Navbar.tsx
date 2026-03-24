@@ -276,7 +276,7 @@ export const Navbar = () => {
                       {toolItems.map((item) => (
                         <Link
                           key={item.slug}
-                          to={`/tools/${item.slug}`}
+                          to={`/tools/${item.slug}/use`}
                           onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
                         >

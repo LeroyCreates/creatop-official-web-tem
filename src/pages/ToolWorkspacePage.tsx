@@ -744,6 +744,9 @@ const ToolWorkspacePage = () => {
 
         {/* Panel content */}
         <div className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
+          {TOOL_HINTS[activeTab] && (
+            <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>
+          )}
           <PanelComponent />
         </div>
       </main>

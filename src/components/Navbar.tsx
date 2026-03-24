@@ -133,7 +133,7 @@ export const Navbar = () => {
                 {toolItems.map((item) => (
                   <Link
                     key={item.slug}
-                    to={`/tools/${item.slug}`}
+                    to={`/tools/${item.slug}/use`}
                     className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted"
                   >
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -276,7 +276,7 @@ export const Navbar = () => {
                       {toolItems.map((item) => (
                         <Link
                           key={item.slug}
-                          to={`/tools/${item.slug}`}
+                          to={`/tools/${item.slug}/use`}
                           onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
                         >

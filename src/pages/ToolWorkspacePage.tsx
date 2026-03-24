@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import {
-  ArrowLeft,
   Search,
   FileText,
   MessageCircle,
@@ -20,11 +19,23 @@ import {
   Send,
   Copy,
   Check,
+  Settings,
 } from 'lucide-react';
 import { analyzeVideoByUrl, type VideoAnalysisResult } from '@/services/videoAnalyzerService';
 import { generateScript, type ProductInfo, type ScriptGenerationResult } from '@/services/scriptGeneratorService';
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
 import { checkBannedWords, type BannedWordsResult } from '@/services/bannedWordsService';
+
+/* ────────── Tab config ────────── */
+const TABS = [
+  { key: 'video-analyzer', label: 'Analysis', icon: Search },
+  { key: 'script-generator', label: 'Scripts', icon: FileText },
+  { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
+  { key: 'deep-chat', label: 'Chat', icon: MessageCircle },
+  { key: 'settings', label: 'Settings', icon: Settings },
+] as const;
+
+type TabKey = (typeof TABS)[number]['key'];
 
 /* ────────── Video Analyzer ────────── */
 const VideoAnalyzerPanel = () => {
@@ -52,63 +63,134 @@ const VideoAnalyzerPanel = () => {
   }, [url, toast]);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Input — stack on mobile */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+    <div className="space-y-4">
+      {/* Input */}
+      <Card className="p-4">
         <Input
           placeholder="Paste TikTok video URL..."
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && analyze()}
-          className="flex-1"
+          className="mb-3"
         />
-        <Button onClick={analyze} disabled={loading || !url.trim()} className="w-full sm:w-auto">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          <span className="ml-2">{loading ? 'Analyzing…' : 'Analyze'}</span>
+        <Button onClick={analyze} disabled={loading || !url.trim()} className="w-full rounded-full bg-primary">
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+          {loading ? 'Analyzing…' : 'Analyze'}
         </Button>
-      </div>
+      </Card>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-destructive px-1">{error}</p>}
+
+      {loading && (
+        <Card className="flex flex-col items-center justify-center py-16 px-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+          <p className="font-semibold text-foreground text-lg">Analyzing in background...</p>
+          <p className="text-sm text-muted-foreground mt-1">Connecting to AI analysis service... Estimated 2-3 minutes</p>
+        </Card>
+      )}
 
       {result && (
         <div className="space-y-4">
-          {/* Overview */}
-          <Card className="p-4 sm:p-6 space-y-3">
-            <h3 className="text-base sm:text-lg font-semibold text-foreground">{result.videoOverview.title}</h3>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {result.videoOverview.contentTags.map((tag, i) => (
-                <Badge key={i} variant="secondary" className="text-xs">{tag}</Badge>
-              ))}
+          {/* Video Overview */}
+          <Card className="p-4 space-y-3">
+            <div className="flex items-center gap-2 text-foreground">
+              <span className="text-lg">📹</span>
+              <h3 className="font-semibold">Video Overview</h3>
             </div>
-            <p className="text-sm text-muted-foreground">{result.videoOverview.contentSummary}</p>
 
+            {/* Performance stats */}
             {result.videoOverview.performance && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-2">
+              <div className="flex flex-wrap gap-2">
                 {Object.entries(result.videoOverview.performance).map(([k, v]) => (
-                  <div key={k} className="text-center rounded-lg bg-muted/50 p-2">
-                    <div className="text-sm font-medium text-foreground">{v}</div>
-                    <div className="text-xs text-muted-foreground capitalize">{k}</div>
+                  <div key={k} className="rounded-lg border border-border px-3 py-1.5 text-center">
+                    <div className="text-sm font-bold text-primary">{v}</div>
+                    <div className="text-[10px] text-muted-foreground capitalize">{k}</div>
                   </div>
                 ))}
               </div>
             )}
+
+            {/* Core Analysis */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-foreground text-sm">Core Analysis</span>
+                <div className="flex flex-wrap gap-1">
+                  {result.videoOverview.contentTags.map((tag, i) => (
+                    <Badge key={i} variant="outline" className="text-[10px] rounded-full">{tag}</Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-accent/10 p-3">
+                  <div className="text-[10px] font-semibold uppercase text-primary tracking-wide">Content Format</div>
+                  <div className="text-sm text-foreground mt-0.5">{result.videoOverview.title}</div>
+                </div>
+                <div className="rounded-lg bg-accent/10 p-3">
+                  <div className="text-[10px] font-semibold uppercase text-primary tracking-wide">Summary</div>
+                  <div className="text-sm text-foreground mt-0.5 line-clamp-2">{result.videoOverview.contentSummary}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Key Highlights */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold uppercase text-amber-600 tracking-wide">Key Highlights</div>
+              <p className="text-sm text-muted-foreground rounded-lg bg-amber-50/50 dark:bg-amber-950/20 p-3 border border-amber-200/30">
+                {result.videoOverview.coreHotspots}
+              </p>
+            </div>
+
+            {/* Popular Factors */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold uppercase text-amber-600 tracking-wide">Popular Factors</div>
+              <p className="text-sm text-muted-foreground rounded-lg bg-yellow-50/50 dark:bg-yellow-950/20 p-3 border border-yellow-200/30">
+                {result.videoOverview.popularFactors}
+              </p>
+            </div>
           </Card>
 
-          {/* Core Analysis */}
-          <Card className="p-4 sm:p-6 space-y-3">
-            <h4 className="font-semibold text-foreground">Core Hotspots</h4>
-            <p className="text-sm text-muted-foreground">{result.videoOverview.coreHotspots}</p>
-            <h4 className="font-semibold text-foreground">Popular Factors</h4>
-            <p className="text-sm text-muted-foreground">{result.videoOverview.popularFactors}</p>
+          {/* Video Suggestions */}
+          <Card className="p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">💡</span>
+              <h3 className="font-semibold text-foreground">Video Suggestions</h3>
+            </div>
+
+            {/* Key Highlights list */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-amber-600 flex items-center gap-1">⭐ Key Highlights</div>
+              {result.videoSuggestions.optimizationAdvice.slice(0, 3).map((adv, i) => (
+                <div key={i} className="rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/30 px-3 py-2.5">
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                    <span className="text-sm text-foreground">{adv.title}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Professional Optimizations */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-primary flex items-center gap-1">📈 Professional Optimizations</div>
+              {result.videoSuggestions.optimizationAdvice.slice(3).map((adv, i) => (
+                <div key={i} className="rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/30 px-3 py-2.5 space-y-1">
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                    <span className="text-sm font-medium text-foreground">{adv.title}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground pl-4">{adv.description}：{adv.implementation}</p>
+                </div>
+              ))}
+            </div>
           </Card>
 
           {/* Scene Breakdown */}
           {result.sceneBreakdown.length > 0 && (
-            <Card className="p-4 sm:p-6 space-y-3">
+            <Card className="p-4 space-y-3">
               <h4 className="font-semibold text-foreground">Scene Breakdown</h4>
               <div className="space-y-3">
                 {result.sceneBreakdown.map((scene, i) => (
-                  <div key={i} className="border-l-2 border-primary/30 pl-3 sm:pl-4 space-y-1">
+                  <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-1">
                     <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
                     <p className="text-sm text-foreground">{scene.sceneDescription}</p>
                     {scene.originalDialogue && (
@@ -120,21 +202,9 @@ const VideoAnalyzerPanel = () => {
             </Card>
           )}
 
-          {/* Suggestions */}
-          <Card className="p-4 sm:p-6 space-y-3">
-            <h4 className="font-semibold text-foreground">Optimization Advice</h4>
-            {result.videoSuggestions.optimizationAdvice.map((adv, i) => (
-              <div key={i} className="space-y-1">
-                <p className="text-sm font-medium text-foreground">{adv.title}</p>
-                <p className="text-xs text-muted-foreground">{adv.description}</p>
-                <p className="text-xs text-primary">{adv.implementation}</p>
-              </div>
-            ))}
-          </Card>
-
           {/* Deep Insights */}
           {result.deepInsights?.comprehensiveAnalysis && (
-            <Card className="p-4 sm:p-6 space-y-2">
+            <Card className="p-4 space-y-2">
               <h4 className="font-semibold text-foreground">Deep Insights</h4>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap">
                 {result.deepInsights.comprehensiveAnalysis}
@@ -167,7 +237,7 @@ const ScriptGeneratorPanel = () => {
 
   const generate = useCallback(async () => {
     if (!productInfo.name.trim()) {
-      toast({ title: 'Please enter a product name', variant: 'destructive' });
+      toast({ title: 'Please enter product name', variant: 'destructive' });
       return;
     }
     setLoading(true);
@@ -198,50 +268,96 @@ const ScriptGeneratorPanel = () => {
   const update = (field: keyof ProductInfo, value: string) =>
     setProductInfo((prev) => ({ ...prev, [field]: value }));
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
-        <Input placeholder="Product name *" value={productInfo.name} onChange={(e) => update('name', e.target.value)} />
-        <Input placeholder="Category" value={productInfo.category} onChange={(e) => update('category', e.target.value)} />
-        <Input placeholder="Price" value={productInfo.price} onChange={(e) => update('price', e.target.value)} />
-        <Input
-          type="number"
-          placeholder="Duration (seconds)"
-          value={duration}
-          onChange={(e) => setDuration(Number(e.target.value) || 30)}
-        />
-      </div>
-      <Textarea
-        placeholder="Core features & selling points"
-        value={productInfo.features}
-        onChange={(e) => update('features', e.target.value)}
-        rows={2}
-      />
-      <Textarea
-        placeholder="Target audience"
-        value={productInfo.audience}
-        onChange={(e) => update('audience', e.target.value)}
-        rows={2}
-      />
-      <Textarea
-        placeholder="Additional notes (optional)"
-        value={productInfo.notes}
-        onChange={(e) => update('notes', e.target.value)}
-        rows={2}
-      />
+  const durationOptions = [
+    { value: 15, label: '15s - Quick' },
+    { value: 30, label: '30s - Standard' },
+    { value: 60, label: '60s - Detailed' },
+  ];
 
-      <Button onClick={generate} disabled={loading} className="w-full sm:w-auto">
-        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
+  return (
+    <div className="space-y-4">
+      {/* Product Info Card */}
+      <Card className="p-4 space-y-4">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">📦</span>
+          <h3 className="font-semibold text-foreground">Apply Product Information</h3>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="text-sm font-medium text-foreground">Product Name *</label>
+            <Input
+              placeholder="Please enter product name"
+              value={productInfo.name}
+              onChange={(e) => update('name', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-foreground">Product Features *</label>
+            <Textarea
+              placeholder="Please describe the core selling points and features in detail, e.g.: 1. Main benefits 2. Unique advantages 3. User experience"
+              value={productInfo.features}
+              onChange={(e) => update('features', e.target.value)}
+              rows={3}
+              className="mt-1"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-foreground">Target Audience</label>
+            <Input
+              placeholder="Who is this for?"
+              value={productInfo.audience}
+              onChange={(e) => update('audience', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+        </div>
+      </Card>
+
+      {/* Notes */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">📝</span>
+          <h3 className="font-semibold text-foreground">Notes</h3>
+        </div>
+        <Textarea
+          placeholder="Please enter script notes, such as target audience, filming environment, brand tone, notes, etc."
+          value={productInfo.notes}
+          onChange={(e) => update('notes', e.target.value)}
+          rows={3}
+        />
+      </Card>
+
+      {/* Duration selector */}
+      <Card className="p-4 space-y-3">
+        <label className="text-sm font-medium text-foreground">Script Duration</label>
+        <select
+          value={duration}
+          onChange={(e) => setDuration(Number(e.target.value))}
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+        >
+          {durationOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </Card>
+
+      {/* Generate button */}
+      <Button onClick={generate} disabled={loading} className="w-full rounded-full bg-primary text-primary-foreground py-6 text-base">
+        {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileText className="mr-2 h-5 w-5" />}
         {loading ? 'Generating…' : 'Generate Script'}
       </Button>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-destructive px-1">{error}</p>}
 
       {result && (
-        <Card className="p-4 sm:p-6 space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-base sm:text-lg font-semibold text-foreground">{result.scriptTitle}</h3>
-            <Button size="sm" variant="outline" onClick={copyScript} className="w-full sm:w-auto">
+        <Card className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-foreground">{result.scriptTitle}</h3>
+            <Button size="sm" variant="outline" onClick={copyScript} className="rounded-full">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
             </Button>
@@ -249,14 +365,14 @@ const ScriptGeneratorPanel = () => {
           <p className="text-sm text-muted-foreground">
             Target: {result.targetAudience} · {result.estimatedDuration}s
           </p>
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {result.keyPoints.map((kp, i) => (
               <Badge key={i} variant="secondary" className="text-xs">{kp}</Badge>
             ))}
           </div>
           <div className="space-y-3">
             {result.scenes.map((scene, i) => (
-              <div key={i} className="border-l-2 border-primary/30 pl-3 sm:pl-4 space-y-1">
+              <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-1">
                 <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
                 <p className="text-sm text-foreground font-medium">{scene.dialogue}</p>
                 <p className="text-xs text-muted-foreground">{scene.sceneDescription}</p>
@@ -267,7 +383,7 @@ const ScriptGeneratorPanel = () => {
             ))}
           </div>
           {result.productionGuide?.hashtagSuggestions && (
-            <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-2">
+            <div className="flex flex-wrap gap-1.5 pt-2">
               {result.productionGuide.hashtagSuggestions.map((tag, i) => (
                 <Badge key={i} className="bg-primary/10 text-primary text-xs">{tag}</Badge>
               ))}
@@ -327,56 +443,96 @@ const DeepChatPanel = () => {
     }
   }, [input, loading, messages, context]);
 
-  return (
-    <div className="flex flex-col h-[calc(100dvh-220px)] sm:h-[60vh]">
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pb-4">
-        {messages.length === 0 && (
-          <div className="flex h-full items-center justify-center px-4">
-            <p className="text-sm text-muted-foreground text-center">
-              Ask any question about TikTok content strategy…
-            </p>
-          </div>
-        )}
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm ${
-                msg.type === 'user'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-foreground'
-              }`}
-            >
-              <p className="whitespace-pre-wrap">{msg.content}</p>
-            </div>
-          </div>
-        ))}
-        {loading && (
-          <div className="flex justify-start">
-            <div className="bg-muted rounded-2xl px-4 py-3">
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-            </div>
-          </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
+  const quickPrompts = [
+    "How can I raise this video's views?",
+    "Who is the ideal audience for this video?",
+    "Any better content ideas?",
+  ];
 
-      {/* Input — sticky bottom feel */}
-      <div className="flex gap-2 sm:gap-3 pt-3 border-t border-border bg-background">
-        <Input
-          placeholder="Type your question…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
-          className="flex-1"
-        />
-        <Button onClick={send} disabled={loading || !input.trim()} size="icon" className="shrink-0">
-          <Send className="h-4 w-4" />
-        </Button>
-      </div>
+  return (
+    <div className="flex flex-col h-[calc(100dvh-140px)] sm:h-[calc(100vh-200px)]">
+      {/* Chat header */}
+      <Card className="flex-1 flex flex-col overflow-hidden">
+        <div className="border-b border-border px-4 py-3 flex items-center gap-2">
+          <MessageCircle className="h-5 w-5 text-primary" />
+          <span className="font-semibold text-foreground">Deep Chat</span>
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3">
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center h-full text-center px-4 gap-2">
+              <p className="text-2xl">🎬</p>
+              <p className="text-sm text-muted-foreground">I'm your TikTok content strategist</p>
+              <div className="text-xs text-muted-foreground space-y-0.5">
+                <p>Based on the analysis I can help with:</p>
+                <p>• Deep content strategy insights</p>
+                <p>• Precise audience profiling</p>
+                <p>• Professional optimization recommendations</p>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2 italic">Ask a question to start the conversation...</p>
+            </div>
+          )}
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm ${
+                  msg.type === 'user'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-foreground'
+                }`}
+              >
+                <p className="whitespace-pre-wrap">{msg.content}</p>
+              </div>
+            </div>
+          ))}
+          {loading && (
+            <div className="flex justify-start">
+              <div className="bg-muted rounded-2xl px-4 py-3">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              </div>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input area */}
+        <div className="border-t border-border p-3 space-y-2 bg-background">
+          <div className="flex gap-2">
+            <Input
+              placeholder="Please enter your question..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
+              className="flex-1"
+            />
+            <Button onClick={send} disabled={loading || !input.trim()} className="rounded-full px-5 shrink-0">
+              Send
+            </Button>
+          </div>
+
+          {/* Quick prompts */}
+          {messages.length === 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs text-muted-foreground flex items-center gap-1">💡 Quick prompts:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {quickPrompts.map((p, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setInput(p); }}
+                    className="rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
     </div>
   );
 };
@@ -414,34 +570,35 @@ const BannedWordsPanel = () => {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <Textarea
-        placeholder="Paste your script or caption here to check for banned words..."
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={5}
-        className="min-h-[120px]"
-      />
-      <Button onClick={check} disabled={loading || !text.trim()} className="w-full sm:w-auto">
-        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldAlert className="mr-2 h-4 w-4" />}
-        {loading ? 'Scanning…' : 'Scan for Banned Words'}
-      </Button>
+    <div className="space-y-4">
+      <Card className="p-4 space-y-3">
+        <Textarea
+          placeholder="Paste your script or caption here to check for banned words..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={5}
+          className="min-h-[120px]"
+        />
+        <Button onClick={check} disabled={loading || !text.trim()} className="w-full rounded-full bg-primary text-primary-foreground py-5">
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldAlert className="mr-2 h-4 w-4" />}
+          {loading ? 'Scanning…' : 'Scan for Banned Words'}
+        </Button>
+      </Card>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-destructive px-1">{error}</p>}
 
       {result && (
-        <Card className="p-4 sm:p-6 space-y-4">
-          {/* Score */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-base sm:text-lg font-semibold text-foreground">
+        <Card className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-foreground">
               {result.status === 'clean' ? '✅ Content is Clean' : '⚠️ Violations Found'}
             </h3>
             <Badge
               className={
                 result.summary.overallRisk === 'low'
-                  ? 'bg-green-100 text-green-800'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
                   : result.summary.overallRisk === 'medium'
-                    ? 'bg-yellow-100 text-yellow-800'
+                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
                     : 'bg-destructive text-destructive-foreground'
               }
             >
@@ -449,15 +606,14 @@ const BannedWordsPanel = () => {
             </Badge>
           </div>
 
-          {/* Violations */}
           {result.violations.length > 0 && (
             <div className="space-y-2">
               {result.violations.map((v, i) => (
-                <div key={i} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3 rounded-lg border border-border p-3">
+                <div key={i} className="flex flex-col gap-2 rounded-lg border border-border p-3">
                   <Badge className={severityColor[v.severity] || ''} variant="secondary">
                     {v.severity}
                   </Badge>
-                  <div className="flex-1 space-y-1">
+                  <div className="space-y-1">
                     <p className="text-sm font-medium text-foreground">"{v.word}"</p>
                     <p className="text-xs text-muted-foreground">{v.category}</p>
                     <p className="text-xs text-primary">→ {v.suggestion}</p>
@@ -467,7 +623,6 @@ const BannedWordsPanel = () => {
             </div>
           )}
 
-          {/* Suggestions */}
           {result.suggestions.length > 0 && (
             <div className="space-y-1">
               <h4 className="text-sm font-semibold text-foreground">Suggestions</h4>
@@ -482,84 +637,108 @@ const BannedWordsPanel = () => {
   );
 };
 
-/* ────────── Tool Config ────────── */
-const TOOL_CONFIG: Record<
-  string,
-  { title: string; icon: typeof Search; component: React.FC }
-> = {
-  'video-analyzer': { title: 'Video Analyzer', icon: Search, component: VideoAnalyzerPanel },
-  'script-generator': { title: 'Script Generator', icon: FileText, component: ScriptGeneratorPanel },
-  'deep-chat': { title: 'Deep Chat', icon: MessageCircle, component: DeepChatPanel },
-  'banned-words': { title: 'Banned Words Checker', icon: ShieldAlert, component: BannedWordsPanel },
+/* ────────── Settings placeholder (redirect to /settings) ────────── */
+const SettingsPlaceholder = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate('/settings', { replace: true });
+  }, [navigate]);
+  return null;
 };
 
-/* ────────── Page ────────── */
+/* ────────── Panel map ────────── */
+const PANEL_MAP: Record<string, React.FC> = {
+  'video-analyzer': VideoAnalyzerPanel,
+  'script-generator': ScriptGeneratorPanel,
+  'deep-chat': DeepChatPanel,
+  'banned-words': BannedWordsPanel,
+  'settings': SettingsPlaceholder,
+};
+
+/* ────────── Main Page ────────── */
 const ToolWorkspacePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, setShowLoginModal } = useAuth();
-  const tool = slug ? TOOL_CONFIG[slug] : null;
 
-  if (!tool) {
-    return (
-      <>
-        <Navbar />
-        <main className="flex min-h-screen items-center justify-center pt-20">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-foreground">Tool not found</h1>
-            <Button asChild variant="outline" className="mt-4 rounded-full">
-              <Link to="/tools">← Back to Tools</Link>
-            </Button>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
-  }
+  // Determine initial tab from slug, default to video-analyzer
+  const initialTab = (slug && PANEL_MAP[slug] ? slug : 'video-analyzer') as TabKey;
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
+
+  // Sync URL when tab changes
+  const handleTabChange = (tab: TabKey) => {
+    setActiveTab(tab);
+    if (tab === 'settings') {
+      navigate('/settings', { replace: true });
+      return;
+    }
+    navigate(`/tools/${tab}/use`, { replace: true });
+  };
 
   if (!isAuthenticated) {
     return (
       <>
         <Navbar />
         <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 pt-20">
-          <p className="text-muted-foreground text-center">Please sign in to use this tool.</p>
-          <Button onClick={() => setShowLoginModal(true)} className="w-full sm:w-auto">Sign In</Button>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+            <span className="text-2xl font-bold text-primary">C</span>
+          </div>
+          <p className="font-semibold text-foreground text-lg">Please log in account</p>
+          <Button
+            onClick={() => setShowLoginModal(true)}
+            variant="outline"
+            className="w-full max-w-xs rounded-full py-5 border-primary/30"
+          >
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" className="mr-2 h-5 w-5" />
+            Login with Google
+          </Button>
         </main>
         <Footer />
       </>
     );
   }
 
-  const Icon = tool.icon;
-  const ToolComponent = tool.component;
+  const PanelComponent = PANEL_MAP[activeTab] || VideoAnalyzerPanel;
 
   return (
     <>
-      <SEOHead title={`${tool.title} — Creatop.ai`} description={`Use ${tool.title} to level up your TikTok content.`} />
+      <SEOHead title="Creatop Tools — AI TikTok Toolkit" description="Analyze videos, generate scripts, chat with AI, and check banned words." />
       <Navbar />
-      <main className="min-h-screen pt-20 pb-8 sm:pb-16">
-        <div className="container mx-auto max-w-3xl px-3 sm:px-4">
-          {/* Header */}
-          <div className="mb-5 sm:mb-8 pt-4 sm:pt-6">
-            <button
-              onClick={() => navigate(`/tools/${slug}`)}
-              className="mb-3 sm:mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to {tool.title}
-            </button>
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">{tool.title}</h1>
+      <main className="min-h-screen pt-20">
+        {/* Tab bar — sticky below navbar */}
+        <div className="sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+          <div className="mx-auto max-w-3xl">
+            <div className="flex overflow-x-auto scrollbar-none">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => handleTabChange(tab.key)}
+                  className={`flex-1 min-w-[70px] whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors text-center ${
+                    activeTab === tab.key
+                      ? 'text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <span
+                    className={`inline-block rounded-full px-4 py-1.5 transition-all ${
+                      activeTab === tab.key
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : ''
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
+        </div>
 
-          {/* Tool workspace */}
-          <ToolComponent />
+        {/* Panel content */}
+        <div className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
+          <PanelComponent />
         </div>
       </main>
-      <Footer />
     </>
   );
 };

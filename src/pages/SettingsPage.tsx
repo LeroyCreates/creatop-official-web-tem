@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { format } from "date-fns";
 import {
   User,
   CreditCard,
@@ -19,26 +20,9 @@ import {
   ChevronDown,
   BadgeCheck,
   ExternalLink,
+  Loader2
 } from "lucide-react";
-
-/* ── Mock data (replace with real API later) ── */
-const mockPlan = {
-  name: "Free",
-  validUntil: "—",
-  charges: [
-    { id: "1", date: "2026-03-10", amount: "$0.00", description: "Free plan activated" },
-  ],
-};
-
-const mockCredits = {
-  balance: 50,
-  records: [
-    { id: "1", type: "Video Analysis", date: "2026-03-20", cost: -5, color: "bg-blue-500" },
-    { id: "2", type: "Script Generation", date: "2026-03-19", cost: -3, color: "bg-emerald-500" },
-    { id: "3", type: "Deep Chat", date: "2026-03-18", cost: -2, color: "bg-violet-500" },
-    { id: "4", type: "Banned Words Check", date: "2026-03-17", cost: -1, color: "bg-amber-500" },
-  ],
-};
+import { billingService, CreditsTransaction, PayOrder } from "@/services/billingService";
 
 const languageLabels: Record<Language, string> = {
   "zh-CN": "简体中文",
@@ -55,11 +39,39 @@ const languageLabels: Record<Language, string> = {
 
 const SettingsPage = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, user, logout, setShowLoginModal } = useAuth();
+  const { isAuthenticated, user, balance, logout, setShowLoginModal } = useAuth();
   const { language, setLanguage } = useLanguage();
+  
   const [notifications, setNotifications] = useState(() => localStorage.getItem("creatop_notif") === "true");
+  
   const [chargeOpen, setChargeOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
+  
+  const [orders, setOrders] = useState<PayOrder[]>([]);
+  const [credits, setCredits] = useState<CreditsTransaction[]>([]);
+  const [loadingData, setLoadingData] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadBillingData();
+    }
+  }, [isAuthenticated]);
+
+  const loadBillingData = async () => {
+    setLoadingData(true);
+    try {
+      const [_orders, _credits] = await Promise.all([
+        billingService.getPaymentOrders(),
+        billingService.getCreditsHistory()
+      ]);
+      setOrders(_orders);
+      setCredits(_credits);
+    } catch (e) {
+      console.warn(e);
+    } finally {
+      setLoadingData(false);
+    }
+  };
 
   const toggleNotif = (v: boolean) => {
     setNotifications(v);
@@ -141,66 +153,63 @@ const SettingsPage = () => {
                 <CardTitle className="text-base">Plan Info</CardTitle>
               </div>
               <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-                {mockPlan.name}
+                Starter
               </span>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Valid until</span>
-                <span className="font-medium text-foreground">{mockPlan.validUntil}</span>
-              </div>
-
               <Collapsible open={chargeOpen} onOpenChange={setChargeOpen}>
                 <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg bg-background/60 px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted">
                   Charge History
-                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${chargeOpen ? "rotate-180" : ""}`} />
+                  {loadingData && chargeOpen ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${chargeOpen ? "rotate-180" : ""}`} />}
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <div className="mt-2 space-y-2">
-                    {mockPlan.charges.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between rounded-lg bg-background/60 px-3 py-2 text-sm">
-                        <div>
-                          <span className="text-foreground">{c.description}</span>
-                          <span className="ml-2 text-xs text-muted-foreground">{c.date}</span>
+                    {orders.length === 0 ? <p className="text-xs text-muted-foreground p-3 text-center">No recent orders</p> : orders.map((o) => (
+                      <div key={o.id} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/40 px-3 py-2 text-sm">
+                        <div className="flex flex-col">
+                           <span className="text-foreground font-medium capitalize">{o.payType || 'Top Up'}</span>
+                           <span className="text-[10px] text-muted-foreground">{o.createTime ? format(new Date(o.createTime), 'PP p') : 'Recent'}</span>
                         </div>
-                        <span className="font-medium text-foreground">{c.amount}</span>
+                        <span className="font-semibold text-emerald-600">+{o.amount} {o.currencyCode}</span>
                       </div>
                     ))}
                   </div>
                 </CollapsibleContent>
               </Collapsible>
-
-              <Button variant="outline" size="sm" className="w-full rounded-full sm:w-auto">
-                Manage Plan
-              </Button>
             </CardContent>
+            <div className="border-t border-border/40 bg-background/20 px-6 py-3">
+              <Button variant="ghost" className="h-auto w-full justify-between p-0 text-sm font-medium text-primary hover:bg-transparent hover:text-primary-glow" asChild>
+                <a href="#pricing">
+                  Upgrade Plan <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </Button>
+            </div>
           </Card>
 
-          {/* ── 3. Credits Status ── */}
+          {/* ── 3. Credits Info ── */}
           <Card className="border-border/60 bg-emerald-50/40 dark:bg-emerald-950/20">
             <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-2">
               <div className="flex items-center gap-3">
                 <Coins className="h-5 w-5 text-primary" />
-                <CardTitle className="text-base">Credits Status</CardTitle>
+                <CardTitle className="text-base">Credits Balance</CardTitle>
               </div>
-              <span className="text-2xl font-bold text-foreground">{mockCredits.balance}</span>
+              <span className="text-2xl font-bold text-foreground">{balance !== null ? balance : '-'}</span>
             </CardHeader>
             <CardContent>
               <Collapsible open={usageOpen} onOpenChange={setUsageOpen}>
                 <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg bg-background/60 px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted">
                   Usage Record
-                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${usageOpen ? "rotate-180" : ""}`} />
+                  {loadingData && usageOpen ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${usageOpen ? "rotate-180" : ""}`} />}
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <div className="mt-2 space-y-2">
-                    {mockCredits.records.map((r) => (
-                      <div key={r.id} className="flex items-center justify-between rounded-lg bg-background/60 px-3 py-2 text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className={`inline-block h-2 w-2 rounded-full ${r.color}`} />
-                          <span className="text-foreground">{r.type}</span>
-                          <span className="text-xs text-muted-foreground">{r.date}</span>
+                    {credits.length === 0 ? <p className="text-xs text-muted-foreground p-3 text-center">No recent usage</p> : credits.map((r, i) => (
+                      <div key={r.id || i} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/40 px-3 py-2 text-sm">
+                        <div className="flex flex-col">
+                          <span className="text-foreground font-medium capitalize">{r.operationSourceName || r.costType}</span>
+                          <span className="text-[10px] text-muted-foreground">{r.createTime ? format(new Date(r.createTime), 'PP p') : 'Recent'}</span>
                         </div>
-                        <span className="font-medium text-destructive">{r.cost}</span>
+                        <span className="font-semibold text-destructive">{r.amount}</span>
                       </div>
                     ))}
                   </div>
@@ -234,44 +243,37 @@ const SettingsPage = () => {
           <Card className="border-border/60 bg-orange-50/40 dark:bg-orange-950/20">
             <CardHeader className="flex-row items-center gap-3 space-y-0 pb-2">
               <Bell className="h-5 w-5 text-primary" />
-              <CardTitle className="text-base">Notification Settings</CardTitle>
+              <CardTitle className="text-base">Notifications</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Push Notifications</div>
-                  <div className="text-xs text-muted-foreground">Receive updates and tips</div>
+                <div className="space-y-0.5">
+                  <div className="text-sm font-medium text-foreground">Plan Updates</div>
+                  <div className="text-xs text-muted-foreground">Receive alerts when credits run low</div>
                 </div>
                 <Switch checked={notifications} onCheckedChange={toggleNotif} />
               </div>
             </CardContent>
           </Card>
 
-          {/* ── 6. About App ── */}
+          {/* ── 6. About & Help ── */}
           <Card className="border-border/60 bg-muted/40">
             <CardHeader className="flex-row items-center gap-3 space-y-0 pb-2">
-              <Info className="h-5 w-5 text-primary" />
-              <CardTitle className="text-base">About</CardTitle>
+              <Info className="h-5 w-5 text-muted-foreground" />
+              <CardTitle className="text-base text-foreground">About</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Version</span>
-                <span className="font-medium text-foreground">1.0.0</span>
+            <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
+              <div className="flex justify-between rounded-lg p-2 transition hover:bg-muted">
+                <span>Version</span>
+                <span>1.0.0-beta</span>
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button variant="outline" size="sm" className="w-full rounded-full sm:w-auto" onClick={() => navigate("/privacy")}>
-                  Privacy Policy
-                  <ExternalLink className="ml-1.5 h-3 w-3" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full rounded-full sm:w-auto"
-                  onClick={() => window.open("mailto:support@creatop.ai")}
-                >
-                  Contact Team
-                  <ExternalLink className="ml-1.5 h-3 w-3" />
-                </Button>
+              <div className="flex justify-between rounded-lg p-2 transition hover:bg-muted">
+                <span>Terms of Service</span>
+                <ExternalLink className="h-4 w-4" />
+              </div>
+              <div className="flex justify-between rounded-lg p-2 transition hover:bg-muted">
+                <span>Privacy Policy</span>
+                <ExternalLink className="h-4 w-4" />
               </div>
             </CardContent>
           </Card>

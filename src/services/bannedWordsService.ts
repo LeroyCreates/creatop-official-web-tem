@@ -8,6 +8,7 @@ import {
   cleanJsonResponse,
   type GenerateContentRequest,
 } from './aiProxyClient';
+import { billingService } from '@/services/billingService';
 
 export interface BannedWordViolation {
   word: string;
@@ -93,6 +94,11 @@ export async function checkBannedWords(
     };
   }
 
+  const currentBal = await billingService.getCurrentBalance();
+  if (currentBal === null || currentBal < 1) {
+    throw new Error('Insufficient credits. Please Top Up.');
+  }
+
   const prompt = createBannedWordsPrompt(text, locale);
 
   const request: GenerateContentRequest = {
@@ -120,5 +126,7 @@ export async function checkBannedWords(
   const responseText = extractGeminiText(response);
   if (!responseText) throw new Error('AI returned empty response');
 
-  return JSON.parse(cleanJsonResponse(responseText));
+  const parsed = JSON.parse(cleanJsonResponse(responseText)) as BannedWordsResult;
+  await billingService.consumeCredits({ costPriceCode: 'PROHIBITED_WORDS_INSPECT' });
+  return parsed;
 }

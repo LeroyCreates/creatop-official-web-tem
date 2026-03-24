@@ -20,7 +20,8 @@ const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
 const ToolWorkspacePage = lazy(() => import("./pages/ToolWorkspacePage"));
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
-const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage").then(m => ({ default: m.default || m.SettingsPage })));
+const LibraryPage = lazy(() => import("./pages/LibraryPage").then(m => ({ default: m.LibraryPage })));
 
 const queryClient = new QueryClient();
 
@@ -51,6 +52,7 @@ const App = () => (
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/tools/:slug" element={<ToolDetailPage />} />
                   <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
+                  <Route path="/library" element={<LibraryPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   
                   <Route path="/privacy" element={<Privacy />} />

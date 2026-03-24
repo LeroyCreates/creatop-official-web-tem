@@ -1,4 +1,4 @@
-import { buildBackendUrl } from '@/config/api';
+import { fetchBackend, buildBackendUrl } from '@/config/api';
 
 export interface GoogleUserInfo {
   userName: string;

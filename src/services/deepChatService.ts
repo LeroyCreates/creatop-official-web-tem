@@ -7,6 +7,7 @@ import {
   extractGeminiText,
   type GenerateContentRequest,
 } from './aiProxyClient';
+import { billingService } from '@/services/billingService';
 
 export interface ChatMessage {
   id: string;
@@ -87,6 +88,11 @@ export async function sendDeepChat(
 ): Promise<string> {
   if (!userQuery.trim()) throw new Error('Please enter a question');
 
+  const currentBal = await billingService.getCurrentBalance();
+  if (currentBal === null || currentBal < 1) {
+    throw new Error('Insufficient credits. Please Top Up.');
+  }
+
   const prompt = buildChatPrompt(userQuery, chatHistory, context, locale);
 
   const request: GenerateContentRequest = {
@@ -100,6 +106,8 @@ export async function sendDeepChat(
 
   const text = extractGeminiText(response);
   if (!text) throw new Error('AI returned empty response');
+
+  await billingService.consumeCredits({ costPriceCode: 'MAIN_DEPTH_CHAT_INQUIRY' });
 
   return text;
 }

@@ -1,9 +1,4 @@
-/**
- * AI Proxy Client — Web version
- * Uses Bearer token (BladeX JWT) instead of HMAC signing
- */
 import { buildProxyUrl, REQUEST_TIMEOUT_MS } from '@/config/api';
-import { getStoredAuth } from '@/services/authStorage';
 
 interface ProxyResponse<T> {
   success: boolean;
@@ -11,7 +6,6 @@ interface ProxyResponse<T> {
   error?: string;
 }
 
-// Gemini types (subset)
 export interface GeminiPart {
   text?: string;
   inline_data?: { mime_type: string; data: string };
@@ -49,27 +43,63 @@ interface TikHubProxyPayload {
   share_url?: string;
 }
 
-const DEFAULT_TIMEOUT = REQUEST_TIMEOUT_MS;
+const DEFAULT_TIMEOUT = REQUEST_TIMEOUT_MS || 60000;
+
+const AI_PROXY_CLIENT_ID = 'creatop-extension-prod';
+const AI_PROXY_CLIENT_SECRET = 'creatop-shared-secret-20251116-8c2a5c7f1f0b4a3f9d2c4e6b8a0f1c3';
+
+async function hmacSha256(payload: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const keyData = encoder.encode(secret);
+  const payloadData = encoder.encode(payload);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    keyData,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const signature = await crypto.subtle.sign('HMAC', cryptoKey, payloadData);
+  const bytes = new Uint8Array(signature);
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function createProxyAuthHeaders(method: string, path: string, body: string): Promise<Record<string, string>> {
+  const timestamp = Date.now().toString();
+  const upperMethod = method.toUpperCase();
+  const canonicalPath = path.startsWith('/') ? path : `/${path}`;
+  const payload = `${AI_PROXY_CLIENT_ID}:${timestamp}:${upperMethod}:${canonicalPath}:${body}`;
+  const signature = await hmacSha256(payload, AI_PROXY_CLIENT_SECRET);
+
+  return {
+    'x-creatop-client': AI_PROXY_CLIENT_ID,
+    'x-creatop-ts': timestamp,
+    'x-creatop-sign': signature
+  };
+}
 
 async function postProxy<T>(path: string, payload: unknown, timeoutMs?: number): Promise<T> {
-  const auth = getStoredAuth();
-  if (!auth?.accessToken) {
-    throw new Error('Not authenticated. Please log in first.');
-  }
-
   const url = buildProxyUrl(path);
+  const bodyString = JSON.stringify(payload ?? {});
+  
+  const authHeaders = await createProxyAuthHeaders('POST', path, bodyString);
+
   const controller = new AbortController();
   const timeout = timeoutMs ?? DEFAULT_TIMEOUT;
-  const timer = globalThis.setTimeout(() => controller.abort(), timeout);
+  const timer = setTimeout(() => controller.abort(), timeout);
 
   try {
     const res = await fetch(url, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${auth.accessToken}`,
         'Content-Type': 'application/json',
+        ...authHeaders
       },
-      body: JSON.stringify(payload),
+      body: bodyString,
       signal: controller.signal,
     });
 
@@ -117,16 +147,10 @@ export async function proxyTikHubVideo(
   return postProxy('/api/tikhub/video', payload);
 }
 
-/**
- * Convenience: extract text from Gemini response
- */
 export function extractGeminiText(response: GenerateContentResponse): string {
   return response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
 }
 
-/**
- * Clean JSON from Gemini response (remove ```json wrappers)
- */
 export function cleanJsonResponse(text: string): string {
   let cleaned = text.trim();
   if (cleaned.startsWith('```')) {

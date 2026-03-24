@@ -43,7 +43,7 @@ const resourceItems = [
 export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, user, logout, setShowLoginModal } = useAuth();
+  const { isAuthenticated, user, balance, logout, setShowLoginModal } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -203,23 +203,35 @@ export const Navbar = () => {
           {isAuthenticated && user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="hidden items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 transition hover:bg-muted md:inline-flex">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt="" className="h-7 w-7 rounded-full" />
-                  ) : (
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
-                      {(user.userName || user.email || '?')[0].toUpperCase()}
+                <div className="hidden cursor-pointer items-center gap-3 md:flex">
+                  {balance !== null && (
+                    <div className="flex items-center gap-1.5 rounded-full border border-primary/20 bg-gradient-to-r from-primary/10 to-transparent px-3 py-1.5">
+                      <span className="text-xs font-bold text-foreground">🪙 {balance}</span>
+                      <span className="text-[10px] uppercase text-primary">Credits</span>
                     </div>
                   )}
-                  <span className="max-w-[120px] truncate text-sm font-medium text-foreground">
-                    {user.userName || user.email}
-                  </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
+                  <button className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 transition hover:bg-muted">
+                    {user.avatar ? (
+                      <img src={user.avatar} alt="" className="h-7 w-7 rounded-full" />
+                    ) : (
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+                        {(user.userName || user.email || '?')[0].toUpperCase()}
+                      </div>
+                    )}
+                    <span className="max-w-[120px] truncate text-sm font-medium text-foreground">
+                      {user.userName || user.email}
+                    </span>
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                  </button>
+                </div>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem disabled className="text-xs text-muted-foreground">
                   {user.email}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/library")}>
+                  <FileText className="mr-2 h-4 w-4" />
+                  Library
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/settings")}>
                   <Settings className="mr-2 h-4 w-4" />
@@ -345,8 +357,16 @@ export const Navbar = () => {
                         </div>
                       </div>
                       <Button
-                        variant="outline"
-                        className="w-full rounded-full"
+                        variant="secondary"
+                        className="w-full justify-start mt-2"
+                        onClick={() => { setMobileOpen(false); navigate("/library"); }}
+                      >
+                        <FileText className="mr-2 h-4 w-4" />
+                        Library
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className="w-full justify-start mt-2"
                         onClick={() => { setMobileOpen(false); navigate("/settings"); }}
                       >
                         <Settings className="mr-2 h-4 w-4" />

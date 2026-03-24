@@ -6,6 +6,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,23 +53,36 @@ const VideoAnalyzerPanel = () => {
   const [result, setResult] = useState<VideoAnalysisResult | null>(null);
   const [error, setError] = useState('');
   const { toast } = useToast();
+  const { requireCredits, refreshBalance } = useAuth();
 
   const analyze = useCallback(async () => {
     if (!url.trim()) return;
+    if (!requireCredits(1)) return;
+    
     setLoading(true);
     setError('');
     setResult(null);
     try {
       const data = await analyzeVideoByUrl(url.trim());
+      await refreshBalance();
       setResult(data);
+      try {
+        localStorage.setItem('creatop_last_analysis', JSON.stringify({
+           shareUrl: url.trim(),
+           result: data
+        }));
+      } catch (e) { console.warn("Could not save analysis to local storage", e); }
     } catch (err) {
+      if (err instanceof Error && err.message.includes('Insufficient credits')) {
+         requireCredits(1); return;
+      }
       const msg = err instanceof Error ? err.message : 'Analysis failed';
       setError(msg);
       toast({ title: 'Error', description: msg, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
-  }, [url, toast]);
+  }, [url, toast, requireCredits, refreshBalance]);
 
   return (
     <div className="space-y-4">
@@ -192,18 +206,71 @@ const VideoAnalyzerPanel = () => {
             </div>
           </Card>
 
-          {/* Scene Breakdown */}
+          {/* Scene Breakdown timeline */}
           {result.sceneBreakdown.length > 0 && (
-            <Card className="p-4 space-y-3">
-              <h4 className="font-semibold text-foreground">Scene Breakdown</h4>
-              <div className="space-y-3">
+            <Card className="p-4 space-y-4">
+              <h4 className="font-semibold text-foreground text-lg">Scene Breakdown Timeline</h4>
+              
+              <div className="relative border-l-2 border-primary/20 ml-2 space-y-6 pb-2">
                 {result.sceneBreakdown.map((scene, i) => (
-                  <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-1">
-                    <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
-                    <p className="text-sm text-foreground">{scene.sceneDescription}</p>
-                    {scene.originalDialogue && (
-                      <p className="text-xs text-muted-foreground italic">"{scene.originalDialogue}"</p>
-                    )}
+                  <div key={i} className="relative pl-6">
+                    <div className="absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-background bg-primary" />
+                    
+                    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+                       <div className="bg-muted px-4 py-2 border-b border-border flex items-center justify-between">
+                          <Badge variant="default" className="text-xs font-mono">{scene.timeRange}</Badge>
+                          {scene.duration > 0 && <span className="text-xs font-medium text-muted-foreground">{scene.duration}s</span>}
+                       </div>
+                       
+                       <div className="p-4 space-y-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             <div className="space-y-3">
+                                <div>
+                                   <div className="text-[10px] uppercase font-bold text-primary tracking-wide mb-1">Visuals & Scene</div>
+                                   <p className="text-sm text-foreground">{scene.sceneDescription}</p>
+                                </div>
+                                {scene.keyFrame && (
+                                   <div>
+                                      <div className="text-[10px] uppercase font-bold text-emerald-600 tracking-wide mb-1">Key Frame</div>
+                                      <p className="text-sm text-muted-foreground">{scene.keyFrame}</p>
+                                   </div>
+                                )}
+                                {scene.characterActions && (
+                                   <div>
+                                      <div className="text-[10px] uppercase font-bold text-blue-600 tracking-wide mb-1">Action</div>
+                                      <p className="text-sm text-muted-foreground">{scene.characterActions}</p>
+                                   </div>
+                                )}
+                             </div>
+                             
+                             <div className="space-y-3 border-t md:border-t-0 md:border-l border-border pt-3 md:pt-0 md:pl-4">
+                                <div>
+                                   <div className="text-[10px] uppercase font-bold text-amber-600 tracking-wide mb-1">Dialogue / Subtitles</div>
+                                   {scene.originalDialogue ? (
+                                      <>
+                                         <p className="text-sm italic text-foreground">"{scene.originalDialogue}"</p>
+                                         {scene.chineseDialogue && scene.chineseDialogue !== scene.originalDialogue && (
+                                            <p className="text-xs text-muted-foreground mt-1 blockquote border-l-2 border-amber-200 pl-2">{scene.chineseDialogue}</p>
+                                         )}
+                                      </>
+                                   ) : (
+                                      <p className="text-sm italic text-muted-foreground">No dialogue</p>
+                                   )}
+                                   {scene.subtitleText && scene.subtitleText !== scene.originalDialogue && (
+                                      <p className="text-xs font-mono text-muted-foreground mt-2 bg-muted/50 p-1.5 rounded">[Subtitle: {scene.subtitleText}]</p>
+                                   )}
+                                </div>
+                                
+                                {scene.productionTips && (
+                                   <div className="bg-primary/5 rounded-lg p-2.5 mt-2">
+                                      <div className="text-[10px] uppercase font-bold text-primary tracking-wide mb-1">Production Tip</div>
+                                      <p className="text-xs text-foreground font-medium">{scene.productionTips}</p>
+                                   </div>
+                                )}
+                             </div>
+                          </div>
+                       </div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -212,9 +279,12 @@ const VideoAnalyzerPanel = () => {
 
           {/* Deep Insights */}
           {result.deepInsights?.comprehensiveAnalysis && (
-            <Card className="p-4 space-y-2">
-              <h4 className="font-semibold text-foreground">Deep Insights</h4>
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            <Card className="p-5 space-y-3 bg-gradient-to-br from-card to-primary/5 border-primary/20">
+              <div className="flex items-center gap-2">
+                 <span className="text-xl">📊</span>
+                 <h4 className="font-semibold text-foreground text-lg">Deep Insights Report</h4>
+              </div>
+              <p className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed">
                 {result.deepInsights.comprehensiveAnalysis}
               </p>
             </Card>
@@ -230,11 +300,10 @@ const ScriptGeneratorPanel = () => {
   const [productInfo, setProductInfo] = useState<ProductInfo>({
     name: '',
     features: '',
-    audience: '',
-    scene: '',
-    notes: '',
     category: '',
-    price: '',
+    audience: '',
+    notes: '',
+    frameworkType: 'Hook-Body-CTA',
   });
   const [duration, setDuration] = useState(30);
   const [loading, setLoading] = useState(false);
@@ -242,31 +311,38 @@ const ScriptGeneratorPanel = () => {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { requireCredits, refreshBalance } = useAuth();
 
   const generate = useCallback(async () => {
     if (!productInfo.name.trim()) {
       toast({ title: 'Please enter product name', variant: 'destructive' });
       return;
     }
+    if (!requireCredits(1)) return;
+    
     setLoading(true);
     setError('');
     setResult(null);
     try {
       const data = await generateScript(productInfo, duration);
+      await refreshBalance();
       setResult(data);
     } catch (err) {
+      if (err instanceof Error && err.message.includes('Insufficient credits')) {
+         requireCredits(1); return;
+      }
       const msg = err instanceof Error ? err.message : 'Generation failed';
       setError(msg);
       toast({ title: 'Error', description: msg, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
-  }, [productInfo, duration, toast]);
+  }, [productInfo, duration, toast, requireCredits, refreshBalance]);
 
   const copyScript = useCallback(() => {
     if (!result) return;
-    const text = result.scenes
-      .map((s) => `[${s.timeRange}]\n${s.dialogue}\n(${s.sceneDescription})`)
+    const text = result.scriptContent.scenes
+      .map((s) => `[${s.timeRange}] ${s.sceneType}\n🔊 Dialogue: ${s.originalDialogue}\n👀 Visuals: ${s.visualDescription}\n🎬 Direction: ${s.visualDirection}`)
       .join('\n\n');
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -277,9 +353,16 @@ const ScriptGeneratorPanel = () => {
     setProductInfo((prev) => ({ ...prev, [field]: value }));
 
   const durationOptions = [
-    { value: 15, label: '15s - Quick' },
-    { value: 30, label: '30s - Standard' },
-    { value: 60, label: '60s - Detailed' },
+    { value: 15, label: '15s - Quick Impact' },
+    { value: 30, label: '30s - Standard Viral' },
+    { value: 60, label: '60s - Deep Dive' },
+  ];
+
+  const frameworkOptions = [
+    { value: 'Hook-Body-CTA', label: 'Hook > Body > CTA (Classic)' },
+    { value: 'AIDA', label: 'AIDA (Attention > Interest > Desire > Action)' },
+    { value: 'Problem-Agitate-Solve', label: 'PAS (Problem > Agitate > Solve)' },
+    { value: 'Before-After-Bridge', label: 'BAB (Before > After > Bridge)' },
   ];
 
   return (
@@ -292,124 +375,260 @@ const ScriptGeneratorPanel = () => {
         </div>
 
         <div className="space-y-3">
-          <div>
-            <label className="text-sm font-medium text-foreground">Product Name *</label>
-            <Input
-              placeholder="Please enter product name"
-              value={productInfo.name}
-              onChange={(e) => update('name', e.target.value)}
-              className="mt-1"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-foreground">Product Name *</label>
+              <Input
+                placeholder="E.g. Glow Serum"
+                value={productInfo.name}
+                onChange={(e) => update('name', e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Category</label>
+              <Input
+                placeholder="E.g. Beauty / Skincare"
+                value={productInfo.category}
+                onChange={(e) => update('category', e.target.value)}
+                className="mt-1"
+              />
+            </div>
           </div>
-
-          <div>
-            <label className="text-sm font-medium text-foreground">Product Features *</label>
-            <Textarea
-              placeholder="Please describe the core selling points and features in detail, e.g.: 1. Main benefits 2. Unique advantages 3. User experience"
-              value={productInfo.features}
-              onChange={(e) => update('features', e.target.value)}
-              rows={3}
-              className="mt-1"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium text-foreground">Target Audience</label>
-            <Input
-              placeholder="Who is this for?"
-              value={productInfo.audience}
-              onChange={(e) => update('audience', e.target.value)}
-              className="mt-1"
-            />
-          </div>
-        </div>
-      </Card>
-
-      {/* Notes */}
-      <Card className="p-4 space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">📝</span>
-          <h3 className="font-semibold text-foreground">Notes</h3>
-        </div>
-        <Textarea
-          placeholder="Please enter script notes, such as target audience, filming environment, brand tone, notes, etc."
-          value={productInfo.notes}
-          onChange={(e) => update('notes', e.target.value)}
-          rows={3}
-        />
-      </Card>
-
-      {/* Duration selector */}
-      <Card className="p-4 space-y-3">
-        <label className="text-sm font-medium text-foreground">Script Duration</label>
-        <select
-          value={duration}
-          onChange={(e) => setDuration(Number(e.target.value))}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
-        >
-          {durationOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
-      </Card>
-
-      {/* Generate button */}
-      <Button onClick={generate} disabled={loading} className="w-full rounded-full bg-primary text-primary-foreground py-6 text-base">
-        {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileText className="mr-2 h-5 w-5" />}
-        {loading ? 'Generating…' : 'Generate Script'}
-      </Button>
-
-      {error && <p className="text-sm text-destructive px-1">{error}</p>}
-
-      {result && (
-        <Card className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-foreground">{result.scriptTitle}</h3>
-            <Button size="sm" variant="outline" onClick={copyScript} className="rounded-full">
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
-            </Button>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Target: {result.targetAudience} · {result.estimatedDuration}s
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {result.keyPoints.map((kp, i) => (
-              <Badge key={i} variant="secondary" className="text-xs">{kp}</Badge>
-            ))}
-          </div>
-          <div className="space-y-3">
-            {result.scenes.map((scene, i) => (
-              <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-1">
-                <Badge variant="outline" className="text-xs">{scene.timeRange}</Badge>
-                <p className="text-sm text-foreground font-medium">{scene.dialogue}</p>
-                <p className="text-xs text-muted-foreground">{scene.sceneDescription}</p>
-                {scene.keyTechnique && (
-                  <p className="text-xs text-primary">💡 {scene.keyTechnique}</p>
-                )}
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-foreground">Script Framework</label>
+              <select
+                className="mt-1 flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={productInfo.frameworkType}
+                onChange={(e) => update('frameworkType', e.target.value)}
+              >
+                {frameworkOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Target Duration</label>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                {durationOptions.map((opt) => (
+                  <Button
+                    key={opt.value}
+                    variant={duration === opt.value ? 'default' : 'outline'}
+                    size="sm"
+                    className="w-full text-xs"
+                    onClick={() => setDuration(opt.value)}
+                  >
+                    {opt.label.split(' ')[0]}
+                  </Button>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
-          {result.productionGuide?.hashtagSuggestions && (
-            <div className="flex flex-wrap gap-1.5 pt-2">
-              {result.productionGuide.hashtagSuggestions.map((tag, i) => (
-                <Badge key={i} className="bg-primary/10 text-primary text-xs">{tag}</Badge>
+
+          <div>
+             <label className="text-sm font-medium text-foreground">Core Features / Selling Points</label>
+             <Textarea
+               placeholder="What makes it special?"
+               value={productInfo.features}
+               onChange={(e) => update('features', e.target.value)}
+               className="mt-1 resize-none bg-muted/30"
+               rows={2}
+             />
+          </div>
+
+          <Collapsible>
+            <CollapsibleTrigger className="text-xs font-medium text-primary hover:underline">
+              + Advanced Options (Audience & Notes)
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-3 space-y-3">
+              <div>
+                <label className="text-sm font-medium text-foreground">Target Audience</label>
+                <Input
+                  placeholder="Who is this for?"
+                  value={productInfo.audience}
+                  onChange={(e) => update('audience', e.target.value)}
+                  className="mt-1 bg-muted/30"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground">Additional Notes</label>
+                <Input
+                  placeholder="Any specific style or constraints?"
+                  value={productInfo.notes}
+                  onChange={(e) => update('notes', e.target.value)}
+                  className="mt-1 bg-muted/30"
+                />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+          
+          <Button onClick={generate} disabled={loading} className="w-full h-11 text-base rounded-xl font-semibold shadow-lg shadow-primary/20">
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Generating (approx. 10-20s)...
+              </>
+            ) : (
+              <>
+                <Send className="mr-2 h-5 w-5" />
+                Generate Script
+              </>
+            )}
+          </Button>
+
+          {error && <p className="text-sm font-medium text-destructive mt-2 bg-destructive/10 p-3 rounded-lg border border-destructive/20">{error}</p>}
+        </div>
+      </Card>
+
+      {/* Result Area */}
+      {result && (
+        <div className="space-y-4 animate-fade-in">
+          {/* Top Level Scores */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+             <Card className="p-4 flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 to-transparent border-primary/20">
+                <span className="text-xs text-muted-foreground font-semibold uppercase">Viral Potential</span>
+                <span className="text-2xl font-black text-primary mt-1">{result.scriptContent.metadata.viralScore}/10</span>
+             </Card>
+             <Card className="p-4 flex flex-col items-center justify-center bg-gradient-to-br from-emerald-500/10 to-transparent border-emerald-500/20">
+                <span className="text-xs text-muted-foreground font-semibold uppercase">Conversion</span>
+                <span className="text-2xl font-black text-emerald-600 mt-1">{result.scriptContent.metadata.conversionScore}/10</span>
+             </Card>
+             <Card className="p-4 flex flex-col items-center justify-center col-span-2 sm:col-span-2">
+                <span className="text-xs text-muted-foreground font-semibold uppercase">Content Strategy</span>
+                <span className="text-sm font-medium text-foreground text-center mt-1 line-clamp-2">{result.categoryOptimization.contentStrategy}</span>
+             </Card>
+          </div>
+
+          {/* Script Content */}
+          <Card className="p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-foreground text-lg">{result.scriptContent.metadata.title}</h4>
+              <Button size="sm" variant="secondary" onClick={copyScript} className="h-8 shadow-sm">
+                {copied ? <Check className="mr-1.5 h-4 w-4 text-emerald-500" /> : <Copy className="mr-1.5 h-4 w-4" />}
+                {copied ? 'Copied!' : 'Copy Script'}
+              </Button>
+            </div>
+            
+            <div className="relative space-y-5">
+              {result.scriptContent.scenes.map((scene, i) => (
+                <div key={i} className="flex flex-col sm:flex-row gap-4 border border-border/70 rounded-xl p-4 bg-muted/10 relative overflow-hidden">
+                  <div className="absolute top-0 bottom-0 left-0 w-1.5 bg-primary rounded-l-xl"></div>
+                   
+                  <div className="sm:w-1/4 shrink-0 flex flex-col gap-2">
+                     <div className="flex items-center gap-2">
+                        <Badge variant="default" className="text-xs font-mono">{scene.timeRange}</Badge>
+                        <Badge variant="outline" className="text-[10px] uppercase">{scene.sceneType}</Badge>
+                     </div>
+                     <span className="text-xs text-muted-foreground">🕒 {scene.duration}s</span>
+                  </div>
+
+                  <div className="flex-1 space-y-3">
+                     {/* Visuals */}
+                     <div className="bg-muted p-2.5 rounded-lg border border-border/50">
+                        <div className="flex items-center gap-1 mb-1">
+                           <span className="text-[10px] font-bold text-primary uppercase tracking-wide">👀 Visuals & Actions</span>
+                        </div>
+                        <p className="text-sm font-medium text-foreground">{scene.visualDescription}</p>
+                        {scene.characterActions && <p className="text-xs text-muted-foreground mt-1">{scene.characterActions}</p>}
+                     </div>
+
+                     {/* Audio / Dialogue */}
+                     <div className="bg-amber-50/50 dark:bg-amber-950/20 p-2.5 rounded-lg border border-amber-200/30">
+                        <div className="flex items-center gap-1 mb-1">
+                           <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wide">🔊 Voiceover / Dialogue</span>
+                        </div>
+                        <p className="text-sm italic font-medium text-foreground">"{scene.originalDialogue}"</p>
+                        {scene.subtitleText && (
+                            <p className="text-xs font-mono text-muted-foreground mt-2 bg-background/50 p-1 rounded inline-block">[Sub: {scene.subtitleText}]</p>
+                        )}
+                     </div>
+
+                     {/* Direction & Product */}
+                     <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-border/40">
+                         {scene.visualDirection && (
+                           <div className="flex-1">
+                             <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide">🎬 Direction</div>
+                             <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{scene.visualDirection}</p>
+                           </div>
+                         )}
+                         {scene.productionNotes && (
+                           <div className="flex-1 border-t sm:border-t-0 sm:border-l border-border/40 pt-2 sm:pt-0 sm:pl-2">
+                             <div className="text-[10px] font-bold text-emerald-500 uppercase tracking-wide">✨ Tips</div>
+                             <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{scene.productionNotes}</p>
+                           </div>
+                         )}
+                     </div>
+                  </div>
+                </div>
               ))}
             </div>
-          )}
-        </Card>
+
+            {/* CTA Design */}
+            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+               <div>
+                  <h5 className="text-sm font-bold text-primary uppercase tracking-wide mb-1">Target CTA ({result.scriptContent.ctaDesign.timing})</h5>
+                  <p className="text-base font-semibold text-foreground">{result.scriptContent.ctaDesign.primary}</p>
+               </div>
+               <Badge variant="secondary">{result.scriptContent.ctaDesign.style}</Badge>
+            </div>
+          </Card>
+
+          {/* Execution Guidance */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <Card className="p-5 bg-card border-border">
+                <h5 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">🎥 Shooting & Editing</h5>
+                <ul className="space-y-2">
+                   {result.executionGuidance.shootingTips.slice(0, 2).map((t, i) => (
+                      <li key={`s-${i}`} className="text-xs text-muted-foreground flex items-start gap-2"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1 shrink-0" />{t}</li>
+                   ))}
+                   {result.executionGuidance.editingAdvice.slice(0, 2).map((t, i) => (
+                      <li key={`e-${i}`} className="text-xs text-muted-foreground flex items-start gap-2"><div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1 shrink-0" />{t}</li>
+                   ))}
+                </ul>
+             </Card>
+             <Card className="p-5 bg-card border-border">
+                <h5 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">🚀 Publish Strategy</h5>
+                <div className="space-y-3">
+                   <div>
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase">Recommended Caption</span>
+                      <p className="text-xs text-foreground mt-0.5">{result.executionGuidance.publishStrategy.caption}</p>
+                   </div>
+                   <div className="flex flex-wrap gap-1 mt-2">
+                      {result.executionGuidance.publishStrategy.hashtags.map(tag => (
+                         <span key={tag} className="text-[10px] font-medium text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-md">{tag}</span>
+                      ))}
+                   </div>
+                   <p className="text-xs text-muted-foreground mt-2">⏰ Best Time: {result.executionGuidance.publishStrategy.bestTime}</p>
+                </div>
+             </Card>
+          </div>
+        </div>
       )}
     </div>
   );
 };
-
 /* ────────── Deep Chat ────────── */
 const DeepChatPanel = () => {
+  const { requireCredits, refreshBalance } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [context] = useState<DeepChatContext>({});
+  const [context, setContext] = useState<DeepChatContext>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('creatop_last_analysis');
+      if (stored) {
+        const { result } = JSON.parse(stored);
+        setContext({
+           videoTitle: result?.videoOverview?.title,
+           videoSummary: result?.videoOverview?.contentSummary,
+           analysisResult: result
+        });
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -418,6 +637,7 @@ const DeepChatPanel = () => {
   const send = useCallback(async () => {
     const q = input.trim();
     if (!q || loading) return;
+    if (!requireCredits(1)) return;
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -432,11 +652,15 @@ const DeepChatPanel = () => {
 
     try {
       const reply = await sendDeepChat(q, [...messages, userMsg], context);
+      await refreshBalance();
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, type: 'ai', content: reply, timestamp: Date.now() },
       ]);
     } catch (err) {
+      if (err instanceof Error && err.message.includes('Insufficient credits')) {
+         requireCredits(1); return;
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -449,7 +673,7 @@ const DeepChatPanel = () => {
     } finally {
       setLoading(false);
     }
-  }, [input, loading, messages, context]);
+  }, [input, loading, messages, context, requireCredits, refreshBalance]);
 
   const quickPrompts = [
     "How can I raise this video's views?",
@@ -461,9 +685,16 @@ const DeepChatPanel = () => {
     <div className="flex flex-col h-[calc(100dvh-140px)] sm:h-[calc(100vh-200px)]">
       {/* Chat header */}
       <Card className="flex-1 flex flex-col overflow-hidden">
-        <div className="border-b border-border px-4 py-3 flex items-center gap-2">
-          <MessageCircle className="h-5 w-5 text-primary" />
-          <span className="font-semibold text-foreground">Deep Chat</span>
+        <div className="border-b border-border px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+             <MessageCircle className="h-5 w-5 text-primary" />
+             <span className="font-semibold text-foreground">Deep Chat</span>
+          </div>
+          {context?.videoTitle && (
+            <div className="flex items-center gap-1 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-md truncate max-w-[200px] sm:max-w-sm">
+              <span className="shrink-0">{context.videoTitle}</span>
+            </div>
+          )}
         </div>
 
         {/* Messages */}
@@ -547,6 +778,7 @@ const DeepChatPanel = () => {
 
 /* ────────── Banned Words Checker ────────── */
 const BannedWordsPanel = () => {
+  const { requireCredits, refreshBalance } = useAuth();
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BannedWordsResult | null>(null);
@@ -554,21 +786,27 @@ const BannedWordsPanel = () => {
   const { toast } = useToast();
 
   const check = useCallback(async () => {
-    if (!text.trim()) return;
+    if (!text.trim() || loading) return;
+    if (!requireCredits(1)) return;
+    
     setLoading(true);
     setError('');
     setResult(null);
     try {
       const data = await checkBannedWords(text.trim());
+      await refreshBalance();
       setResult(data);
     } catch (err) {
+      if (err instanceof Error && err.message.includes('Insufficient credits')) {
+         requireCredits(1); return;
+      }
       const msg = err instanceof Error ? err.message : 'Check failed';
       setError(msg);
       toast({ title: 'Error', description: msg, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
-  }, [text, toast]);
+  }, [text, toast, loading, requireCredits, refreshBalance]);
 
   const severityColor: Record<string, string> = {
     critical: 'bg-destructive text-destructive-foreground',

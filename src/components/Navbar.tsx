@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User } from "lucide-react";
+import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const toolItems = [

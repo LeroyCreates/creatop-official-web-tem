@@ -1,3 +1,8 @@
+/**
+ * Script Generator Service — Web version (aligned with extension)
+ * Supports 3 modes: original, reference, custom
+ * Quality scoring, scene validation, retry with exponential backoff
+ */
 import {
   proxyGeminiGenerate,
   extractGeminiText,
@@ -7,6 +12,8 @@ import {
 import { billingService } from '@/services/billingService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
 
+export type ScriptMode = 'original' | 'reference' | 'custom';
+
 export interface ProductInfo {
   name: string;
   features: string;
@@ -15,7 +22,12 @@ export interface ProductInfo {
   notes?: string;
   category?: string;
   price?: string;
-  frameworkType?: string; // e.g., 'AIDA', 'PAS', 'Hook-Body-CTA', 'original'
+  frameworkType?: string;
+  // Mode-specific inputs
+  scriptMode?: ScriptMode;
+  videoAnalysisResult?: any;    // For 'original' mode
+  referenceScript?: string;      // For 'reference' mode
+  customFramework?: string;      // For 'custom' mode
 }
 
 export interface ScriptGenerationResult {
@@ -36,6 +48,7 @@ export interface ScriptGenerationResult {
       productName: string;
       viralScore: number;
       conversionScore: number;
+      qualityScore?: number;
     };
     scenes: Array<{
       timeRange: string;
@@ -82,36 +95,211 @@ export interface ScriptGenerationResult {
   };
 }
 
-function createSuperScriptPrompt(
-  productData: ProductInfo,
-  duration: number,
-  locale: string = 'en-US'
-): string {
-  const languageMap: Record<string, string> = {
-    'zh-CN': '中文',
-    'en-US': 'English',
-    'id-ID': 'Bahasa Indonesia',
-    'fr-FR': 'Français',
-    'ja-JP': '日本語',
-    'es-ES': 'Español',
-    'de-DE': 'Deutsch',
-    'pt-BR': 'Português',
-    'ru-RU': 'Русский',
-    'ar-SA': 'العربية'
+const MAX_RETRIES = 2;
+const RETRY_DELAYS = [2000, 4000];
+
+function calculateQualityScore(result: ScriptGenerationResult): number {
+  const viral = result.scriptContent?.metadata?.viralScore ?? 5;
+  const conversion = result.scriptContent?.metadata?.conversionScore ?? 5;
+  const sceneCount = result.scriptContent?.scenes?.length ?? 0;
+  const hasGuidance = result.executionGuidance?.shootingTips?.length > 0 ? 1 : 0;
+  const hasPrediction = result.performancePrediction?.abTestSuggestions?.length > 0 ? 1 : 0;
+
+  // Score: viralScore*5 + conversionScore*5 + scene bonus + completeness bonus
+  const base = (viral * 5) + (conversion * 5);
+  const sceneBonus = Math.min(sceneCount * 2, 10);
+  const completenessBonus = (hasGuidance + hasPrediction) * 5;
+  return Math.min(100, Math.round(base + sceneBonus + completenessBonus));
+}
+
+function validateScenes(scenes: ScriptGenerationResult['scriptContent']['scenes'], targetDuration: number): boolean {
+  if (!scenes || scenes.length < 2) return false;
+  if (scenes[0].startTime !== 0) return false;
+  for (let i = 1; i < scenes.length; i++) {
+    if (Math.abs(scenes[i].startTime - scenes[i - 1].endTime) > 1) return false;
+  }
+  const lastEnd = scenes[scenes.length - 1].endTime;
+  return Math.abs(lastEnd - targetDuration) <= 2;
+}
+
+function createOriginalModePrompt(productData: ProductInfo, analysisResult: any, duration: number, locale: string): string {
+  const targetLanguage = getTargetLanguage(locale);
+  return `[CRITICAL: All output MUST be in ${targetLanguage}. JSON keys in English, ALL values in ${targetLanguage}.]
+
+# Script Rewrite from Video Analysis
+
+You are a top-tier TikTok scriptwriter. Using the video analysis below, create a new script that adapts the original video's structure, pacing, and hooks for a different product.
+
+## Video Analysis Reference
+${JSON.stringify(analysisResult).slice(0, 4000)}
+
+## Product to Promote
+- Product: ${productData.name}
+- Features: ${productData.features}
+- Category: ${productData.category || 'General'}
+${productData.audience ? `- Audience: ${productData.audience}` : ''}
+${productData.notes ? `- Notes: ${productData.notes}` : ''}
+
+## Requirements
+- Duration: ${duration} seconds
+- Framework: ${productData.frameworkType || 'Hook-Body-CTA'}
+- Preserve the original video's successful structure and hooks
+- Adapt dialogue and visuals for the new product
+- Maintain the same emotional arc and pacing
+
+${getOutputFormatPrompt(productData, duration)}`;
+}
+
+function createReferenceModePrompt(productData: ProductInfo, referenceScript: string, duration: number, locale: string): string {
+  const targetLanguage = getTargetLanguage(locale);
+  return `[CRITICAL: All output MUST be in ${targetLanguage}. JSON keys in English, ALL values in ${targetLanguage}.]
+
+# Script Generation from Reference Script
+
+You are a top-tier TikTok scriptwriter. Analyze the reference script's structure, then create a new script for the given product following the same pattern.
+
+## Reference Script
+"""
+${referenceScript.slice(0, 3000)}
+"""
+
+## Product to Promote
+- Product: ${productData.name}
+- Features: ${productData.features}
+- Category: ${productData.category || 'General'}
+${productData.audience ? `- Audience: ${productData.audience}` : ''}
+${productData.notes ? `- Notes: ${productData.notes}` : ''}
+
+## Requirements
+- Duration: ${duration} seconds
+- Framework: ${productData.frameworkType || 'Hook-Body-CTA'}
+- Analyze and preserve the reference script's structural patterns
+- Create original dialogue for the new product
+
+${getOutputFormatPrompt(productData, duration)}`;
+}
+
+function createCustomModePrompt(productData: ProductInfo, customFramework: string, duration: number, locale: string): string {
+  const targetLanguage = getTargetLanguage(locale);
+  return `[CRITICAL: All output MUST be in ${targetLanguage}. JSON keys in English, ALL values in ${targetLanguage}.]
+
+# Script Generation with Custom Framework
+
+You are a top-tier TikTok scriptwriter. Generate a script following the user's custom framework.
+
+## Custom Framework
+"""
+${customFramework.slice(0, 2000)}
+"""
+
+## Product to Promote
+- Product: ${productData.name}
+- Features: ${productData.features}
+- Category: ${productData.category || 'General'}
+${productData.audience ? `- Audience: ${productData.audience}` : ''}
+${productData.notes ? `- Notes: ${productData.notes}` : ''}
+
+## Requirements
+- Duration: ${duration} seconds
+- Strictly follow the custom framework above
+
+${getOutputFormatPrompt(productData, duration)}`;
+}
+
+function getTargetLanguage(locale: string): string {
+  const map: Record<string, string> = {
+    'zh-CN': '中文', 'en-US': 'English', 'id-ID': 'Bahasa Indonesia',
+    'fr-FR': 'Français', 'ja-JP': '日本語', 'es-ES': 'Español',
+    'de-DE': 'Deutsch', 'pt-BR': 'Português', 'ru-RU': 'Русский', 'ar-SA': 'العربية'
   };
+  return map[locale] || 'English';
+}
 
-  const targetLanguage = languageMap[locale] || 'English';
-  const resolvedDuration = duration || 30;
-  const resolvedFrameworkType = productData.frameworkType || 'Hook-Body-CTA';
-  const resolvedFeatures = productData.features || 'Core features and advantages';
-  const resolvedProductName = productData.name || 'Target Product';
-  const resolvedCategory = productData.category || 'General';
+function getOutputFormatPrompt(productData: ProductInfo, duration: number): string {
+  const fw = productData.frameworkType || 'Hook-Body-CTA';
+  return `## Output Format (STRICT JSON)
 
-  const notesBlock = productData.notes
-    ? `### 🗒️ Target Audience & Notes\nAudience: ${productData.audience}\nNotes: ${productData.notes}\n`
-    : '';
+{
+  "scriptAnalysis": {
+    "productIntegration": {
+      "strategy": "Product integration strategy",
+      "naturalness": 95,
+      "keyMoments": ["8s first appearance", "20s deep display"]
+    }
+  },
+  "scriptContent": {
+    "metadata": {
+      "title": "Script Title",
+      "duration": ${duration},
+      "framework": "${fw}",
+      "productName": "${productData.name}",
+      "viralScore": 8.5,
+      "conversionScore": 9.0
+    },
+    "scenes": [
+      {
+        "timeRange": "0-3s", "startTime": 0, "endTime": 3, "duration": 3,
+        "sceneType": "Opening Hook",
+        "visualDescription": "Visual description",
+        "characterActions": "Character actions",
+        "originalDialogue": "Dialogue",
+        "chineseDialogue": "Translation if needed",
+        "subtitleText": "Subtitle text",
+        "productionNotes": "Production notes",
+        "visualDirection": "Visual direction",
+        "productIntegration": "Product placement",
+        "emotionalTone": "Emotional tone"
+      }
+    ],
+    "ctaDesign": { "primary": "CTA text", "timing": "Timing", "style": "Style" }
+  },
+  "categoryOptimization": {
+    "categoryInsights": "Category insights",
+    "targetAudience": "Audience persona",
+    "contentStrategy": "Content strategy",
+    "competitiveEdge": "Differentiation"
+  },
+  "executionGuidance": {
+    "shootingTips": ["Tip 1", "Tip 2"],
+    "editingAdvice": ["Advice 1", "Advice 2"],
+    "publishStrategy": { "bestTime": "Best time", "hashtags": ["#tag1"], "caption": "Caption" }
+  },
+  "performancePrediction": {
+    "expectedViewRate": "75-85%",
+    "expectedEngagement": "8-12%",
+    "conversionPotential": "High",
+    "abTestSuggestions": ["Test 1", "Test 2"]
+  }
+}
 
-  return `\n[CRITICAL INSTRUCTION: All output MUST be in ${targetLanguage}. This is the highest priority. Keep JSON keys in English, but ALL values in ${targetLanguage}.]\n# 🎬 TikTok Exclusive Script Generation Engine v7.1\n\nYou are a top-tier TikTok content strategy master with a database of 100,000+ viral videos experience.\n\n## 📊 **Input Data Panorama**\n\n### 🛍️ **Target Product Information**\n- Product Name: ${resolvedProductName}\n- Core Features: ${resolvedFeatures}\n- Category: ${resolvedCategory}\n\n${notesBlock}### ⚙️ **Script Framework Configuration**\n- Framework Type: ${resolvedFrameworkType}\n- Target Duration: ${resolvedDuration} seconds\n\n---\n\n## 🧠 **Analysis Engine: 4D Smart Fusion**\n\n### 1️⃣ Core Strategy\n- Core Hook strategy and trigger mechanism\n- Pacing control key nodes\n- Emotional curve\n- Conversion path and CTA logic\n\n### 2️⃣ Product Integration Strategy (Naturalness ≥90%)\n- Match product perfectly with the scene\n- 3D linkage of Emotion/Scene/Sound\n\n### 3️⃣ Script Creation Execution\n- Time continuity: Total duration=${resolvedDuration}s, seamless connection\n- Custom Language: Must use highly native ${targetLanguage} spoken expression\n- Visual Guidance: Camera/Composition/Lighting/Props\n- Output Dialogue: Provide BOTH original dialogue and accurate ${targetLanguage} translation.\n\n### 4️⃣ Quality Prediction\n- Viral potential (1-10)\n- Conversion potential (1-10)\n- Executability and shooting difficulty assessment\n- Recommended A/B test variables\n\n---\n\n## 🎯 **Output Format (STRICT JSON)**\n\n{\n  "scriptAnalysis": {\n    "productIntegration": {\n      "strategy": "Detailed explanation of product integration strategy",\n      "naturalness": 95,\n      "keyMoments": ["8s first appearance", "20s deep display"]\n    }\n  },\n  "scriptContent": {\n    "metadata": {\n      "title": "Script Title (8-12 words, includes core value)",\n      "duration": ${resolvedDuration},\n      "framework": "${resolvedFrameworkType}",\n      "productName": "${resolvedProductName}",\n      "viralScore": 8.5,\n      "conversionScore": 9.0\n    },\n    "scenes": [\n      {\n        "timeRange": "0-3s",\n        "startTime": 0,\n        "endTime": 3,\n        "duration": 3,\n        "sceneType": "Opening Hook",\n        "visualDescription": "Visual description (camera, environment)",\n        "characterActions": "Character actions (expressions, body)",\n        "originalDialogue": "Original spoken dialogue",\n        "chineseDialogue": "Translated dialogue (if necessary, otherwise same)",\n        "subtitleText": "Subtitle text (shortened for screen)",\n        "productionNotes": "Production notes (lighting/props)",\n        "visualDirection": "Detailed visual direction",\n        "productIntegration": "How product appears here (if any)",\n        "emotionalTone": "Emotional tone (anxious/curious/excited)"\n      }\n    ],\n    "ctaDesign": {\n      "primary": "Primary Call to Action",\n      "timing": "CTA timing (seconds)",\n      "style": "CTA style (direct/guide/suspense)"\n    }\n  },\n  "categoryOptimization": {\n    "categoryInsights": "${resolvedCategory} category content characteristics",\n    "targetAudience": "Target audience persona",\n    "contentStrategy": "Content strategy suggestions",\n    "competitiveEdge": "Differentiation advantage"\n  },\n  "executionGuidance": {\n    "shootingTips": [\n      "Shooting tip 1: Camera usage",\n      "Shooting tip 2: Lighting setup"\n    ],\n    "editingAdvice": [\n      "Editing tip 1: Pacing control",\n      "Editing tip 2: Transitions"\n    ],\n    "publishStrategy": {\n      "bestTime": "Best time to publish",\n      "hashtags": ["#tag1", "#tag2"],\n      "caption": "Recommended caption (30-50 words)"\n    }\n  },\n  "performancePrediction": {\n    "expectedViewRate": "Expected View Rate: 75-85%",\n    "expectedEngagement": "Expected Engagement: 8-12%",\n    "conversionPotential": "Conversion Potential: High/Medium/Low",\n    "abTestSuggestions": [\n      "A/B test 1: Test different Hooks",\n      "A/B test 2: Test product appearance timing"\n    ]\n  }\n}\n\n---\n\n## 🏆 **Quality Control Standards**\n\n### ✅ Structural Integrity\n- First scene: startTime=0\n- Last scene: endTime=${resolvedDuration}\n- Adjacent scenes: SceneA.endTime = SceneB.startTime\n- duration = endTime - startTime\n\n### ✅ Content Quality\n- Strict JSON output. No markdown wrappers. No extra text.\n- Must provide high-converting TikTok native dialogue.\n`;
+## Quality Control
+- First scene: startTime=0, Last scene: endTime=${duration}
+- Adjacent scenes: SceneA.endTime = SceneB.startTime
+- Strict JSON output only.`;
+}
+
+function createDefaultPrompt(productData: ProductInfo, duration: number, locale: string): string {
+  const targetLanguage = getTargetLanguage(locale);
+  const fw = productData.frameworkType || 'Hook-Body-CTA';
+
+  return `[CRITICAL: All output MUST be in ${targetLanguage}. JSON keys in English, ALL values in ${targetLanguage}.]
+
+# TikTok Script Generation Engine
+
+You are a top-tier TikTok content strategy master.
+
+## Product Information
+- Product: ${productData.name}
+- Features: ${productData.features}
+- Category: ${productData.category || 'General'}
+${productData.audience ? `- Audience: ${productData.audience}` : ''}
+${productData.notes ? `- Notes: ${productData.notes}` : ''}
+
+## Configuration
+- Framework: ${fw}
+- Duration: ${duration} seconds
+
+${getOutputFormatPrompt(productData, duration)}`;
 }
 
 export async function generateScript(
@@ -119,21 +307,48 @@ export async function generateScript(
   duration: number = 30,
   locale: string = 'en-US'
 ): Promise<ScriptGenerationResult> {
-  const currentBal = await billingService.getCurrentBalance();
-  if (currentBal === null || currentBal < 1) {
-    throw new Error('Insufficient credits. Please Top Up.');
+  // Credit check: 20 credits for script generation
+  const { sufficient } = await billingService.ensureCredits('SCRIPT_GENERATION');
+  if (!sufficient) {
+    throw new Error('Insufficient credits for script generation.');
   }
 
-  const prompt = createSuperScriptPrompt(productInfo, duration, locale);
+  const mode = productInfo.scriptMode || 'original';
+
+  // Build prompt based on mode
+  let prompt: string;
+  switch (mode) {
+    case 'original':
+      if (productInfo.videoAnalysisResult) {
+        prompt = createOriginalModePrompt(productInfo, productInfo.videoAnalysisResult, duration, locale);
+      } else {
+        prompt = createDefaultPrompt(productInfo, duration, locale);
+      }
+      break;
+    case 'reference':
+      if (productInfo.referenceScript) {
+        prompt = createReferenceModePrompt(productInfo, productInfo.referenceScript, duration, locale);
+      } else {
+        prompt = createDefaultPrompt(productInfo, duration, locale);
+      }
+      break;
+    case 'custom':
+      if (productInfo.customFramework) {
+        prompt = createCustomModePrompt(productInfo, productInfo.customFramework, duration, locale);
+      } else {
+        prompt = createDefaultPrompt(productInfo, duration, locale);
+      }
+      break;
+    default:
+      prompt = createDefaultPrompt(productInfo, duration, locale);
+  }
 
   const request: GenerateContentRequest = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     systemInstruction: {
-      parts: [
-        {
-          text: 'You are an elite TikTok content strategist and scriptwriter. Output strict structured JSON only.',
-        },
-      ],
+      parts: [{
+        text: 'You are an elite TikTok content strategist and scriptwriter. Output strict structured JSON only.',
+      }],
     },
     generationConfig: {
       temperature: 0.6,
@@ -143,28 +358,54 @@ export async function generateScript(
     },
   };
 
-  const response = await proxyGeminiGenerate({ model: 'gemini-2.5-flash', request, timeoutMs: 120_000 });
-  const text = extractGeminiText(response);
-  if (!text) throw new Error('AI returned empty response');
+  // Retry with exponential backoff
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await proxyGeminiGenerate({ model: 'gemini-2.5-flash', request, timeoutMs: 120_000 });
+      const text = extractGeminiText(response);
+      if (!text) throw new Error('AI returned empty response');
 
-  try {
-    const parsed = JSON.parse(cleanJsonResponse(text)) as ScriptGenerationResult;
-    
-    await billingService.consumeCredits({ costPriceCode: 'MAIN_SCRIPT_IMITATION' });
-    
-    await resourceLibraryService.createScript({
-      scriptTitle: parsed.scriptContent.metadata.title || `${productInfo.name} Script`,
-      scriptDescription: parsed.categoryOptimization.contentStrategy || '',
-      scriptType: 'tiktok',
-      scriptContent: parsed.scriptContent.scenes.map(s => `[${s.timeRange}] ${s.visualDescription}\n${s.originalDialogue}`).join('\n\n'),
-      wordCount: parsed.scriptContent.scenes.reduce((acc, s) => acc + (s.originalDialogue?.length || 0), 0),
-      estimatedDuration: duration,
-      status: 1
-    });
+      const parsed = JSON.parse(cleanJsonResponse(text)) as ScriptGenerationResult;
 
-    return parsed;
-  } catch (err) {
-    console.error('[ScriptGenerator] Error parsing backend response:', err);
-    throw new Error('Script generation completed but returned invalid structure. Please try again.');
+      // Scene validation
+      if (!validateScenes(parsed.scriptContent?.scenes, duration)) {
+        console.warn('[ScriptGenerator] Scene validation failed, attempt', attempt);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(r => setTimeout(r, RETRY_DELAYS[attempt]));
+          continue;
+        }
+      }
+
+      // Calculate and attach quality score
+      parsed.scriptContent.metadata.qualityScore = calculateQualityScore(parsed);
+
+      // Charge credits
+      await billingService.charge('SCRIPT_GENERATION');
+
+      // Save to library
+      await resourceLibraryService.createScript({
+        scriptTitle: parsed.scriptContent.metadata.title || `${productInfo.name} Script`,
+        scriptDescription: parsed.categoryOptimization?.contentStrategy || '',
+        scriptType: 'tiktok',
+        scriptContent: parsed.scriptContent.scenes
+          .map(s => `[${s.timeRange}] ${s.visualDescription}\n${s.originalDialogue}`)
+          .join('\n\n'),
+        wordCount: parsed.scriptContent.scenes.reduce((acc, s) => acc + (s.originalDialogue?.length || 0), 0),
+        estimatedDuration: duration,
+        status: 1,
+      });
+
+      return parsed;
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      console.warn(`[ScriptGenerator] Attempt ${attempt} failed:`, lastError.message);
+
+      if (attempt < MAX_RETRIES) {
+        await new Promise(r => setTimeout(r, RETRY_DELAYS[attempt]));
+      }
+    }
   }
+
+  throw lastError || new Error('Script generation failed after retries.');
 }

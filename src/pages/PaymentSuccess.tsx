@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { paymentService } from "@/services/paymentService";
+import { billingService } from "@/services/billingService";
 
 type Language = 'zh-CN' | 'en' | 'id' | 'fr' | 'ja' | 'es' | 'de' | 'pt' | 'ru' | 'ar';
 
@@ -105,6 +107,36 @@ const PaymentSuccess = () => {
     return 'zh-CN';
   });
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [paymentVerified, setPaymentVerified] = useState(false);
+  const [verifying, setVerifying] = useState(true);
+
+  // Poll payment status and refresh balance on mount
+  useEffect(() => {
+    const verifyPayment = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get('orderId') || params.get('order_id') || params.get('session_id');
+
+        if (orderId) {
+          const result = await paymentService.pollPaymentStatus(orderId, 3000, 60000);
+          setPaymentVerified(result.status === 'completed');
+        } else {
+          // No orderId — assume success (legacy flow)
+          setPaymentVerified(true);
+        }
+
+        // Refresh balance regardless
+        await billingService.getCurrentBalance(true);
+      } catch (error) {
+        console.warn('[PaymentSuccess] Verification error:', error);
+        setPaymentVerified(true); // Show success UI even if verification fails
+      } finally {
+        setVerifying(false);
+      }
+    };
+
+    verifyPayment();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('language', currentLang);

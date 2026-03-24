@@ -1,6 +1,6 @@
 /**
- * Video Analyzer Service — Web version
- * Fetches TikTok video data via TikHub proxy + AI analysis via Gemini proxy
+ * Video Analyzer Service — Web version (aligned with extension)
+ * Supports standard (20 CR) and deep (40 CR) analysis modes
  */
 import {
   proxyGeminiGenerate,
@@ -11,6 +11,9 @@ import {
 } from './aiProxyClient';
 import { billingService } from '@/services/billingService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
+import { type CreditEvent } from '@/config/credits';
+
+export type AnalysisMode = 'standard' | 'deep';
 
 export interface VideoAnalysisResult {
   videoOverview: {
@@ -50,21 +53,19 @@ export interface VideoAnalysisResult {
   };
   deepInsights?: {
     comprehensiveAnalysis: string;
+    competitiveAnalysis?: string;
+    audiencePsychology?: string;
+    creativeMethodology?: string;
   };
+  videoPlayUrl?: string;
+  videoDuration?: number;
 }
 
-function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US'): string {
+function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US', mode: AnalysisMode = 'standard'): string {
   const languageMap: Record<string, string> = {
-    'zh-CN': '中文',
-    'en-US': 'English',
-    'id-ID': 'Bahasa Indonesia',
-    'fr-FR': 'Français',
-    'ja-JP': '日本語',
-    'es-ES': 'Español',
-    'de-DE': 'Deutsch',
-    'pt-BR': 'Português',
-    'ru-RU': 'Русский',
-    'ar-SA': 'العربية'
+    'zh-CN': '中文', 'en-US': 'English', 'id-ID': 'Bahasa Indonesia',
+    'fr-FR': 'Français', 'ja-JP': '日本語', 'es-ES': 'Español',
+    'de-DE': 'Deutsch', 'pt-BR': 'Português', 'ru-RU': 'Русский', 'ar-SA': 'العربية'
   };
 
   const targetLanguage = languageMap[locale] || 'English';
@@ -72,8 +73,8 @@ function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US'):
 
   const languageInstruction = `[CRITICAL INSTRUCTION: You MUST respond in ${targetLanguage}. All analysis content including title, descriptions, suggestions, tips, and explanations must be in ${targetLanguage}. Keep JSON field names in English but ALL values must be in ${targetLanguage}.]\n\n`;
 
-  const durationInfo = videoDuration 
-    ? (isChinese ? `视频总时长：${videoDuration}秒` : `Video Duration: ${videoDuration} seconds`) 
+  const durationInfo = videoDuration
+    ? (isChinese ? `视频总时长：${videoDuration}秒` : `Video Duration: ${videoDuration} seconds`)
     : '';
 
   const promptTemplates = {
@@ -96,6 +97,20 @@ function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US'):
   };
 
   const selectedOverviewTemplate = isChinese ? promptTemplates.zh : promptTemplates.en;
+
+  // Deep mode: additional analysis sections
+  const deepInsightsSection = mode === 'deep'
+    ? `
+  "deepInsights": {
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写一份500-800字的深度洞察报告。要求：1) 整合所有数据维度；2) 从传播学角度解析受众心理；3) 提供系统性优化策略；4) 分析平台趋势和竞争格局；5) 提供可执行的增长方案。' : 'Write a 500-800 word comprehensive analysis integrating all dimensions above. Include: 1) Narrative structure and visual language analysis; 2) Audience psychology from communication studies perspective; 3) Systematic optimization strategies; 4) Platform trends and competitive landscape; 5) Actionable growth roadmap.'}",
+    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，200-300字' : 'Analyze competitive advantages and differentiation positioning among similar content, 200-300 words'}",
+    "audiencePsychology": "${isChinese ? '深度分析目标受众的心理需求、行为动机和决策路径，200-300字' : 'Deep analysis of target audience psychology, behavioral motivations, and decision paths, 200-300 words'}",
+    "creativeMethodology": "${isChinese ? '提炼可复用的创作方法论和内容生产SOP，200-300字' : 'Extract reusable creative methodology and content production SOP, 200-300 words'}"
+  }`
+    : `
+  "deepInsights": {
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份300-400字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 300-400 word in-depth insight report.'}"
+  }`;
 
   const basePrompt = languageInstruction + selectedOverviewTemplate + `
   "sceneBreakdown": [
@@ -123,61 +138,45 @@ function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US'):
         "implementation": "${isChinese ? '执行方案' : 'Implementation plan'}"
       }
     ]
-  },
-  "deepInsights": {
-    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度（视频表现数据、内容特征、核心爆点、热门因素、分镜细节、优化建议），撰写一份300-400字的深度洞察报告。要求：1) 整合所有数据维度，分析内容的叙事结构、视觉语言、节奏设计；2) 从传播学角度解析受众心理需求和行为驱动逻辑；3) 提供系统性的优化策略和执行路径；4) 分析当前平台趋势和竞争格局；5) 使用专业术语，深度有见地，避免泛泛而谈。必须达到300-400字的深度分析。' : 'Based on all the analysis dimensions above (video performance data, content characteristics, core hotspots, popular factors, scene breakdown details, optimization advice), write a comprehensive in-depth insight report of 300-400 words. Requirements: 1) Integrate all data dimensions to analyze narrative structure, visual language, and pacing design; 2) Analyze audience psychological needs and behavioral driving logic from a communication studies perspective; 3) Provide systematic optimization strategies and execution paths; 4) Analyze current platform trends and competitive landscape; 5) Use professional terminology, provide deep insights, avoid superficial generalizations. MUST reach 300-400 words of in-depth analysis.'}"
-  }
+  },${deepInsightsSection}
 }
 
-${isChinese ? `🚨 **绝对必须遵守的强制要求（违反将视为严重错误）**：
-1. **时间轴必须严格连续**：首段 'startTime' 固定为0，自第二段起 'startTime' 必须与上一段的 'endTime' 完全一致（允许±0.01秒浮动）。
-2. **公式不可违背**：每段都要满足 'duration = endTime - startTime'，禁止填写与公式不符的数字，严禁出现负数或0。
-3. **覆盖必须完整**：最后一段 'endTime' 必须等于视频总时长 'videoDuration'，中间严禁出现任何未覆盖或重复的秒数。
-4. **输出前需自检**：按照顺序核对 '0 → 片段1.endTime → 片段2.startTime → … → 视频结尾'，发现异常必须重算后再输出。
-5. **台词绝不允许省略**：'originalDialogue' 必须逐字记录画面中出现的全部原文台词，'chineseDialogue' 必须对上述台词逐句翻译且不能删减、合并或概述，发现少字、漏句立即重算。
-6. **标签数量限制**：contentTags 必须严格限制为 **3个** 最相关的标签，多一个都不行。
-
-📋 **技术规范**：
-6. 严格按JSON格式输出，不允许任何格式错误
-
-🎯 **核心分析要求（必须严格执行）**：
-7. **coreHotspots 核心爆点分析框架**：
-   - 必须运用痛点/爽点/共鸣点/稀缺点四维分析法
-   - 精准识别最核心的吸引力机制，一针见血
-8. **popularFactors 热门因素分析框架**：
-   - 必须从社会认同、情感共振、算法匹配三个维度剖析底层逻辑` : `🚨 **ABSOLUTE MANDATORY REQUIREMENTS (Violations are critical errors)**:
-1. **Continuous Timeline**: The first 'startTime' MUST be 0. For all subsequent scenes, 'startTime' MUST EXACTLY MATCH the previous scene's 'endTime'.
-2. **Formula Compliance**: Each scene MUST satisfy 'duration = endTime - startTime'. NO negative numbers or 0.
-3. **Full Coverage**: The final 'endTime' MUST equal the total video duration. NO gaps or overlapping seconds allowed.
-4. **Self-Check Before Output**: Sequentially verify '0 → Scene1.endTime → Scene2.startTime → ... → Video End'. Recalculate if anomalies are found.
-5. **No Dialogue Omissions**: 'originalDialogue' MUST capture ALL spoken words verbatim. 'chineseDialogue' (if applicable) MUST translate sentence-by-sentence with zero omissions or summarizations. Recalculate if any words are missing.
-6. **Tag Limit**: 'contentTags' MUST be limited to EXACTLY 3 tags.
-
-📋 **Technical Specifications**:
-6. Strictly output in valid JSON format.
-
-🎯 **Core Analysis Requirements**:
-7. **coreHotspots Framework**: Must analyze based on pain points, wow moments, relatability, and scarcity. Be extremely precise.
-8. **popularFactors Framework**: Must analyze underlying logical factors: social proof, emotional resonance, and algorithmic fit.`}`;
+${isChinese ? `🚨 **绝对必须遵守的强制要求**：
+1. **时间轴必须严格连续**：首段 startTime 固定为0，自第二段起 startTime 必须与上一段的 endTime 完全一致。
+2. **公式不可违背**：每段都要满足 duration = endTime - startTime。
+3. **覆盖必须完整**：最后一段 endTime 必须等于视频总时长。
+4. **台词绝不允许省略**。
+5. **标签数量限制**：contentTags 必须严格限制为3个。
+6. 严格按JSON格式输出。` : `🚨 **ABSOLUTE MANDATORY REQUIREMENTS**:
+1. **Continuous Timeline**: First startTime MUST be 0. Each startTime MUST MATCH previous endTime.
+2. **Formula Compliance**: duration = endTime - startTime. NO negative or 0.
+3. **Full Coverage**: Final endTime MUST equal total video duration.
+4. **No Dialogue Omissions**.
+5. **Tag Limit**: EXACTLY 3 tags.
+6. Strictly output valid JSON.`}`;
 
   return basePrompt;
 }
 
 export async function analyzeVideoByUrl(
   shareUrl: string,
-  locale: string = 'en-US'
+  locale: string = 'en-US',
+  mode: AnalysisMode = 'standard'
 ): Promise<VideoAnalysisResult> {
-  const currentBal = await billingService.getCurrentBalance();
-  if (currentBal === null || currentBal < 1) {
-    throw new Error('Insufficient credits. Please Top Up.');
+  // Credit check based on mode
+  const creditEvent: CreditEvent = mode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
+  const { sufficient } = await billingService.ensureCredits(creditEvent);
+  if (!sufficient) {
+    throw new Error(`Insufficient credits for ${mode} analysis.`);
   }
 
   // Step 1: Fetch video metadata via TikHub
-  console.log('[VideoAnalyzer] Fetching video data for:', shareUrl);
+  console.log('[VideoAnalyzer] Fetching video data for:', shareUrl, 'mode:', mode);
   let videoMeta: any = {};
   let videoDuration = 0;
   let viewCount = 0, likeCount = 0, commentCount = 0, shareCount = 0, authorName = 'Unknown', authorFollowers = 0;
-  
+  let videoPlayUrl = '';
+
   try {
     videoMeta = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
     if (videoMeta?.aweme_detail) {
@@ -188,13 +187,14 @@ export async function analyzeVideoByUrl(
       shareCount = videoMeta.aweme_detail.statistics?.share_count || 0;
       authorName = videoMeta.aweme_detail.author?.nickname || 'Unknown';
       authorFollowers = videoMeta.aweme_detail.author?.follower_count || 0;
+      videoPlayUrl = videoMeta.aweme_detail.video?.play_addr?.url_list?.[0] || '';
     }
     console.log('[VideoAnalyzer] TikHub data received, duration:', videoDuration);
   } catch (err) {
     console.warn('[VideoAnalyzer] TikHub fetch failed, proceeding with URL only:', err);
   }
 
-  const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale);
+  const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode);
   const contextText = videoMeta
     ? `Video URL: ${shareUrl}\nVideo metadata summary: Duration ${videoDuration}s, Author ${authorName}, Views ${viewCount}, Likes ${likeCount}.\nFull Metadata: ${JSON.stringify(videoMeta).slice(0, 3000)}`
     : `Video URL: ${shareUrl}`;
@@ -203,32 +203,27 @@ export async function analyzeVideoByUrl(
     contents: [
       {
         role: 'user',
-        parts: [
-          {
-            text: contextText
-          },
-          {
-            text: prompt
-          },
-        ],
+        parts: [{ text: contextText }, { text: prompt }],
       },
     ],
     systemInstruction: {
       parts: [
         {
-          text: 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.',
+          text: mode === 'deep'
+            ? 'You are an elite TikTok video analyst and content strategist. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
+            : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.',
         },
       ],
     },
     generationConfig: {
-      temperature: 0.4,
+      temperature: mode === 'deep' ? 0.5 : 0.4,
       topK: 40,
       topP: 0.9,
-      maxOutputTokens: 8192,
+      maxOutputTokens: mode === 'deep' ? 16384 : 8192,
     },
   };
 
-  console.log('[VideoAnalyzer] Calling Gemini for analysis...');
+  console.log('[VideoAnalyzer] Calling Gemini for', mode, 'analysis...');
   const response = await proxyGeminiGenerate({
     model: 'gemini-2.5-flash',
     request,
@@ -240,18 +235,25 @@ export async function analyzeVideoByUrl(
 
   try {
     const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
-    
-    // Inject real performance data if available
+
+    // Inject real performance data
     if (viewCount > 0) {
-      if (!parsed.videoOverview.performance) parsed.videoOverview.performance = { views: '0', likes: '0', comments: '0', shares: '0' };
+      if (!parsed.videoOverview.performance) {
+        parsed.videoOverview.performance = { views: '0', likes: '0', comments: '0', shares: '0' };
+      }
       parsed.videoOverview.performance.views = viewCount.toString();
       parsed.videoOverview.performance.likes = likeCount.toString();
       parsed.videoOverview.performance.comments = commentCount.toString();
       parsed.videoOverview.performance.shares = shareCount.toString();
     }
 
-    // Consume credits & Save to library
-    await billingService.consumeCredits({ costPriceCode: 'MAIN_VIDEO_ANALYSIS' });
+    parsed.videoPlayUrl = videoPlayUrl;
+    parsed.videoDuration = videoDuration;
+
+    // Charge credits
+    await billingService.charge(creditEvent);
+
+    // Save to library
     await resourceLibraryService.createVideo({
       videoUrl: shareUrl,
       videoTitle: parsed.videoOverview?.title || 'Video Analysis',
@@ -264,8 +266,9 @@ export async function analyzeVideoByUrl(
       likeCount,
       commentCount,
       shareCount,
-      analysisStatus: 'completed'
+      analysisStatus: 'completed',
     });
+
     return parsed;
   } catch (err) {
     console.error('[VideoAnalyzer] JSON parse failed. Raw AI Response:\n', rawText);

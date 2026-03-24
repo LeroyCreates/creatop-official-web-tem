@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { BillingProvider } from "@/contexts/BillingContext";
 import { HelmetProvider } from "react-helmet-async";
 import { Suspense, lazy } from "react";
 import { LoginModal } from "@/components/LoginModal";
@@ -34,6 +35,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <AuthProvider>
+          <BillingProvider>
           <TooltipProvider>
             <Toaster />
             <Sonner />
@@ -63,6 +65,7 @@ const App = () => (
               </Suspense>
             </BrowserRouter>
           </TooltipProvider>
+          </BillingProvider>
         </AuthProvider>
       </LanguageProvider>
     </QueryClientProvider>

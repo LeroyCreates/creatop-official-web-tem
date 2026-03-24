@@ -10,5 +10,9 @@ export function buildBackendUrl(path: string): string {
 }
 
 export function buildProxyUrl(path: string): string {
+  // In dev mode, route through Vite proxy to avoid CORS
+  if (import.meta.env.DEV) {
+    return `/ai-proxy${path}`;
+  }
   return `${PROXY_SERVER}${path}`;
 }

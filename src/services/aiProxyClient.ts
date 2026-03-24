@@ -85,7 +85,7 @@ async function createProxyAuthHeaders(method: string, path: string, body: string
 async function postProxy<T>(path: string, payload: unknown, timeoutMs?: number): Promise<T> {
   const url = buildProxyUrl(path);
   const bodyString = JSON.stringify(payload ?? {});
-  
+
   const authHeaders = await createProxyAuthHeaders('POST', path, bodyString);
 
   const controller = new AbortController();

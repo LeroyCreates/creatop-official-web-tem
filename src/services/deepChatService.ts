@@ -1,6 +1,6 @@
 /**
- * Deep Chat Service — Web version
- * Contextual AI chat about TikTok content strategy
+ * Deep Chat Service — Web version (aligned with extension)
+ * 15 credits per message
  */
 import {
   proxyGeminiGenerate,
@@ -38,7 +38,6 @@ function buildChatPrompt(
     ? '**专业背景**：5年TikTok深度运营经验，服务500+品牌账号，精通算法机制、内容策略。\n\n'
     : '**Background**: 5 years TikTok operations, 500+ brand accounts, algorithm & content strategy expert.\n\n';
 
-  // Add video context if available
   if (context?.videoTitle) {
     prompt += isZh ? '## 📊 当前视频分析\n' : '## 📊 Current Video Analysis\n';
     prompt += `- ${isZh ? '标题' : 'Title'}: ${context.videoTitle}\n`;
@@ -64,12 +63,10 @@ function buildChatPrompt(
     prompt += '\n';
   }
 
-  // User question
   prompt += isZh
     ? `## 🤔 用户问题\n"${userQuery}"\n\n`
     : `## 🤔 User Question\n"${userQuery}"\n\n`;
 
-  // Response guidelines
   const queryLen = userQuery.replace(/\s+/g, '').length;
   const wordLimit = queryLen <= 15 ? 60 : queryLen <= 40 ? 120 : 500;
 
@@ -88,9 +85,10 @@ export async function sendDeepChat(
 ): Promise<string> {
   if (!userQuery.trim()) throw new Error('Please enter a question');
 
-  const currentBal = await billingService.getCurrentBalance();
-  if (currentBal === null || currentBal < 1) {
-    throw new Error('Insufficient credits. Please Top Up.');
+  // 15 credits per chat message
+  const { sufficient } = await billingService.ensureCredits('DEEP_CHAT');
+  if (!sufficient) {
+    throw new Error('Insufficient credits for deep chat.');
   }
 
   const prompt = buildChatPrompt(userQuery, chatHistory, context, locale);
@@ -107,7 +105,7 @@ export async function sendDeepChat(
   const text = extractGeminiText(response);
   if (!text) throw new Error('AI returned empty response');
 
-  await billingService.consumeCredits({ costPriceCode: 'MAIN_DEPTH_CHAT_INQUIRY' });
+  await billingService.charge('DEEP_CHAT');
 
   return text;
 }

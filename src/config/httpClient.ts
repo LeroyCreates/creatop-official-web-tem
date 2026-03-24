@@ -1,26 +1,44 @@
 import { buildBackendUrl } from './api';
-import { getStoredAuth, clearStoredAuth } from '@/services/authStorage';
+import { getStoredAuth, clearStoredAuth, shouldRefreshSession, ensureSessionFresh } from '@/services/authStorage';
 
 interface RequestOptions extends RequestInit {
   timeoutMs?: number;
+  /** Skip session auto-refresh (used internally by refresh itself) */
+  skipSessionRefresh?: boolean;
 }
 
+/** Module-level flag to avoid recursive refresh inside refresh calls */
+let isRefreshingSession = false;
+
 export async function fetchBackend<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  // Auto-refresh session if near expiry (unless this is a refresh call itself)
+  if (!options.skipSessionRefresh && !isRefreshingSession && shouldRefreshSession()) {
+    isRefreshingSession = true;
+    try {
+      await ensureSessionFresh();
+    } finally {
+      isRefreshingSession = false;
+    }
+  }
+
   const url = buildBackendUrl(path);
   const auth = getStoredAuth();
-  
+
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
-  
+
   if (auth?.accessToken) {
     headers.set('Blade-Auth', `bearer ${auth.accessToken}`);
   }
 
+  // Language header
+  const lang = localStorage.getItem('language') || 'en';
+  headers.set('Accept-Language', lang);
+
   const controller = new AbortController();
-  const timeoutMs = options.timeoutMs ?? 30000;
-  // Node doesn't strictly need globalThis, but it works in browser
+  const timeoutMs = options.timeoutMs ?? 240000; // 240s default (matches extension)
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -34,6 +52,12 @@ export async function fetchBackend<T>(path: string, options: RequestOptions = {}
       clearStoredAuth();
       window.location.href = '/';
       throw new Error('Unauthorized');
+    }
+
+    // Graceful 404 handling in non-production
+    if (res.status === 404 && import.meta.env.MODE !== 'production') {
+      console.warn(`[httpClient] 404 for ${path} (non-prod, returning null)`);
+      return null as T;
     }
 
     const json = await res.json();

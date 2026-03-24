@@ -20,6 +20,7 @@ const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
 const ToolWorkspacePage = lazy(() => import("./pages/ToolWorkspacePage"));
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 const queryClient = new QueryClient();
 

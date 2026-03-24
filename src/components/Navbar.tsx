@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User } from "lucide-react";
+import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const toolItems = [
@@ -221,6 +221,10 @@ export const Navbar = () => {
                 <DropdownMenuItem disabled className="text-xs text-muted-foreground">
                   {user.email}
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/settings")}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  Settings
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   Log out
@@ -340,6 +344,14 @@ export const Navbar = () => {
                           <div className="truncate text-xs text-muted-foreground">{user.email}</div>
                         </div>
                       </div>
+                      <Button
+                        variant="outline"
+                        className="w-full rounded-full"
+                        onClick={() => { setMobileOpen(false); navigate("/settings"); }}
+                      >
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings
+                      </Button>
                       <Button
                         variant="outline"
                         className="w-full rounded-full"

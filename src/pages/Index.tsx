@@ -161,12 +161,6 @@ export default function Index() {
               </div>
             </div>
           </section>
-
-
-                <p className="mt-3 text-base leading-7 text-muted-foreground">Keep the product story intact, but give visitors faster paths into templates, guides, comparisons, and real examples.</p>
-              </div>
-              <div className="mt-8 grid gap-5 lg:grid-cols-4">
-                {resourceEntrypoints.map((item) => {
                   const Icon = item.icon;
                   return (
                     <a key={item.href} href={item.href} className="group rounded-3xl border border-border/70 bg-muted/30 p-5 transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5">

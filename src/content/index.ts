@@ -42,6 +42,20 @@ export const collectionMeta: Record<
     heroDescription:
       "Browse templates your team can adapt for creators, affiliates, UGC editors, and growth operators without starting from zero.",
   },
+  compare: {
+    title: "Creatop Comparisons",
+    description: "Side-by-side comparisons of tools, workflows, and approaches for TikTok Shop content operations.",
+    eyebrow: "Compare",
+    heroTitle: "Know exactly which tool or workflow fits your team.",
+    heroDescription: "Evaluate options with structured breakdowns so you pick the right stack without guessing.",
+  },
+  examples: {
+    title: "Creatop Examples",
+    description: "Real-world scripts, hooks, CTAs, and creative breakdowns you can study and adapt for your own TikTok Shop content.",
+    eyebrow: "Examples",
+    heroTitle: "See what works — then make it yours.",
+    heroDescription: "Browse real creative examples across categories, hooks, and formats to shortcut your next winning video.",
+  },
 };
 
 export function getContentByCollection(collection: ContentCollection) {

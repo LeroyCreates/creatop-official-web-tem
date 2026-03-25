@@ -23,6 +23,7 @@ const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then(m => ({ default: m.LibraryPage })));
+const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 
 const queryClient = new QueryClient();
 
@@ -36,35 +37,39 @@ const App = () => (
       <LanguageProvider>
         <AuthProvider>
           <BillingProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <LoginModal />
-            <BrowserRouter>
-              <Suspense fallback={<RouteLoader />}>
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/auth/callback" element={<AuthCallback />} />
-                  <Route path="/blog" element={<CollectionPage collection="blog" />} />
-                  <Route path="/blog/:slug" element={<ContentArticlePage collection="blog" />} />
-                  <Route path="/guides" element={<CollectionPage collection="guides" />} />
-                  <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
-                  <Route path="/templates" element={<CollectionPage collection="templates" />} />
-                  <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
-                  <Route path="/tools" element={<ToolsPage />} />
-                  <Route path="/tools/:slug" element={<ToolDetailPage />} />
-                  <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
-                  <Route path="/library" element={<LibraryPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  
-                  <Route path="/privacy" element={<Privacy />} />
-                  <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
-                  <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </TooltipProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <LoginModal />
+              <BrowserRouter>
+                <Suspense fallback={<RouteLoader />}>
+                  <Routes>
+                    <Route path="/" element={<Index />} />
+                    <Route path="/auth/callback" element={<AuthCallback />} />
+                    <Route path="/blog" element={<CollectionPage collection="blog" />} />
+                    <Route path="/blog/:slug" element={<ContentArticlePage collection="blog" />} />
+                    <Route path="/guides" element={<CollectionPage collection="guides" />} />
+                    <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
+                    <Route path="/templates" element={<CollectionPage collection="templates" />} />
+                    <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
+                    <Route path="/compare" element={<CollectionPage collection="compare" />} />
+                    <Route path="/compare/:slug" element={<ContentArticlePage collection="compare" />} />
+                    <Route path="/examples" element={<CollectionPage collection="examples" />} />
+                    <Route path="/examples/:slug" element={<ContentArticlePage collection="examples" />} />
+                    <Route path="/resources" element={<ResourcesPage />} />
+                    <Route path="/tools" element={<ToolsPage />} />
+                    <Route path="/tools/:slug" element={<ToolDetailPage />} />
+                    <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
+                    <Route path="/library" element={<LibraryPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/privacy" element={<Privacy />} />
+                    <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
+                    <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </TooltipProvider>
           </BillingProvider>
         </AuthProvider>
       </LanguageProvider>

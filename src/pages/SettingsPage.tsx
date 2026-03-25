@@ -111,7 +111,7 @@ const SettingsPage = () => {
 
   useEffect(() => {
     if (isAuthenticated) loadBillingData();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, language]);
 
   const loadBillingData = async () => {
     setLoadingData(true);
@@ -119,7 +119,7 @@ const SettingsPage = () => {
       const [_orders, _credits, _plans, _packs] = await Promise.all([
         billingService.getPaymentOrders(),
         billingService.getCreditsHistory(),
-        planService.getPlans(),
+        planService.getPlans({ language: language === 'zh-CN' ? 'zh' : language }),
         planService.getCreditPacks()
       ]);
       setOrders(_orders);

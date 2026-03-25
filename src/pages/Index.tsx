@@ -128,39 +128,6 @@ export default function Index() {
             </div>
           </section>
 
-          {/* ── Quick Resource Nav ── */}
-          <section className="container mx-auto px-6 pb-10 lg:px-20 lg:pb-14">
-            <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/70 bg-muted/30 px-6 py-6 sm:flex-row sm:justify-between">
-              <div className="flex items-center gap-2 text-base font-medium text-foreground">
-                <BookOpen className="h-5 w-5 text-primary" />
-                Start with what you need
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {[
-                  { label: "Templates", href: "/templates", icon: FileText },
-                  { label: "Guides", href: "/guides", icon: Compass },
-                  { label: "Compare", href: "/compare", icon: GitCompareArrows },
-                  { label: "Examples", href: "/examples", icon: BookOpen },
-                ].map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                  >
-                    <item.icon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </Link>
-                ))}
-                <Link
-                  to="/resources"
-                  className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
-                >
-                  Browse all →
-                </Link>
-              </div>
-            </div>
-          </section>
-
           {/* ── Social Proof Bar ── */}
           <section className="border-y border-border/50 bg-muted/40">
             <div className="container mx-auto px-6 py-8 lg:px-20">
@@ -171,6 +138,43 @@ export default function Index() {
                     <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ── Quick Resource Nav ── */}
+          <section className="py-10 lg:py-14">
+            <div className="container mx-auto px-6 lg:px-20">
+              <div className="flex flex-col items-center gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-8 py-8 shadow-sm sm:flex-row sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                    <BookOpen className="h-5 w-5 text-primary" />
+                  </div>
+                  <span className="text-lg font-semibold text-foreground">内容学习资料</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  {[
+                    { label: "Templates", href: "/templates", icon: FileText },
+                    { label: "Guides", href: "/guides", icon: Compass },
+                    { label: "Compare", href: "/compare", icon: GitCompareArrows },
+                    { label: "Examples", href: "/examples", icon: BookOpen },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      to={item.href}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary hover:shadow-md"
+                    >
+                      <item.icon className="h-4 w-4" />
+                      {item.label}
+                    </Link>
+                  ))}
+                  <Link
+                    to="/resources"
+                    className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20"
+                  >
+                    Browse all →
+                  </Link>
+                </div>
               </div>
             </div>
           </section>

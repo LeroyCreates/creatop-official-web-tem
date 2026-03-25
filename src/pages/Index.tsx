@@ -41,7 +41,6 @@ const useCases = [
   },
 ];
 
-
 const workflow = [
   {
     step: "01",
@@ -158,46 +157,6 @@ export default function Index() {
                 >
                   Browse all →
                 </Link>
-              </div>
-            </div>
-          </section>
-
-                  <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Start with the pages most likely to help you ship faster.</h2>
-                  <p className="mt-3 text-base leading-7 text-muted-foreground">These are the clearest entry points for operators who want better TikTok scripts, stronger hooks, and a more repeatable creative workflow.</p>
-                </div>
-                <a href="/resources" className="text-sm font-medium text-primary hover:underline">Open all resources</a>
-              </div>
-              <div className="mt-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-                <a href="/templates/tiktok-shop-script-template-for-product-videos-that-convert" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Templates</div>
-                  <div className="mt-2 text-lg font-semibold">TikTok Shop Script Template</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">A reusable structure for product videos that need hooks, proof, context, and conversion.</p>
-                </a>
-                <a href="/templates/ugc-hook-template-30-hook-lines-for-product-ads" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Templates</div>
-                  <div className="mt-2 text-lg font-semibold">UGC Hook Template</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Use category-aware hook lines that create self-recognition instead of random curiosity.</p>
-                </a>
-                <a href="/guides/how-to-write-a-tiktok-shop-script-that-converts" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Guides</div>
-                  <div className="mt-2 text-lg font-semibold">How to Write a TikTok Shop Script</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">A practical workflow for building hooks, proof blocks, and CTA timing that feel native but still sell.</p>
-                </a>
-                <a href="/compare/creatop-vs-chatgpt-for-tiktok-scripts" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Compare</div>
-                  <div className="mt-2 text-lg font-semibold">Creatop vs ChatGPT</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">See the difference between general AI writing and a tighter TikTok Shop creative workflow.</p>
-                </a>
-                <a href="/guides/creatop-chrome-extension-research-tiktok-videos-faster" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Guides</div>
-                  <div className="mt-2 text-lg font-semibold">Creatop Chrome Extension</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Research videos faster and reduce friction between inspiration, analysis, and script drafting.</p>
-                </a>
-                <a href="/examples/10-tiktok-shop-script-examples-that-convert" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Examples</div>
-                  <div className="mt-2 text-lg font-semibold">10 TikTok Shop Script Examples</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Study script examples that show how hooks, proof, and CTA blocks actually work together.</p>
-                </a>
               </div>
             </div>
           </section>

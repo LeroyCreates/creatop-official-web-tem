@@ -41,32 +41,6 @@ const useCases = [
   },
 ];
 
-const resourceEntrypoints = [
-  {
-    title: "Get templates fast",
-    description: "Start with reusable scripts, hooks, CTAs, and creator briefs instead of a blank page.",
-    href: "/templates",
-    icon: FileText,
-  },
-  {
-    title: "Learn the workflow",
-    description: "Follow step-by-step guides for research, scripting, briefing, and creative testing.",
-    href: "/guides",
-    icon: Compass,
-  },
-  {
-    title: "Compare tools and methods",
-    description: "See when Creatop beats generic AI writers, manual workflows, and fragmented research setups.",
-    href: "/compare",
-    icon: GitCompareArrows,
-  },
-  {
-    title: "Study examples that work",
-    description: "Browse scripts, hooks, CTAs, and ad breakdowns you can adapt to your own product category.",
-    href: "/examples",
-    icon: BookOpen,
-  },
-];
 
 const workflow = [
   {

@@ -40,6 +40,8 @@ const resourceItems = [
   { label: "Blog", description: "Industry insights & tips", icon: BookOpen, to: "/blog" },
   { label: "Guides", description: "Step-by-step how-tos", icon: Compass, to: "/guides" },
   { label: "Templates", description: "Ready-to-use script templates", icon: LayoutTemplate, to: "/templates" },
+  { label: "Compare", description: "See how tools & methods stack up", icon: Search, to: "/compare" },
+  { label: "Examples", description: "Real scripts & breakdowns", icon: FileText, to: "/examples" },
 ];
 
 export const Navbar = () => {

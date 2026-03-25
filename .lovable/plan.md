@@ -1,30 +1,35 @@
 
 
-# Navbar 工具按钮直接跳转工作台
+# 首页资源区精简 + 整合到 Resources 导航
 
 ## 问题
-截图中 Navbar 下拉菜单里的四个工具按钮（Video Analyzer、Script Generator、Deep Chat、Banned Words Checker）当前跳转到 `/tools/:slug`（介绍页），而非 `/tools/:slug/use`（工作台）。应与 ToolsPage 的 "Try Now" 保持一致。
+首页两个大区块（"Start with what you need" 4卡片 + "Popular resources" 6卡片）占据过多篇幅，且内容与 Resources 页面重复。
 
-## 改动
+## 方案
 
-### `src/components/Navbar.tsx`
-两处链接修改：
-1. **桌面端下拉菜单**（约第 136 行）：`/tools/${item.slug}` → `/tools/${item.slug}/use`
-2. **移动端侧边栏**（约第 279 行）：同上
+### 1. 首页精简：合并为一个紧凑横条
+删除两个大区块（第 158-227 行），替换为一个轻量的单行导航条：
 
-同时可在每个工具描述后面或工作台页面顶部加一句操作提示（如 "Paste a TikTok URL to start"），让用户进入后立刻知道该做什么。
+```
+Templates · Guides · Compare · Examples → Browse all resources
+```
 
-### `src/pages/ToolWorkspacePage.tsx`
-在每个工具面板顶部已有标题和描述区域，补充一行简短操作提示文字：
-- Video Analyzer: "Paste a TikTok video URL below to get started"
-- Script Generator: "Fill in your product details and generate a script"
-- Deep Chat: "Ask any content strategy question below"
-- Banned Words: "Paste your text to scan for restricted words"
+用一行 pill 按钮 + 简短标语，占 ~100px 高度而非现在的 ~600px。类似：
+
+```text
+┌─────────────────────────────────────────────────────┐
+│  📚 Start with what you need                        │
+│  [Templates] [Guides] [Compare] [Examples]  → All   │
+└─────────────────────────────────────────────────────┘
+```
+
+### 2. Navbar Resources 下拉增加 Blog 入口
+当前 Navbar 的 Resources 下拉已有 Blog、Guides、Templates 链接。确认 Compare 和 Examples 也在其中（如果没有则补上），让用户随时可从导航进入。
 
 ## 文件变更
 
 | 文件 | 改动 |
 |------|------|
-| `src/components/Navbar.tsx` | 两处链接路径加 `/use` 后缀 |
-| `src/pages/ToolWorkspacePage.tsx` | 每个面板顶部加操作提示文字 |
+| `src/pages/Index.tsx` | 删除 "Resource entrypoints" 和 "Popular resources" 两个 section，替换为一个紧凑的资源导航条 |
+| `src/components/Navbar.tsx` | 确认 Resources 下拉包含 Blog、Guides、Templates、Compare、Examples 五个入口 |
 

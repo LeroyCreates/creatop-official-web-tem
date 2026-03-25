@@ -145,14 +145,14 @@ export default function Index() {
           {/* ── Quick Resource Nav ── */}
           <section className="py-10 lg:py-14">
             <div className="container mx-auto px-6 lg:px-20">
-              <div className="flex flex-col items-center gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-8 py-8 shadow-sm sm:flex-row sm:justify-between">
+              <div className="flex flex-col gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-6 py-6 shadow-sm sm:px-8 sm:py-8 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                     <BookOpen className="h-5 w-5 text-primary" />
                   </div>
-                  <span className="text-lg font-semibold text-foreground">内容学习资料</span>
+                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                   {[
                     { label: "Templates", href: "/templates", icon: FileText },
                     { label: "Guides", href: "/guides", icon: Compass },

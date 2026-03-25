@@ -197,6 +197,18 @@ export const LibraryPage = () => {
           })}
         </div>
 
+        {/* Resource Quota */}
+        <div className="mb-4 rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Package className="h-3.5 w-3.5 text-primary" />
+            <span className="text-xs font-semibold text-foreground">Resource Quota</span>
+            <span className="text-[10px] text-muted-foreground ml-auto">Current: {totalCount} {activeTab}</span>
+          </div>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div className="h-full bg-primary/60 rounded-full transition-all" style={{ width: `${Math.min((totalCount / 500) * 100, 100)}%` }} />
+          </div>
+        </div>
+
         {/* Search & Filter & Sort */}
         <div className="flex items-center gap-2 mb-4">
           <div className="relative flex-1">

@@ -129,11 +129,38 @@ export default function Index() {
             </div>
           </section>
 
-          {/* ── Resource entrypoints (non-destructive SEO layer) ── */}
-          <section className="container mx-auto px-6 pb-6 lg:px-20 lg:pb-10">
-            <div className="rounded-[2rem] border border-border/70 bg-white p-8 shadow-sm">
-              <div className="max-w-3xl">
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Start with what you need</div>
+          {/* ── Quick Resource Nav ── */}
+          <section className="container mx-auto px-6 pb-10 lg:px-20 lg:pb-14">
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/70 bg-muted/30 px-6 py-6 sm:flex-row sm:justify-between">
+              <div className="flex items-center gap-2 text-base font-medium text-foreground">
+                <BookOpen className="h-5 w-5 text-primary" />
+                Start with what you need
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {[
+                  { label: "Templates", href: "/templates", icon: FileText },
+                  { label: "Guides", href: "/guides", icon: Compass },
+                  { label: "Compare", href: "/compare", icon: GitCompareArrows },
+                  { label: "Examples", href: "/examples", icon: BookOpen },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                  >
+                    <item.icon className="h-3.5 w-3.5" />
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  to="/resources"
+                  className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
+                >
+                  Browse all →
+                </Link>
+              </div>
+            </div>
+          </section>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">A clearer way to move from search intent to the right next step.</h2>
                 <p className="mt-3 text-base leading-7 text-muted-foreground">Keep the product story intact, but give visitors faster paths into templates, guides, comparisons, and real examples.</p>
               </div>

@@ -161,7 +161,8 @@ export default function Index() {
               </div>
             </div>
           </section>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">A clearer way to move from search intent to the right next step.</h2>
+
+
                 <p className="mt-3 text-base leading-7 text-muted-foreground">Keep the product story intact, but give visitors faster paths into templates, guides, comparisons, and real examples.</p>
               </div>
               <div className="mt-8 grid gap-5 lg:grid-cols-4">

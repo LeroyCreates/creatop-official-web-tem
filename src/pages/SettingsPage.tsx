@@ -18,7 +18,7 @@ import {
   CreditCard, Globe, Bell, Info, LogOut, ChevronDown, ChevronRight,
   ExternalLink, Loader2, TrendingUp, TrendingDown, Gift, Wallet,
   Crown, Clock, AlertTriangle, Zap, HelpCircle, MessageSquare,
-  Shield, Sparkles,
+  Shield, Sparkles, CircleHelp,
 } from "lucide-react";
 import { billingService, type CreditsTransaction, type PayOrder } from "@/services/billingService";
 import { planService, type PlanProduct, type CreditPack } from "@/services/planService";
@@ -52,6 +52,41 @@ function isIncome(tx: CreditsTransaction): boolean {
 function isRealPlan(p: PlanProduct): boolean {
   const name = (p.planName || '').toLowerCase();
   return !name.includes('test') && !name.includes('测试');
+}
+
+/** Translate plan names and privileges when backend returns Chinese but UI is English */
+const PLAN_NAME_MAP: Record<string, string> = {
+  '免费套餐': 'Free Plan',
+  '标准套餐': 'Standard',
+  '专业套餐': 'Professional',
+  '企业套餐': 'Enterprise',
+};
+
+const PRIVILEGE_TRANSLATIONS: [RegExp, string][] = [
+  [/智能视频分析/g, 'Smart Video Analysis'],
+  [/次\/月/g, 'times/month'],
+  [/视频与音乐下载/g, 'Video & Music Download'],
+  [/个素材库存储额度/g, ' Library Storage Slots'],
+  [/数据查看与导出/g, 'Data View & Export'],
+  [/AI脚本生成/g, 'AI Script Generation'],
+  [/违禁词检测/g, 'Banned Words Detection'],
+  [/Excel数据导出/g, 'Excel Data Export'],
+  [/脚本分享功能/g, 'Script Sharing'],
+  [/无限制视频分析/g, 'Unlimited Video Analysis'],
+  [/私有化部署选项/g, 'Private Deployment Options'],
+  [/专属客服支持/g, 'Dedicated Customer Support'],
+];
+
+function translatePlan(p: PlanProduct, lang: Language): PlanProduct {
+  if (lang === 'zh-CN') return p;
+  const planName = PLAN_NAME_MAP[p.planName] || p.planName;
+  let basic = p.basicPrivileges || '';
+  let advanced = p.advancedPrivileges || '';
+  for (const [regex, replacement] of PRIVILEGE_TRANSLATIONS) {
+    basic = basic.replace(regex, replacement);
+    advanced = advanced.replace(regex, replacement);
+  }
+  return { ...p, planName, basicPrivileges: basic, advancedPrivileges: advanced };
 }
 
 const LANGUAGES: Record<Language, string> = {
@@ -174,7 +209,7 @@ const SettingsPage = () => {
       ]);
       setOrders(_orders);
       setCredits(_credits);
-      setPlans(_plans);
+      setPlans(_plans.map(p => translatePlan(p, language)));
       setCreditPacks(_packs);
     } catch (e: any) {
       toast({ title: 'Failed to load billing data', description: e?.message || 'Please try again', variant: 'destructive' });
@@ -346,26 +381,33 @@ const SettingsPage = () => {
 
               {/* Credits Overview */}
               <div className="rounded-xl border border-border bg-card p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-medium text-foreground">{t.creditsBalance}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-foreground">{t.creditsBalance}</span>
+                    <div className="relative group">
+                      <CircleHelp className="h-3.5 w-3.5 text-muted-foreground/50 cursor-help" />
+                      <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50 pointer-events-none">
+                        <div className="rounded-xl bg-popover border border-border shadow-lg px-4 py-3 min-w-[170px]">
+                          <div className="flex items-center justify-between gap-4 mb-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <Gift className="h-3 w-3 text-amber-500" />
+                              <span className="text-[10px] text-muted-foreground">{t.gift}</span>
+                            </div>
+                            <span className="text-sm font-semibold text-foreground tabular-nums">{fmtCredits(giftBalance)}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-1.5">
+                              <Wallet className="h-3 w-3 text-blue-500" />
+                              <span className="text-[10px] text-muted-foreground">{t.purchased}</span>
+                            </div>
+                            <span className="text-sm font-semibold text-foreground tabular-nums">{fmtCredits(rechargeBalance)}</span>
+                          </div>
+                          <div className="absolute left-1/2 -translate-x-1/2 top-full w-2 h-2 bg-popover border-r border-b border-border rotate-45 -mt-1" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                   <div className="text-2xl font-black text-foreground tabular-nums">{fmtCredits(totalBalance)}</div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <div className="rounded-lg bg-amber-50/60 dark:bg-amber-950/15 border border-amber-200/30 dark:border-amber-800/20 px-3 py-2.5">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Gift className="h-3 w-3 text-amber-500" />
-                      <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase">{t.gift}</span>
-                    </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">{fmtCredits(giftBalance)}</div>
-                  </div>
-                  <div className="rounded-lg bg-blue-50/60 dark:bg-blue-950/15 border border-blue-200/30 dark:border-blue-800/20 px-3 py-2.5">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Wallet className="h-3 w-3 text-blue-500" />
-                      <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 uppercase">{t.purchased}</span>
-                    </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">{fmtCredits(rechargeBalance)}</div>
-                  </div>
                 </div>
 
                 {/* Usage Record */}
@@ -447,18 +489,18 @@ const SettingsPage = () => {
                             )}
                           </div>
                           <div className="space-y-1 mb-3">
-                            {p.basicPrivileges && (
-                              <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+                            {p.basicPrivileges && p.basicPrivileges.split(/(?=\d+\.\s)/).filter(Boolean).map((item, idx) => (
+                              <p key={idx} className="text-[10px] text-muted-foreground flex items-start gap-1">
                                 <Sparkles className="h-3 w-3 text-primary shrink-0 mt-0.5" />
-                                {p.basicPrivileges}
+                                {item.trim()}
                               </p>
-                            )}
-                            {p.advancedPrivileges && (
-                              <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+                            ))}
+                            {p.advancedPrivileges && p.advancedPrivileges.split(/(?=\d+\.\s)/).filter(Boolean).map((item, idx) => (
+                              <p key={`adv-${idx}`} className="text-[10px] text-muted-foreground flex items-start gap-1">
                                 <Sparkles className="h-3 w-3 text-primary shrink-0 mt-0.5" />
-                                {p.advancedPrivileges}
+                                {item.trim()}
                               </p>
-                            )}
+                            ))}
                           </div>
                         </div>
                         <Button

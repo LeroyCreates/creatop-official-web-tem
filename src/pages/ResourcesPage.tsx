@@ -3,26 +3,100 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { ContentCard } from "@/components/ContentCard";
 import { allContent, getCollectionCounts, getFeaturedContent, getRecentContent, getContentByCollection } from "@/content";
+import { Link } from "react-router-dom";
+
+const collectionCards = [
+  {
+    key: "templates",
+    label: "Templates",
+    title: "Start from a reusable structure",
+    description:
+      "Open ready-to-adapt hooks, briefs, script frameworks, and operator checklists instead of starting from zero.",
+    href: "/templates",
+    cta: "Browse templates",
+  },
+  {
+    key: "guides",
+    label: "Guides",
+    title: "Follow a clearer workflow",
+    description:
+      "Use structured playbooks for scripting, briefing, testing, creator ops, and creative system building.",
+    href: "/guides",
+    cta: "Read guides",
+  },
+  {
+    key: "compare",
+    label: "Compare",
+    title: "Evaluate tools and methods",
+    description:
+      "See when Creatop beats generic AI writers, manual workflows, and fragmented research setups — and when it does not.",
+    href: "/compare",
+    cta: "See comparisons",
+  },
+  {
+    key: "examples",
+    label: "Examples",
+    title: "Study scripts and proof patterns",
+    description:
+      "Browse real hooks, script structures, review angles, and product-video examples you can adapt faster.",
+    href: "/examples",
+    cta: "Open examples",
+  },
+  {
+    key: "blog",
+    label: "Blog",
+    title: "Read operator insights",
+    description:
+      "Read strategic takes on TikTok Shop creative systems, AI workflows, creator operations, and conversion logic.",
+    href: "/blog",
+    cta: "Read articles",
+  },
+] as const;
 
 export default function ResourcesPage() {
   const counts = getCollectionCounts();
   const featured = getFeaturedContent(undefined, 6);
   const recent = getRecentContent(6);
-  const templates = getContentByCollection("templates").slice(0, 4);
-  const guides = getContentByCollection("guides").slice(0, 4);
-  const compare = getContentByCollection("compare").slice(0, 4);
-  const examples = getContentByCollection("examples").slice(0, 4);
+  const templates = getContentByCollection("templates").slice(0, 3);
+  const guides = getContentByCollection("guides").slice(0, 3);
+  const compare = getContentByCollection("compare").slice(0, 3);
+  const examples = getContentByCollection("examples").slice(0, 3);
+  const blog = getContentByCollection("blog").slice(0, 3);
+
+  const libraryByCollection = [
+    { key: "templates", title: "Templates", items: templates, href: "/templates", count: counts.templates },
+    { key: "guides", title: "Guides", items: guides, href: "/guides", count: counts.guides },
+    { key: "compare", title: "Compare", items: compare, href: "/compare", count: counts.compare },
+    { key: "examples", title: "Examples", items: examples, href: "/examples", count: counts.examples },
+    { key: "blog", title: "Blog", items: blog, href: "/blog", count: counts.blog },
+  ];
 
   return (
     <>
       <SEOHead
         title="Resources | Creatop.ai"
-        description="Browse Creatop's full content library of templates, guides, comparisons, and examples for TikTok Shop sellers, creators, affiliates, and UGC teams."
+        description="Explore Creatop's resource library for TikTok Shop teams: templates, guides, comparisons, examples, and operator-grade insights."
         canonical="https://www.creatop.ai/resources"
+        keywords={[
+          "TikTok Shop resources",
+          "TikTok Shop script templates",
+          "TikTok Shop guides",
+          "TikTok script examples",
+          "Creatop resources",
+        ]}
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Resources", url: "/resources" },
         ]}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Creatop Resources",
+          description:
+            "A curated library of TikTok Shop templates, guides, comparisons, examples, and operator insights for creative teams.",
+          url: "https://www.creatop.ai/resources",
+          about: ["TikTok Shop", "UGC ads", "script templates", "creative operations", "video hooks"],
+        }}
       />
       <div className="min-h-screen bg-[linear-gradient(180deg,#ffffff_0%,#f8f8ff_100%)] text-foreground">
         <Navbar />
@@ -33,74 +107,72 @@ export default function ResourcesPage() {
                 Resources Hub
               </div>
               <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                One content layer for your TikTok Shop creative operation.
+                A resource library built around how TikTok Shop teams actually work.
               </h1>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-                Start with the exact resource type you need: reusable templates, workflow guides, tool comparisons, or real examples you can adapt.
+                Use templates when you need a starting point, guides when you need a process, examples when you need pattern recognition, and comparisons when you need a decision.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-4 md:grid-cols-4">
+            <div className="mt-10 grid gap-4 md:grid-cols-3 xl:grid-cols-6">
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
                 <div className="text-sm text-muted-foreground">Total resources</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.total}</div>
-              </div>
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Blog</div>
-                <div className="mt-2 text-3xl font-semibold">{counts.blog}</div>
-              </div>
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Guides</div>
-                <div className="mt-2 text-3xl font-semibold">{counts.guides}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
                 <div className="text-sm text-muted-foreground">Templates</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.templates}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
+                <div className="text-sm text-muted-foreground">Guides</div>
+                <div className="mt-2 text-3xl font-semibold">{counts.guides}</div>
+              </div>
+              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
                 <div className="text-sm text-muted-foreground">Compare</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.compare}</div>
+              </div>
+              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
+                <div className="text-sm text-muted-foreground">Examples</div>
+                <div className="mt-2 text-3xl font-semibold">{counts.examples}</div>
+              </div>
+              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
+                <div className="text-sm text-muted-foreground">Blog</div>
+                <div className="mt-2 text-3xl font-semibold">{counts.blog}</div>
               </div>
             </div>
           </section>
 
           <section className="container mx-auto mt-16 px-6 lg:px-20">
             <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Start with what you need</h2>
-              <p className="mt-2 text-muted-foreground">A simpler way to navigate the library by task, not just by content type.</p>
+              <h2 className="text-2xl font-semibold">Choose the right content type for the job</h2>
+              <p className="mt-2 text-muted-foreground">This library is organized by search intent and operator workflow, not just by topic.</p>
             </div>
-            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Templates</div>
-                <h3 className="mt-3 text-xl font-semibold">Need a ready-to-use structure?</h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">Open reusable scripts, hooks, CTAs, and briefs you can adapt fast.</p>
-                <div className="mt-4 space-y-2">{templates.map((item) => <ContentCard key={item.slug} item={item} />)}</div>
-              </div>
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Guides</div>
-                <h3 className="mt-3 text-xl font-semibold">Need step-by-step workflow help?</h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">Learn how to write, analyze, brief, and improve TikTok creatives with a repeatable process.</p>
-                <div className="mt-4 space-y-2">{guides.map((item) => <ContentCard key={item.slug} item={item} />)}</div>
-              </div>
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Compare</div>
-                <h3 className="mt-3 text-xl font-semibold">Need to compare tools and options?</h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">Evaluate Creatop, generic AI writers, manual workflows, and the right research setup for your team.</p>
-                <div className="mt-4 space-y-2">{compare.map((item) => <ContentCard key={item.slug} item={item} />)}</div>
-              </div>
-              <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Examples</div>
-                <h3 className="mt-3 text-xl font-semibold">Need examples you can adapt?</h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">Study real scripts, hooks, CTAs, breakdowns, and category-specific creative patterns.</p>
-                <div className="mt-4 space-y-2">{examples.map((item) => <ContentCard key={item.slug} item={item} />)}</div>
-              </div>
+            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+              {collectionCards.map((card) => (
+                <div key={card.key} className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-sm font-medium text-primary">{card.label}</div>
+                    <div className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                      {counts[card.key]}
+                    </div>
+                  </div>
+                  <h3 className="mt-3 text-xl font-semibold">{card.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{card.description}</p>
+                  <Link to={card.href} className="mt-5 inline-flex text-sm font-medium text-primary hover:underline">
+                    {card.cta}
+                  </Link>
+                </div>
+              ))}
             </div>
           </section>
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
-            <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Start here</h2>
-              <p className="mt-2 text-muted-foreground">The highest-leverage pieces to understand the product and the operating model around it.</p>
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-semibold">Featured resources</h2>
+                <p className="mt-2 text-muted-foreground">Start with the highest-leverage pages for scripts, hooks, workflows, and creative decisions.</p>
+              </div>
+              <Link to="/tools" className="text-sm font-medium text-primary hover:underline">Try the product tools</Link>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
               {featured.map((item) => (
@@ -111,8 +183,39 @@ export default function ResourcesPage() {
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8">
+              <h2 className="text-2xl font-semibold">Browse by type</h2>
+              <p className="mt-2 text-muted-foreground">Each content type has a different job in the research → scripting → decision → execution flow.</p>
+            </div>
+            <div className="space-y-10">
+              {libraryByCollection.map((group) => (
+                <div key={group.key} className="rounded-[2rem] border border-border/70 bg-white p-6 shadow-sm sm:p-8">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <div className="text-sm font-medium text-primary">{group.title}</div>
+                      <h3 className="mt-2 text-2xl font-semibold">{group.count} pages in {group.title}</h3>
+                    </div>
+                    <Link to={group.href} className="text-sm font-medium text-primary hover:underline">
+                      Open {group.title.toLowerCase()}
+                    </Link>
+                  </div>
+                  <div className="mt-6 grid gap-6 lg:grid-cols-3">
+                    {group.items.length > 0 ? (
+                      group.items.map((item) => <ContentCard key={`${group.key}-${item.slug}`} item={item} />)
+                    ) : (
+                      <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-6 text-sm leading-7 text-muted-foreground lg:col-span-3">
+                        This section is now structurally supported and ready for expansion. Next step: add stronger {group.title.toLowerCase()} pages and connect them with guides, templates, and tools.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="container mx-auto mt-20 px-6 lg:px-20">
+            <div className="mb-8">
               <h2 className="text-2xl font-semibold">Latest additions</h2>
-              <p className="mt-2 text-muted-foreground">Fresh pages ready for internal linking, search discovery, and buyer education.</p>
+              <p className="mt-2 text-muted-foreground">Fresh pages for search discovery, internal linking, and buyer education.</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
               {recent.map((item) => (
@@ -122,9 +225,31 @@ export default function ResourcesPage() {
           </section>
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
+            <div className="rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,rgba(124,58,237,0.08),rgba(255,255,255,1))] p-8 shadow-sm lg:p-10">
+              <div className="max-w-3xl">
+                <div className="text-sm font-medium text-primary">Authority layer</div>
+                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Make the library rank better by making it cite-worthy and link-worthy.</h2>
+                <p className="mt-4 text-base leading-8 text-muted-foreground">
+                  The strongest resource hubs do not just publish more pages. They create clearer page roles, tighter internal links, stronger examples, and reference-worthy insights that other operators actually want to cite.
+                </p>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-3xl border border-border/70 bg-white/80 p-5">
+                    <div className="text-sm font-medium text-primary">Internal links</div>
+                    <p className="mt-2 text-sm leading-7 text-muted-foreground">Connect blog → guide → template → example → tool so users and search engines both understand the next best step.</p>
+                  </div>
+                  <div className="rounded-3xl border border-border/70 bg-white/80 p-5">
+                    <div className="text-sm font-medium text-primary">External authority</div>
+                    <p className="mt-2 text-sm leading-7 text-muted-foreground">Add selective citations, publish compare pages worth referencing, and create assets strong enough for newsletters, communities, and workflow roundups to link to.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8">
               <h2 className="text-2xl font-semibold">Everything in the library</h2>
-              <p className="mt-2 text-muted-foreground">A full index of Creatop's current SEO / GEO content footprint.</p>
+              <p className="mt-2 text-muted-foreground">A full index of Creatop’s current resource footprint across content types.</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {allContent.map((item) => (

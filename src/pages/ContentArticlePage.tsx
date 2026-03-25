@@ -7,12 +7,94 @@ import { Card } from "@/components/ui/card";
 import { getContentBySlug, getRelatedContent } from "@/content";
 import type { ContentCollection } from "@/content/types";
 import { format } from "date-fns";
-import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, ExternalLink } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 
 interface ContentArticlePageProps {
   collection: ContentCollection;
 }
+
+const collectionPlaybooks: Record<
+  ContentCollection,
+  {
+    label: string;
+    summary: string;
+    bullets: string[];
+    ctaLabel: string;
+    ctaHref: string;
+  }
+> = {
+  blog: {
+    label: "Editorial",
+    summary: "Use blog content to understand market shifts, operator logic, and how TikTok Shop teams should think about scripts and systems.",
+    bullets: [
+      "Best for trend reading and strategic framing",
+      "Use next with a guide or template",
+      "Good entry point for external citations and thought leadership",
+    ],
+    ctaLabel: "Browse guides next",
+    ctaHref: "/guides",
+  },
+  guides: {
+    label: "Guide",
+    summary: "Guide pages work best when you need a step-by-step workflow for scripting, briefing, testing, or creative operations.",
+    bullets: [
+      "Best for repeatable operator workflows",
+      "Should lead into templates and examples",
+      "Strongest format for informational search intent",
+    ],
+    ctaLabel: "Open templates",
+    ctaHref: "/templates",
+  },
+  templates: {
+    label: "Template",
+    summary: "Template pages should help users move faster with reusable structures, variable-driven frameworks, and proven script building blocks.",
+    bullets: [
+      "Best for high-intent users who want something actionable now",
+      "Should include examples and mistakes to avoid",
+      "Strongest bridge from SEO traffic into product usage",
+    ],
+    ctaLabel: "See examples",
+    ctaHref: "/examples",
+  },
+  compare: {
+    label: "Compare",
+    summary: "Comparison pages should reduce decision friction by showing which tool, workflow, or approach fits which team and why.",
+    bullets: [
+      "Best for commercial investigation intent",
+      "Should end with a clear recommendation",
+      "Good place to win third-party citations and backlinks",
+    ],
+    ctaLabel: "Compare more options",
+    ctaHref: "/compare",
+  },
+  examples: {
+    label: "Examples",
+    summary: "Example pages should show concrete hooks, proof blocks, and script structures that readers can adapt by category and offer type.",
+    bullets: [
+      "Best for pattern recognition and adaptation",
+      "Should link back to templates and guides",
+      "Ideal format for turning inspiration into execution",
+    ],
+    ctaLabel: "Browse templates",
+    ctaHref: "/templates",
+  },
+};
+
+const authoritySources = [
+  {
+    label: "TikTok Shop seller center",
+    href: "https://seller-us.tiktok.com/",
+  },
+  {
+    label: "TikTok for Business",
+    href: "https://ads.tiktok.com/business/en",
+  },
+  {
+    label: "Think with Google",
+    href: "https://www.thinkwithgoogle.com/",
+  },
+];
 
 export default function ContentArticlePage({ collection }: ContentArticlePageProps) {
   const { slug } = useParams();
@@ -23,6 +105,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
   }
 
   const related = getRelatedContent(item, 3);
+  const playbook = collectionPlaybooks[item.collection];
   const breadcrumbs = [
     { name: "Home", url: "/" },
     { name: item.collectionLabel, url: `/${item.collection}` },
@@ -82,9 +165,28 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
           </section>
 
           <section className="container mx-auto mt-12 grid gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-20">
-            <article className="min-w-0">
+            <article className="min-w-0 space-y-8">
               <Card className="rounded-[2rem] border border-border/70 p-8 shadow-sm sm:p-12">
                 <MarkdownContent markdown={item.body} />
+              </Card>
+
+              <Card className="rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,rgba(124,58,237,0.08),rgba(255,255,255,1))] p-6 shadow-sm sm:p-8">
+                <div className="text-sm font-medium text-primary">How to use this page type</div>
+                <h2 className="mt-3 text-2xl font-semibold">{playbook.label} pages should help you do a specific job.</h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">{playbook.summary}</p>
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-muted-foreground">
+                  {playbook.bullets.map((bullet) => (
+                    <li key={bullet} className="flex gap-3">
+                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary/60" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6">
+                  <Button asChild variant="outline">
+                    <Link to={playbook.ctaHref}>{playbook.ctaLabel}</Link>
+                  </Button>
+                </div>
               </Card>
             </article>
 
@@ -108,6 +210,27 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
                   <Button asChild variant="outline" size="lg">
                     <Link to="/resources">Browse the full library</Link>
                   </Button>
+                </div>
+              </Card>
+
+              <Card className="rounded-[2rem] border border-border/70 p-6 shadow-sm">
+                <div className="text-sm font-medium text-primary">Authority signals</div>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Use selective external references to make guides, comparisons, and editorial pages more cite-worthy — not more bloated.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {authoritySources.map((source) => (
+                    <a
+                      key={source.href}
+                      href={source.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between rounded-2xl border border-border/70 px-4 py-3 text-sm transition hover:border-primary/40 hover:bg-primary/5"
+                    >
+                      <span>{source.label}</span>
+                      <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    </a>
+                  ))}
                 </div>
               </Card>
 

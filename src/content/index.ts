@@ -44,17 +44,21 @@ export const collectionMeta: Record<
   },
   compare: {
     title: "Creatop Comparisons",
-    description: "Side-by-side comparisons of tools, workflows, and approaches for TikTok Shop content operations.",
+    description:
+      "Compare Creatop with generic AI tools, manual workflows, and alternative TikTok Shop scripting approaches.",
     eyebrow: "Compare",
-    heroTitle: "Know exactly which tool or workflow fits your team.",
-    heroDescription: "Evaluate options with structured breakdowns so you pick the right stack without guessing.",
+    heroTitle: "Compare the fastest path to better TikTok Shop scripts.",
+    heroDescription:
+      "See how Creatop stacks up against generic AI writers, manual scripting workflows, and fragmented research setups.",
   },
   examples: {
     title: "Creatop Examples",
-    description: "Real-world scripts, hooks, CTAs, and creative breakdowns you can study and adapt for your own TikTok Shop content.",
+    description:
+      "Real script examples, hook breakdowns, and reusable TikTok Shop creative patterns you can adapt quickly.",
     eyebrow: "Examples",
-    heroTitle: "See what works — then make it yours.",
-    heroDescription: "Browse real creative examples across categories, hooks, and formats to shortcut your next winning video.",
+    heroTitle: "Examples you can adapt, not just admire.",
+    heroDescription:
+      "Study real hooks, proof blocks, and script structures you can reuse across products, offers, and categories.",
   },
 };
 
@@ -64,6 +68,14 @@ export function getContentByCollection(collection: ContentCollection) {
 
 export function getContentBySlug(collection: ContentCollection, slug: string) {
   return allContent.find((item) => item.collection === collection && item.slug === slug);
+}
+
+export function getContentBySlugAnyCollection(slug: string) {
+  return allContent.find((item) => item.slug === slug);
+}
+
+export function getContentByRecommendedUrl(url: string) {
+  return allContent.find((item) => item.recommendedUrl === url);
 }
 
 export function getFeaturedContent(collection?: ContentCollection, limit = 6) {

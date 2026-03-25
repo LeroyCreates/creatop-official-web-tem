@@ -19,4 +19,7 @@ export interface ContentItem {
   featured: boolean;
   image: string;
   tags: string[];
+  intent?: "editorial" | "guide" | "template" | "compare" | "example";
+  ctaLabel?: string;
+  ctaHref?: string;
 }

@@ -178,45 +178,6 @@ export default function Index() {
               </div>
             </div>
           </section>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {[
-                  { label: "Templates", href: "/templates", icon: FileText },
-                  { label: "Guides", href: "/guides", icon: Compass },
-                  { label: "Compare", href: "/compare", icon: GitCompareArrows },
-                  { label: "Examples", href: "/examples", icon: BookOpen },
-                ].map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                  >
-                    <item.icon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </Link>
-                ))}
-                <Link
-                  to="/resources"
-                  className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
-                >
-                  Browse all →
-                </Link>
-              </div>
-            </div>
-          </section>
-
-          {/* ── Social Proof Bar ── */}
-          <section className="border-y border-border/50 bg-muted/40">
-            <div className="container mx-auto px-6 py-8 lg:px-20">
-              <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-                {socialProofStats.map((stat) => (
-                  <div key={stat.label} className="text-center">
-                    <div className="text-3xl font-bold text-primary lg:text-4xl">{stat.value}</div>
-                    <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
 
           {/* ── Features (alternating layout with demos) ── */}
           <Features />

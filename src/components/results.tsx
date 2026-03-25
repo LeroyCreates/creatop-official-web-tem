@@ -72,7 +72,7 @@ export const InsightBlock = ({ icon: Icon, title, accentColor = 'primary', child
 interface SceneCardProps {
   variant: 'analysis' | 'script';
   timeRange?: string;
-  duration?: string;
+  duration?: string | number;
   sceneDescription?: string;
   characterActions?: string;
   originalDialogue?: string;

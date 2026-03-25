@@ -552,7 +552,7 @@ export async function generateScript(
             .map(s => `[${s.timeRange}] ${s.visualDescription}\n${s.originalDialogue}`)
             .join('\n\n'),
           wordCount: parsed.scriptContent.scenes.reduce((acc, s) => acc + (s.originalDialogue?.length || 0), 0),
-          estimatedDuration: duration,
+          // estimatedDuration: duration,
           status: 1,
         });
       } catch (saveErr) {

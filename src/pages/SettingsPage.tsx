@@ -60,6 +60,55 @@ const LANGUAGES: Record<Language, string> = {
   de: "Deutsch", pt: "Português", ru: "Русский", ar: "العربية",
 };
 
+/** Settings page i18n texts */
+const SETTINGS_I18N: Record<string, Record<string, string>> = {
+  'zh-CN': {
+    settings: '设置', settingsDesc: '管理你的账户、计费和偏好',
+    account: '账户', billing: '计费', preferences: '偏好设置', support: '支持',
+    accountDesc: '个人信息和积分余额', billingDesc: '订阅计划、积分包和支付记录',
+    preferencesDesc: '语言、通知和显示设置', supportDesc: '获取帮助或发送反馈',
+    logout: '退出登录', creditsBalance: '积分余额', gift: '赠送', purchased: '已购买',
+    planExpires: '计划到期', usageRecord: '使用记录', noRecentUsage: '暂无近期使用记录',
+    subscriptionPlans: '订阅计划', subscribe: '订阅', currentPlan: '当前计划',
+    freeTier: '免费使用', contactSales: '联系销售', cancelSubscription: '取消订阅',
+    creditPacks: '积分包', oneTimePurchase: '一次性购买', buy: '购买',
+    paymentHistory: '支付记录', noPaymentRecords: '暂无支付记录',
+    language: '语言', creditAlerts: '积分提醒', creditAlertsDesc: '积分不足时通知',
+    helpCenter: '帮助中心', helpDesc: '指南、教程和常见问题',
+    sendFeedback: '发送反馈', feedbackDesc: '报告问题或建议功能',
+    privacyPolicy: '隐私政策', privacyDesc: '我们如何处理你的数据',
+    version: '版本', cancelTitle: '取消订阅', cancelDesc: '确定要取消吗？你的 {plan} 权益将在当前计费周期结束前保持有效。',
+    keepPlan: '保留计划', yesCancel: '确认取消',
+    signInTitle: '登录以查看设置', signInDesc: '请使用 Google 账号登录以访问设置。',
+    signIn: '使用 Google 登录', active: '当前',
+  },
+  en: {
+    settings: 'Settings', settingsDesc: 'Manage your account, billing, and preferences',
+    account: 'Account', billing: 'Billing', preferences: 'Preferences', support: 'Support',
+    accountDesc: 'Your profile and credit balance', billingDesc: 'Subscription plans, credit packs, and payment history',
+    preferencesDesc: 'Language, notifications, and display settings', supportDesc: 'Get help or send feedback',
+    logout: 'Log out', creditsBalance: 'Credits Balance', gift: 'Gift', purchased: 'Purchased',
+    planExpires: 'Plan expires', usageRecord: 'Usage Record', noRecentUsage: 'No recent usage',
+    subscriptionPlans: 'Subscription Plans', subscribe: 'Subscribe', currentPlan: 'Current Plan',
+    freeTier: 'Free Tier', contactSales: 'Contact Sales', cancelSubscription: 'Cancel subscription',
+    creditPacks: 'Credit Packs', oneTimePurchase: 'One-time purchase', buy: 'Buy',
+    paymentHistory: 'Payment History', noPaymentRecords: 'No payment records',
+    language: 'Language', creditAlerts: 'Credit Alerts', creditAlertsDesc: 'Notify when credits run low',
+    helpCenter: 'Help Center', helpDesc: 'Guides, tutorials, and FAQs',
+    sendFeedback: 'Send Feedback', feedbackDesc: 'Report issues or suggest features',
+    privacyPolicy: 'Privacy Policy', privacyDesc: 'How we handle your data',
+    version: 'Version', cancelTitle: 'Cancel Subscription', cancelDesc: 'Are you sure? Your {plan} benefits will remain active until the current billing period ends.',
+    keepPlan: 'Keep Plan', yesCancel: 'Yes, Cancel',
+    signInTitle: 'Sign in to view settings', signInDesc: 'Sign in with your Google account to access settings.',
+    signIn: 'Sign in with Google', active: 'ACTIVE',
+  },
+};
+
+function useSettingsText(language: Language) {
+  const isZh = language === 'zh-CN';
+  return SETTINGS_I18N[isZh ? 'zh-CN' : 'en'];
+}
+
 /* ── Section Header Component ── */
 function SectionHeader({ icon: Icon, title, description }: { icon: React.ElementType; title: string; description?: string }) {
   return (
@@ -108,6 +157,7 @@ const SettingsPage = () => {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [activeSection, setActiveSection] = useState('account');
+  const t = useSettingsText(language);
 
   useEffect(() => {
     if (isAuthenticated) loadBillingData();
@@ -173,10 +223,10 @@ const SettingsPage = () => {
         <Navbar />
         <main className="flex min-h-[80vh] items-center justify-center px-4 pt-24">
           <Card className="w-full max-w-md text-center">
-            <CardHeader><CardTitle className="text-xl">Sign in to view settings</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-xl">{t.signInTitle}</CardTitle></CardHeader>
             <CardContent>
-              <p className="mb-6 text-sm text-muted-foreground">Sign in with your Google account to access settings.</p>
-              <Button className="w-full rounded-full" onClick={() => setShowLoginModal(true)}>Sign in with Google</Button>
+              <p className="mb-6 text-sm text-muted-foreground">{t.signInDesc}</p>
+              <Button className="w-full rounded-full" onClick={() => setShowLoginModal(true)}>{t.signIn}</Button>
             </CardContent>
           </Card>
         </main>
@@ -195,10 +245,10 @@ const SettingsPage = () => {
   });
 
   const NAV_ITEMS = [
-    { id: 'account', label: 'Account', icon: Crown },
-    { id: 'billing', label: 'Billing', icon: CreditCard },
-    { id: 'preferences', label: 'Preferences', icon: Globe },
-    { id: 'support', label: 'Support', icon: HelpCircle },
+    { id: 'account', label: t.account, icon: Crown },
+    { id: 'billing', label: t.billing, icon: CreditCard },
+    { id: 'preferences', label: t.preferences, icon: Globe },
+    { id: 'support', label: t.support, icon: HelpCircle },
   ];
 
   const scrollToSection = (id: string) => {
@@ -213,8 +263,8 @@ const SettingsPage = () => {
 
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your account, billing, and preferences</p>
+          <h1 className="text-2xl font-bold text-foreground">{t.settings}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.settingsDesc}</p>
         </div>
 
         <div className="flex gap-8">
@@ -248,7 +298,7 @@ const SettingsPage = () => {
                 className="w-full justify-start text-muted-foreground hover:text-destructive text-xs h-8"
                 onClick={logout}
               >
-                <LogOut className="h-3.5 w-3.5 mr-2" />Log out
+                <LogOut className="h-3.5 w-3.5 mr-2" />{t.logout}
               </Button>
             </div>
           </nav>
@@ -258,7 +308,7 @@ const SettingsPage = () => {
 
             {/* ═══════ ACCOUNT SECTION ═══════ */}
             <section id="settings-account">
-              <SectionHeader icon={Crown} title="Account" description="Your profile and credit balance" />
+              <SectionHeader icon={Crown} title={t.account} description={t.accountDesc} />
 
               {/* Profile Card */}
               <div className="rounded-xl border border-border bg-card p-5 mb-4">
@@ -283,7 +333,7 @@ const SettingsPage = () => {
                     {expirationTime && (
                       <div className="flex items-center gap-1 mt-1 text-[10px] text-muted-foreground">
                         <Clock className="h-3 w-3" />
-                        Plan expires {format(new Date(expirationTime), 'MMM d, yyyy')}
+                        {t.planExpires} {format(new Date(expirationTime), 'MMM d, yyyy')}
                       </div>
                     )}
                   </div>
@@ -297,7 +347,7 @@ const SettingsPage = () => {
               {/* Credits Overview */}
               <div className="rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-medium text-foreground">Credits Balance</span>
+                  <span className="text-sm font-medium text-foreground">{t.creditsBalance}</span>
                   <div className="text-2xl font-black text-foreground tabular-nums">{fmtCredits(totalBalance)}</div>
                 </div>
 
@@ -305,14 +355,14 @@ const SettingsPage = () => {
                   <div className="rounded-lg bg-amber-50/60 dark:bg-amber-950/15 border border-amber-200/30 dark:border-amber-800/20 px-3 py-2.5">
                     <div className="flex items-center gap-1.5 mb-1">
                       <Gift className="h-3 w-3 text-amber-500" />
-                      <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase">Gift</span>
+                      <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase">{t.gift}</span>
                     </div>
                     <div className="text-lg font-bold text-foreground tabular-nums">{fmtCredits(giftBalance)}</div>
                   </div>
                   <div className="rounded-lg bg-blue-50/60 dark:bg-blue-950/15 border border-blue-200/30 dark:border-blue-800/20 px-3 py-2.5">
                     <div className="flex items-center gap-1.5 mb-1">
                       <Wallet className="h-3 w-3 text-blue-500" />
-                      <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 uppercase">Purchased</span>
+                      <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 uppercase">{t.purchased}</span>
                     </div>
                     <div className="text-lg font-bold text-foreground tabular-nums">{fmtCredits(rechargeBalance)}</div>
                   </div>
@@ -321,13 +371,13 @@ const SettingsPage = () => {
                 {/* Usage Record */}
                 <Collapsible open={usageOpen} onOpenChange={setUsageOpen}>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-                    <span>Usage Record</span>
+                    <span>{t.usageRecord}</span>
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${usageOpen ? "rotate-180" : ""}`} />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <div className="mt-2 space-y-0.5 max-h-[280px] overflow-y-auto">
                       {credits.length === 0
-                        ? <p className="text-xs text-muted-foreground py-6 text-center">No recent usage</p>
+                        ? <p className="text-xs text-muted-foreground py-6 text-center">{t.noRecentUsage}</p>
                         : credits.map((r, i) => {
                             const income = isIncome(r);
                             const amt = Number(r.amount) || 0;
@@ -356,12 +406,12 @@ const SettingsPage = () => {
 
             {/* ═══════ BILLING SECTION ═══════ */}
             <section id="settings-billing">
-              <SectionHeader icon={CreditCard} title="Billing" description="Subscription plans, credit packs, and payment history" />
+              <SectionHeader icon={CreditCard} title={t.billing} description={t.billingDesc} />
 
               {/* Plans */}
               <div className="rounded-xl border border-border bg-card p-5 mb-4">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-foreground">Subscription Plans</span>
+                  <span className="text-sm font-medium text-foreground">{t.subscriptionPlans}</span>
                   {loadingData && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
                 </div>
 
@@ -380,7 +430,7 @@ const SettingsPage = () => {
                       }`}>
                         {isActive && (
                           <div className="absolute -top-2.5 right-3">
-                            <Badge className="bg-emerald-500 text-white text-[8px] font-bold px-2 py-0 shadow-sm">ACTIVE</Badge>
+                            <Badge className="bg-emerald-500 text-white text-[8px] font-bold px-2 py-0 shadow-sm">{t.active}</Badge>
                           </div>
                         )}
                         <div>
@@ -419,9 +469,9 @@ const SettingsPage = () => {
                           variant={isActive ? "outline" : isFree ? "secondary" : "default"}
                         >
                           {loadingPay === p.id ? <Loader2 className="w-3 h-3 animate-spin" />
-                            : isActive ? 'Current Plan'
-                            : isFree ? 'Free Tier'
-                            : 'Subscribe'}
+                            : isActive ? t.currentPlan
+                            : isFree ? t.freeTier
+                            : t.subscribe}
                         </Button>
                       </div>
                     );
@@ -435,7 +485,7 @@ const SettingsPage = () => {
                       <span className="text-sm font-semibold text-foreground">{enterprisePlan.planName}</span>
                       <p className="text-[10px] text-muted-foreground">{enterprisePlan.basicPrivileges || 'Custom solutions for teams'}</p>
                     </div>
-                    <Button variant="outline" size="sm" className="h-7 text-xs rounded-lg shrink-0">Contact Sales</Button>
+                    <Button variant="outline" size="sm" className="h-7 text-xs rounded-lg shrink-0">{t.contactSales}</Button>
                   </div>
                 )}
 
@@ -443,7 +493,7 @@ const SettingsPage = () => {
                 {planRoleName && planRoleName.toLowerCase() !== 'free' && (
                   <div className="mt-3 pt-3 border-t border-border/30">
                     <button onClick={() => setCancelDialogOpen(true)} className="text-xs text-muted-foreground hover:text-destructive transition">
-                      Cancel subscription
+                      {t.cancelSubscription}
                     </button>
                   </div>
                 )}
@@ -454,8 +504,8 @@ const SettingsPage = () => {
                 <div className="rounded-xl border border-border bg-card p-5 mb-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Zap className="h-4 w-4 text-amber-500" />
-                    <span className="text-sm font-medium text-foreground">Credit Packs</span>
-                    <span className="text-[10px] text-muted-foreground">One-time purchase</span>
+                    <span className="text-sm font-medium text-foreground">{t.creditPacks}</span>
+                    <span className="text-[10px] text-muted-foreground">{t.oneTimePurchase}</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {creditPacks.map(pack => (
@@ -471,7 +521,7 @@ const SettingsPage = () => {
                           <div className="text-[10px] text-emerald-600 font-medium mt-0.5">+{pack.rewardsAmount} bonus</div>
                         )}
                         <div className="text-[10px] text-primary font-semibold mt-1.5">
-                          {loadingPay === pack.id ? <Loader2 className="w-3 h-3 animate-spin mx-auto" /> : 'Buy'}
+                          {loadingPay === pack.id ? <Loader2 className="w-3 h-3 animate-spin mx-auto" /> : t.buy}
                         </div>
                       </button>
                     ))}
@@ -483,13 +533,13 @@ const SettingsPage = () => {
               <div className="rounded-xl border border-border bg-card p-5">
                 <Collapsible open={chargeOpen} onOpenChange={setChargeOpen}>
                   <CollapsibleTrigger className="flex w-full items-center justify-between text-sm font-medium text-foreground">
-                    <span>Payment History</span>
+                    <span>{t.paymentHistory}</span>
                     <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${chargeOpen ? "rotate-180" : ""}`} />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <div className="mt-3 space-y-0.5 max-h-[300px] overflow-y-auto">
                       {orders.length === 0
-                        ? <p className="text-xs text-muted-foreground py-6 text-center">No payment records</p>
+                        ? <p className="text-xs text-muted-foreground py-6 text-center">{t.noPaymentRecords}</p>
                         : orders.map((o) => (
                           <div key={o.id} className="flex items-center justify-between rounded-md px-3 py-2.5 text-xs hover:bg-muted/30 transition">
                             <div className="min-w-0">
@@ -517,10 +567,10 @@ const SettingsPage = () => {
 
             {/* ═══════ PREFERENCES SECTION ═══════ */}
             <section id="settings-preferences">
-              <SectionHeader icon={Globe} title="Preferences" description="Language, notifications, and display settings" />
+              <SectionHeader icon={Globe} title={t.preferences} description={t.preferencesDesc} />
 
               <div className="rounded-xl border border-border bg-card px-5 divide-y divide-border/50">
-                <SettingsRow label="Language" description="Choose your interface language">
+                <SettingsRow label={t.language} description="">
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value as Language)}
@@ -532,7 +582,7 @@ const SettingsPage = () => {
                   </select>
                 </SettingsRow>
 
-                <SettingsRow label="Credit Alerts" description="Get notified when your credits run low">
+                <SettingsRow label={t.creditAlerts} description={t.creditAlertsDesc}>
                   <Switch
                     checked={notifications}
                     onCheckedChange={(v) => { setNotifications(v); localStorage.setItem("creatop_notif", String(v)); }}
@@ -543,7 +593,7 @@ const SettingsPage = () => {
 
             {/* ═══════ SUPPORT SECTION ═══════ */}
             <section id="settings-support">
-              <SectionHeader icon={HelpCircle} title="Support" description="Get help or send feedback" />
+              <SectionHeader icon={HelpCircle} title={t.support} description={t.supportDesc} />
 
               <div className="rounded-xl border border-border bg-card px-5 divide-y divide-border/50">
                 <button
@@ -553,8 +603,8 @@ const SettingsPage = () => {
                   <div className="flex items-center gap-3">
                     <HelpCircle className="h-4 w-4 text-muted-foreground" />
                     <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">Help Center</div>
-                      <div className="text-xs text-muted-foreground">Guides, tutorials, and FAQs</div>
+                      <div className="text-sm font-medium text-foreground">{t.helpCenter}</div>
+                      <div className="text-xs text-muted-foreground">{t.helpDesc}</div>
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
@@ -567,8 +617,8 @@ const SettingsPage = () => {
                   <div className="flex items-center gap-3">
                     <MessageSquare className="h-4 w-4 text-muted-foreground" />
                     <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">Send Feedback</div>
-                      <div className="text-xs text-muted-foreground">Report issues or suggest features</div>
+                      <div className="text-sm font-medium text-foreground">{t.sendFeedback}</div>
+                      <div className="text-xs text-muted-foreground">{t.feedbackDesc}</div>
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
@@ -581,8 +631,8 @@ const SettingsPage = () => {
                   <div className="flex items-center gap-3">
                     <Shield className="h-4 w-4 text-muted-foreground" />
                     <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">Privacy Policy</div>
-                      <div className="text-xs text-muted-foreground">How we handle your data</div>
+                      <div className="text-sm font-medium text-foreground">{t.privacyPolicy}</div>
+                      <div className="text-xs text-muted-foreground">{t.privacyDesc}</div>
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
@@ -591,7 +641,7 @@ const SettingsPage = () => {
                 <div className="py-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Info className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm font-medium text-foreground">Version</span>
+                    <span className="text-sm font-medium text-foreground">{t.version}</span>
                   </div>
                   <span className="text-sm text-muted-foreground">1.2.0</span>
                 </div>
@@ -609,17 +659,17 @@ const SettingsPage = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
               <AlertTriangle className="h-4 w-4 text-destructive" />
-              Cancel Subscription
+              {t.cancelTitle}
             </DialogTitle>
             <DialogDescription className="text-sm">
-              Are you sure? Your <strong>{planRoleName}</strong> benefits will remain active until the current billing period ends.
+              {t.cancelDesc.replace('{plan}', planRoleName || '')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" size="sm" onClick={() => setCancelDialogOpen(false)}>Keep Plan</Button>
+            <Button variant="outline" size="sm" onClick={() => setCancelDialogOpen(false)}>{t.keepPlan}</Button>
             <Button variant="destructive" size="sm" onClick={handleCancelSubscription} disabled={cancelling}>
               {cancelling && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />}
-              Yes, Cancel
+              {t.yesCancel}
             </Button>
           </DialogFooter>
         </DialogContent>

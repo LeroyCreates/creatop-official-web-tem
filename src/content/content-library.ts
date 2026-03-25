@@ -508,9 +508,9 @@ Sometimes, but many viewers never stay long enough to see it. The opener still m
     metaDescription: "A practical UGC ad script framework for product videos in 2026. Learn how to write better hooks, proof moments, buyer context, and CTAs for creator-led ads.",
     primaryKeyword: "UGC ad script",
     secondaryKeywords: ["UGC script framework","product video script","creator-led ads","UGC ads 2026"],
-    recommendedUrl: "/guides/ugc-ad-script-framework-for-product-videos-in-2026",
-    collection: "guides",
-    collectionLabel: "Guides",
+    recommendedUrl: "/examples/ugc-ad-script-framework-for-product-videos-in-2026",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "UGC is no longer just “someone talking to camera in a natural tone.”",
     body: `UGC is no longer just “someone talking to camera in a natural tone.”
 
@@ -950,9 +950,9 @@ Yes, but only after the buyer understands why the product matters.`,
     metaDescription: "Learn how to mine TikTok comments, reviews, and FAQs for stronger hooks, objections handling, and high-intent product angles.",
     primaryKeyword: "comment mining for hooks",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/comment-mining-for-hooks-turn-questions-into-sales-angles",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/templates/comment-mining-for-hooks-turn-questions-into-sales-angles",
+    collection: "templates",
+    collectionLabel: "Templates",
     excerpt: "Comments are one of the best places to find hooks because they show what buyers still need clarified. A lot of brands look at comments only for moderation or community management. Operators look at them as angle inventory. Every repeated question, skeptical reaction, or use-case comment is a clue about what the next script should lead with.",
     body: `Comments are one of the best places to find hooks because they show what buyers still need clarified. A lot of brands look at comments only for moderation or community management. Operators look at them as angle inventory. Every repeated question, skeptical reaction, or use-case comment is a clue about what the next script should lead with.
 
@@ -1147,9 +1147,9 @@ Often yes, as long as the decay is manageable and you are learning from the refr
     metaDescription: "A practical guide to CTA timing in short-form product ads so you can place the ask at the right moment without hurting trust or retention.",
     primaryKeyword: "CTA timing in short-form ads",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/cta-timing-in-short-form-ads-when-to-ask-for-the-click",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/templates/cta-timing-in-short-form-ads-when-to-ask-for-the-click",
+    collection: "templates",
+    collectionLabel: "Templates",
     excerpt: "A CTA is not just a line at the end of the video. It is a timing decision. Ask too early and the script feels premature. Ask too late and the viewer leaves with no clear next step. Strong short-form ads place the ask after enough belief has been built but before the energy drops. That timing changes by product type, proof strength, and buyer temperature.",
     body: `A CTA is not just a line at the end of the video. It is a timing decision. Ask too early and the script feels premature. Ask too late and the viewer leaves with no clear next step. Strong short-form ads place the ask after enough belief has been built but before the energy drops. That timing changes by product type, proof strength, and buyer temperature.
 
@@ -1243,9 +1243,9 @@ Asking harder than the script has earned.`,
     metaDescription: "Learn how to script product comparison videos that highlight advantages clearly without sounding defensive, derivative, or low-trust.",
     primaryKeyword: "comparison video script for product ads",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/how-to-script-comparison-videos-without-sounding-like-a-cheap-knockoff-brand",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/examples/how-to-script-comparison-videos-without-sounding-like-a-cheap-knockoff-brand",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "Comparison content works because buyers are already comparing, even if they never say it out loud. They are comparing your product to their old method, to a category default, to what they already own, or to a better-known alternative. The mistake is turning that natural evaluation into hostile, obvious competitor-bashing. Good comparison scripts clarify a decision. Bad ones make the brand look insecure.",
     body: `Comparison content works because buyers are already comparing, even if they never say it out loud. They are comparing your product to their old method, to a category default, to what they already own, or to a better-known alternative. The mistake is turning that natural evaluation into hostile, obvious competitor-bashing. Good comparison scripts clarify a decision. Bad ones make the brand look insecure.
 
@@ -1435,9 +1435,9 @@ Rushing to the CTA before the script has reduced enough buyer uncertainty.`,
     metaDescription: "A practical workflow for turning product pages into TikTok Shop scripts fast, with better hooks, proof, buyer context, and stronger creator briefs.",
     primaryKeyword: "product page to TikTok Shop script",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/how-to-turn-a-product-page-into-a-tiktok-shop-script-in-15-minutes",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/guides/how-to-turn-a-product-page-into-a-tiktok-shop-script-in-15-minutes",
+    collection: "guides",
+    collectionLabel: "Guides",
     excerpt: "Most ecommerce product pages are written to explain. TikTok Shop videos are built to make the viewer care first. That is why teams often have solid product pages and weak creative at the same time. The real job is not copying your PDP into a video. It is translating claims, proof, objections, and buyer context into something that earns attention inside a few seconds.",
     body: `Most ecommerce product pages are written to explain. TikTok Shop videos are built to make the viewer care first. That is why teams often have solid product pages and weak creative at the same time. The real job is not copying your PDP into a video. It is translating claims, proof, objections, and buyer context into something that earns attention inside a few seconds.
 
@@ -1537,9 +1537,9 @@ Lead with the friction instead of the outcome. Show the annoying old workflow, t
     metaDescription: "Learn how to turn customer reviews into stronger TikTok product scripts with better hooks, more believable proof, and more natural buyer language.",
     primaryKeyword: "customer reviews for TikTok scripts",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/how-to-use-customer-reviews-to-write-better-tiktok-product-scripts",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/guides/how-to-use-customer-reviews-to-write-better-tiktok-product-scripts",
+    collection: "guides",
+    collectionLabel: "Guides",
     excerpt: "Customer reviews are one of the most underused script inputs in ecommerce. Most brands treat them as social proof only. Strong operators treat them as language training data. Reviews show how buyers describe the problem, what they hoped would happen, what actually surprised them, and what objections almost stopped the purchase. That makes them perfect raw material for TikTok scripts.",
     body: `Customer reviews are one of the most underused script inputs in ecommerce. Most brands treat them as social proof only. Strong operators treat them as language training data. Reviews show how buyers describe the problem, what they hoped would happen, what actually surprised them, and what objections almost stopped the purchase. That makes them perfect raw material for TikTok scripts.
 
@@ -1635,9 +1635,9 @@ Yes. Negative reviews often reveal objections, expectation gaps, or use cases yo
     metaDescription: "A guide to writing stronger product demo scripts for functional products by dramatizing friction, outcome, and use-case clarity instead of forcing hype.",
     primaryKeyword: "product demo scripts for functional products",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/product-demo-scripts-for-functional-products-that-are-hard-to-make-exciting",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/examples/product-demo-scripts-for-functional-products-that-are-hard-to-make-exciting",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "Some products are naturally fun on camera. Others are useful but visually plain. That does not mean they cannot convert on TikTok. It means the script has to create tension from the buyer’s friction, not from fake entertainment. Functional products win when the viewer quickly understands the annoyance they remove, the task they simplify, or the hidden time they save.",
     body: `Some products are naturally fun on camera. Others are useful but visually plain. That does not mean they cannot convert on TikTok. It means the script has to create tension from the buyer’s friction, not from fake entertainment. Functional products win when the viewer quickly understands the annoyance they remove, the task they simplify, or the hidden time they save.
 
@@ -1731,9 +1731,9 @@ Only as much as it feels natural. Relief and usefulness are usually more believa
     metaDescription: "A practical retention-first editing guide for product video scripts that helps teams remove dead air, sharpen proof, and improve short-form watch flow.",
     primaryKeyword: "retention-first script editing",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/retention-first-script-editing-how-to-cut-dead-air-from-product-videos",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/guides/retention-first-script-editing-how-to-cut-dead-air-from-product-videos",
+    collection: "guides",
+    collectionLabel: "Guides",
     excerpt: "A product script can have the right idea and still feel slow. That usually happens because the draft is carrying dead air: warm-up lines, repeated explanation, late proof, or transitions that exist for the writer instead of the viewer. Retention-first editing is the habit of treating every second as something the script must earn.",
     body: `A product script can have the right idea and still feel slow. That usually happens because the draft is carrying dead air: warm-up lines, repeated explanation, late proof, or transitions that exist for the writer instead of the viewer. Retention-first editing is the habit of treating every second as something the script must earn.
 
@@ -1927,9 +1927,9 @@ No. It will likely change workflows and prep, but creator trust and human delive
     metaDescription: "Learn how to write Spark Ads scripts that feel native to creator content while still doing the hard work of selling and conversion.",
     primaryKeyword: "Spark Ads script strategy",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/spark-ads-script-strategy-how-to-write-native-ads-that-still-sell",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/guides/spark-ads-script-strategy-how-to-write-native-ads-that-still-sell",
+    collection: "guides",
+    collectionLabel: "Guides",
     excerpt: "Spark Ads often fail for one of two reasons. Some feel so polished that they lose the creator-native feel that makes Spark useful in the first place. Others feel so casual that they forget to sell. The sweet spot is not accidental. It comes from writing scripts that preserve native voice while structuring the core conversion beats underneath.",
     body: `Spark Ads often fail for one of two reasons. Some feel so polished that they lose the creator-native feel that makes Spark useful in the first place. Others feel so casual that they forget to sell. The sweet spot is not accidental. It comes from writing scripts that preserve native voice while structuring the core conversion beats underneath.
 
@@ -2127,9 +2127,9 @@ Day 7 is underrated because the launch only compounds if the learning gets captu
     metaDescription: "Learn how to match TikTok Shop video messaging with PDP promises, objections, proof, and post-click expectations without killing native delivery.",
     primaryKeyword: "PDP to video messaging TikTok Shop",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/the-pdp-to-video-messaging-matchbook-for-tiktok-shop-teams",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/guides/the-pdp-to-video-messaging-matchbook-for-tiktok-shop-teams",
+    collection: "guides",
+    collectionLabel: "Guides",
     excerpt: "A lot of TikTok Shop creative underperforms after the click because the product video is selling a different story than the product page. The ad promises speed, the PDP talks features, the reviews mention something else, and the buyer is left doing extra mental work. That mismatch quietly kills conversion even when the creative itself gets attention.",
     body: `A lot of TikTok Shop creative underperforms after the click because the product video is selling a different story than the product page. The ad promises speed, the PDP talks features, the reviews mention something else, and the buyer is left doing extra mental work. That mismatch quietly kills conversion even when the creative itself gets attention.
 
@@ -2227,9 +2227,9 @@ At minimum, review your strongest traffic-driving videos weekly and compare them
     metaDescription: "What is the difference between a TikTok script generator and a generic AI writer in 2026? A practical breakdown for creators, sellers, and growth teams.",
     primaryKeyword: "TikTok script generator",
     secondaryKeywords: ["AI TikTok script generator","generic AI writer","TikTok Shop scripts","UGC script generator"],
-    recommendedUrl: "/blog/tiktok-script-generator-vs-generic-ai-writers-in-2026",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/compare/tiktok-script-generator-vs-generic-ai-writers-in-2026",
+    collection: "compare",
+    collectionLabel: "Compare",
     excerpt: "By 2026, almost every team has access to AI writing tools.",
     body: `By 2026, almost every team has access to AI writing tools.
 
@@ -2439,9 +2439,9 @@ Because AI-generated content is everywhere. The edge now comes from better syste
     metaDescription: "Learn how to write bundle offer scripts for TikTok Shop that increase average order value while still feeling useful, believable, and native.",
     primaryKeyword: "TikTok Shop bundle offer script",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/tiktok-shop-bundle-offer-scripts-that-raise-aov-without-killing-trust",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/templates/tiktok-shop-bundle-offer-scripts-that-raise-aov-without-killing-trust",
+    collection: "templates",
+    collectionLabel: "Templates",
     excerpt: "Bundle offers can increase AOV, but they can also make a clean video feel suddenly salesy. The problem is not the bundle itself. The problem is how it gets introduced. Strong bundle scripts make the second or third item feel like a logical completion of the use case. Weak bundle scripts feel like the brand is stuffing extra products into the cart for its own benefit.",
     body: `Bundle offers can increase AOV, but they can also make a clean video feel suddenly salesy. The problem is not the bundle itself. The problem is how it gets introduced. Strong bundle scripts make the second or third item feel like a logical completion of the use case. Weak bundle scripts feel like the brand is stuffing extra products into the cart for its own benefit.
 
@@ -2535,9 +2535,9 @@ Yes. They stay native when the extra item is introduced as part of the viewer’
     metaDescription: "Use these TikTok Shop review video script patterns to create more believable product reviews that reduce hesitation and increase buyer confidence.",
     primaryKeyword: "TikTok Shop review video script",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/tiktok-shop-review-video-script-examples-that-build-purchase-confidence",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/examples/tiktok-shop-review-video-script-examples-that-build-purchase-confidence",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "Review-style videos work because they borrow the feeling of informed judgment. But most review scripts on TikTok Shop miss the real opportunity. They either become fake enthusiasm or they become feature walkthroughs. What actually builds confidence is credible evaluation: a clear use case, a visible test, an honest verdict, and enough nuance to feel real.",
     body: `Review-style videos work because they borrow the feeling of informed judgment. But most review scripts on TikTok Shop miss the real opportunity. They either become fake enthusiasm or they become feature walkthroughs. What actually builds confidence is credible evaluation: a clear use case, a visible test, an honest verdict, and enough nuance to feel real.
 
@@ -2631,9 +2631,9 @@ You need both. Opinion frames the value, but demo is what gives the opinion weig
     metaDescription: "Use this TikTok Shop script QA checklist to catch weak hooks, missing proof, fuzzy buyer context, and bad CTA timing before creators start filming.",
     primaryKeyword: "TikTok Shop script QA checklist",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/tiktok-shop-script-qa-checklist-before-you-send-a-brief-to-a-creator",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/templates/tiktok-shop-script-qa-checklist-before-you-send-a-brief-to-a-creator",
+    collection: "templates",
+    collectionLabel: "Templates",
     excerpt: "Most expensive script mistakes are obvious before anyone films. The problem is that teams rarely run a real QA pass. They look for typos, not conversion gaps. A useful script QA checklist helps you catch weak hooks, missing proof, vague buyer fit, and awkward CTA timing while the cost of fixing them is still low.",
     body: `Most expensive script mistakes are obvious before anyone films. The problem is that teams rarely run a real QA pass. They look for typos, not conversion gaps. A useful script QA checklist helps you catch weak hooks, missing proof, vague buyer fit, and awkward CTA timing while the cost of fixing them is still low.
 
@@ -2732,9 +2732,9 @@ Often yes. Sharing the logic can reduce confusion and improve first-cut quality.
     metaDescription: "A practical guide to writing seasonal TikTok Shop scripts that create urgency and relevance without sounding forced, generic, or discount-drunk.",
     primaryKeyword: "seasonal TikTok Shop scripts",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/tiktok-shop-scripts-for-seasonal-promotions-without-sounding-desperate",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/examples/tiktok-shop-scripts-for-seasonal-promotions-without-sounding-desperate",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "Seasonal scripts usually go wrong in one of two ways. Either they ignore the season entirely and miss the moment, or they overdo the seasonal framing until the product feels like a disposable promo prop. Strong seasonal creative connects the product to a timely use case, routine, or gifting context without losing the core product logic.",
     body: `Seasonal scripts usually go wrong in one of two ways. Either they ignore the season entirely and miss the moment, or they overdo the seasonal framing until the product feels like a disposable promo prop. Strong seasonal creative connects the product to a timely use case, routine, or gifting context without losing the core product logic.
 
@@ -2828,9 +2828,9 @@ Yes. Many strong evergreen concepts can be refreshed by connecting them to a tim
     metaDescription: "Use these TikTok Shop shipping delay messaging angles to maintain buyer trust, set expectations, and protect conversion when fulfillment conditions shift.",
     primaryKeyword: "TikTok Shop shipping delay script",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/tiktok-shop-shipping-delay-script-angles-that-protect-conversion-in-2026",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/templates/tiktok-shop-shipping-delay-script-angles-that-protect-conversion-in-2026",
+    collection: "templates",
+    collectionLabel: "Templates",
     excerpt: "When shipping conditions tighten, most brands make the same mistake: they keep running the same creative and hope logistics stays invisible. Buyers notice. If the expected timing, fulfillment setup, or stock situation changes, your scripts need to absorb that reality without turning every video into an apology. The goal is not talking about shipping constantly. The goal is protecting trust so the purchase still feels sensible.",
     body: `When shipping conditions tighten, most brands make the same mistake: they keep running the same creative and hope logistics stays invisible. Buyers notice. If the expected timing, fulfillment setup, or stock situation changes, your scripts need to absorb that reality without turning every video into an apology. The goal is not talking about shipping constantly. The goal is protecting trust so the purchase still feels sensible.
 
@@ -2924,9 +2924,9 @@ Usually the script should shift toward clearer proof, calmer urgency, and better
     metaDescription: "Learn the difference between a UGC brief and a UGC script, and why separating them leads to better creator output, faster approvals, and stronger ad performance.",
     primaryKeyword: "UGC brief vs UGC script",
     secondaryKeywords: [],
-    recommendedUrl: "/blog/ugc-brief-vs-ugc-script-what-high-performing-brands-separate-in-2026",
-    collection: "blog",
-    collectionLabel: "Blog",
+    recommendedUrl: "/compare/ugc-brief-vs-ugc-script-what-high-performing-brands-separate-in-2026",
+    collection: "compare",
+    collectionLabel: "Compare",
     excerpt: "A lot of brands collapse strategy and execution into one messy document. They call it a brief, but it reads like a script. Or they call it a script, but it is really just brand notes with no shot logic. High-performing teams separate the two on purpose. The brief defines the job. The script defines the delivery. That separation makes creator output sharper and feedback cleaner.",
     body: `A lot of brands collapse strategy and execution into one messy document. They call it a brief, but it reads like a script. Or they call it a script, but it is really just brand notes with no shot logic. High-performing teams separate the two on purpose. The brief defines the job. The script defines the delivery. That separation makes creator output sharper and feedback cleaner.
 
@@ -3024,9 +3024,9 @@ That is usually a good sign, as long as the brief stays intact. Native delivery 
     metaDescription: "Use the before-after-bridge framework to write short-form product scripts that create stronger contrast, clearer proof, and more purchase-ready viewers.",
     primaryKeyword: "before after bridge script",
     secondaryKeywords: [],
-    recommendedUrl: "/guides/before-after-bridge-scripts-for-short-form-conversion",
-    collection: "guides",
-    collectionLabel: "Guides",
+    recommendedUrl: "/examples/before-after-bridge-scripts-for-short-form-conversion",
+    collection: "examples",
+    collectionLabel: "Examples",
     excerpt: "Before-after-bridge is simple because it mirrors how buyers think. What was the problem before? What changes after? And what connects one state to the other? When used well, this framework creates clear contrast and makes the product feel like the logical bridge. When used badly, it becomes exaggerated transformation theater. The difference is how grounded the bridge feels.",
     body: `Before-after-bridge is simple because it mirrors how buyers think. What was the problem before? What changes after? And what connects one state to the other? When used well, this framework creates clear contrast and makes the product feel like the logical bridge. When used badly, it becomes exaggerated transformation theater. The difference is how grounded the bridge feels.
 

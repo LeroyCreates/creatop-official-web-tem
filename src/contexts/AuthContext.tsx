@@ -63,6 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       value={{
         isAuthenticated: !!user,
         user,
+        balance: null,
         isLoading,
         login,
         logout,

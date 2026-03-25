@@ -1,4 +1,5 @@
-import { type ReactNode, type LucideIcon } from 'react';
+import { type ReactNode, type ComponentType, type SVGProps } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { Copy, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 

@@ -1,4 +1,4 @@
-export type ContentCollection = "blog" | "guides" | "templates";
+export type ContentCollection = "blog" | "guides" | "templates" | "compare" | "examples";
 
 export interface ContentItem {
   title: string;

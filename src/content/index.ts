@@ -81,6 +81,8 @@ export function getCollectionCounts() {
     blog: getContentByCollection("blog").length,
     guides: getContentByCollection("guides").length,
     templates: getContentByCollection("templates").length,
+    compare: getContentByCollection("compare").length,
+    examples: getContentByCollection("examples").length,
     total: allContent.length,
   };
 }

@@ -1,6 +1,8 @@
 /**
- * Video Analyzer Service — Web version (aligned with extension)
+ * Video Analyzer Service — Web version (fully aligned with extension)
  * Supports standard (20 CR) and deep (40 CR) analysis modes
+ * Supports URL-based and file-upload-based analysis
+ * Configurable analysis dimensions
  */
 import {
   proxyGeminiGenerate,
@@ -8,12 +10,40 @@ import {
   extractGeminiText,
   cleanJsonResponse,
   type GenerateContentRequest,
+  type GeminiPart,
 } from './aiProxyClient';
 import { billingService } from '@/services/billingService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
 import { type CreditEvent } from '@/config/credits';
 
 export type AnalysisMode = 'standard' | 'deep';
+export type AnalysisSource = 'url' | 'file';
+
+/** Configurable analysis dimensions */
+export interface AnalysisConfig {
+  dimensions: {
+    visualDescription: boolean;
+    characterActions: boolean;
+    originalDialogue: boolean;
+    chineseTranslation: boolean;
+    subtitleText: boolean;
+    productionTips: boolean;
+    keyFrame: boolean;
+  };
+  customPrompt?: string;
+}
+
+export const DEFAULT_ANALYSIS_CONFIG: AnalysisConfig = {
+  dimensions: {
+    visualDescription: true,
+    characterActions: true,
+    originalDialogue: true,
+    chineseTranslation: true,
+    subtitleText: true,
+    productionTips: true,
+    keyFrame: true,
+  },
+};
 
 export interface VideoAnalysisResult {
   videoOverview: {
@@ -61,14 +91,52 @@ export interface VideoAnalysisResult {
   videoDuration?: number;
 }
 
-function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US', mode: AnalysisMode = 'standard'): string {
-  const languageMap: Record<string, string> = {
-    'zh-CN': '中文', 'en-US': 'English', 'id-ID': 'Bahasa Indonesia',
-    'fr-FR': 'Français', 'ja-JP': '日本語', 'es-ES': 'Español',
-    'de-DE': 'Deutsch', 'pt-BR': 'Português', 'ru-RU': 'Русский', 'ar-SA': 'العربية'
-  };
+const LANGUAGE_MAP: Record<string, string> = {
+  'zh-CN': '中文', 'en-US': 'English', 'id-ID': 'Bahasa Indonesia',
+  'fr-FR': 'Français', 'ja-JP': '日本語', 'es-ES': 'Español',
+  'de-DE': 'Deutsch', 'pt-BR': 'Português', 'ru-RU': 'Русский', 'ar-SA': 'العربية',
+};
 
-  const targetLanguage = languageMap[locale] || 'English';
+function buildSceneFields(config: AnalysisConfig, isChinese: boolean): string {
+  const fields: string[] = [
+    `"timeRange": "0:00-0:03"`,
+    `"startTime": 0`,
+    `"endTime": 3`,
+    `"duration": 3`,
+  ];
+
+  if (config.dimensions.visualDescription) {
+    fields.push(`"sceneDescription": "${isChinese ? '简述画面内容' : 'Brief scene description'}"`);
+  }
+  if (config.dimensions.characterActions) {
+    fields.push(`"characterActions": "${isChinese ? '主要动作' : 'Main actions'}"`);
+  }
+  if (config.dimensions.originalDialogue) {
+    fields.push(`"originalDialogue": "${isChinese ? '原文台词（如适用）' : 'Original dialogue (if applicable)'}"`);
+  }
+  if (config.dimensions.chineseTranslation) {
+    fields.push(`"chineseDialogue": "${isChinese ? '对上述台词逐句翻译；严禁省略' : 'Translate the dialogue sentence by sentence; no omissions allowed'}"`);
+  }
+  if (config.dimensions.subtitleText) {
+    fields.push(`"subtitleText": "${isChinese ? '字幕文字' : 'Subtitle text'}"`);
+  }
+  if (config.dimensions.productionTips) {
+    fields.push(`"productionTips": "${isChinese ? '制作要点' : 'Production tips'}"`);
+  }
+  if (config.dimensions.keyFrame) {
+    fields.push(`"keyFrame": "${isChinese ? '关键帧特征描述' : 'Key frame description'}"`);
+  }
+
+  return `{\n      ${fields.join(',\n      ')}\n    }`;
+}
+
+function createAnalysisPrompt(
+  videoDuration?: number,
+  locale: string = 'en-US',
+  mode: AnalysisMode = 'standard',
+  config: AnalysisConfig = DEFAULT_ANALYSIS_CONFIG
+): string {
+  const targetLanguage = LANGUAGE_MAP[locale] || 'English';
   const isChinese = targetLanguage === '中文';
 
   const languageInstruction = `[CRITICAL INSTRUCTION: You MUST respond in ${targetLanguage}. All analysis content including title, descriptions, suggestions, tips, and explanations must be in ${targetLanguage}. Keep JSON field names in English but ALL values must be in ${targetLanguage}.]\n\n`;
@@ -77,56 +145,47 @@ function createAnalysisPrompt(videoDuration?: number, locale: string = 'en-US', 
     ? (isChinese ? `视频总时长：${videoDuration}秒` : `Video Duration: ${videoDuration} seconds`)
     : '';
 
-  const promptTemplates = {
-    zh: `你是专业的TikTok视频分析师。请仔细观察视频内容，按JSON格式输出详细分析。${durationInfo}\n\n{
+  const customPromptSection = config.customPrompt
+    ? `\n${isChinese ? '## 额外分析要求' : '## Additional Analysis Requirements'}\n${config.customPrompt}\n`
+    : '';
+
+  const overviewTemplate = isChinese
+    ? `你是专业的TikTok视频分析师。请仔细观察视频内容，按JSON格式输出详细分析。${durationInfo}\n\n{
   "videoOverview": {
     "title": "视频标题",
     "contentTags": ["标签1", "标签2", "标签3"],
     "contentSummary": "内容概述，60-80字简述",
     "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，一针见血地识别视频最关键的吸引力要素。要求：专业术语精准表达，直击核心价值，100字内完成深度分析。禁止使用【】等符号开头。",
     "popularFactors": "运用传播学理论分析用户心理触发机制，解构底层传播方法论。重点剖析：社会认同、情感共振、算法机制适配性。要求：理论支撑、逻辑严密，100字内揭示传播密码。禁止使用【】等符号开头。"
-  },`,
-    en: `You are a professional TikTok video analyst. Analyze the video content carefully and output detailed analysis in JSON format. ${durationInfo}\n\n{
+  },`
+    : `You are a professional TikTok video analyst. Analyze the video content carefully and output detailed analysis in JSON format. ${durationInfo}\n\n{
   "videoOverview": {
     "title": "Video Title",
     "contentTags": ["Tag1", "Tag2", "Tag3"],
     "contentSummary": "Content summary (60-80 words)",
     "coreHotspots": "Analyze based on pain points, wow moments, relatability, or scarcity. Don't just describe what happened; explain WHY it hooks users. Provide a sharp, professional interpretation (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. ",
     "popularFactors": "Analyze the underlying logic from communication studies and algorithm perspectives. Focus on: social proof, emotional resonance, algorithm fit. Provide theory-backed, logical analysis (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. "
-  },`
-  };
+  },`;
 
-  const selectedOverviewTemplate = isChinese ? promptTemplates.zh : promptTemplates.en;
-
-  // Deep mode: additional analysis sections
+  // Deep mode: enhanced analysis sections
   const deepInsightsSection = mode === 'deep'
     ? `
   "deepInsights": {
     "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写一份500-800字的深度洞察报告。要求：1) 整合所有数据维度；2) 从传播学角度解析受众心理；3) 提供系统性优化策略；4) 分析平台趋势和竞争格局；5) 提供可执行的增长方案。' : 'Write a 500-800 word comprehensive analysis integrating all dimensions above. Include: 1) Narrative structure and visual language analysis; 2) Audience psychology from communication studies perspective; 3) Systematic optimization strategies; 4) Platform trends and competitive landscape; 5) Actionable growth roadmap.'}",
-    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，200-300字' : 'Analyze competitive advantages and differentiation positioning among similar content, 200-300 words'}",
-    "audiencePsychology": "${isChinese ? '深度分析目标受众的心理需求、行为动机和决策路径，200-300字' : 'Deep analysis of target audience psychology, behavioral motivations, and decision paths, 200-300 words'}",
-    "creativeMethodology": "${isChinese ? '提炼可复用的创作方法论和内容生产SOP，200-300字' : 'Extract reusable creative methodology and content production SOP, 200-300 words'}"
+    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，200-300字。覆盖：同赛道头部账号对比、内容差异化程度、模仿难度评估。' : 'Analyze competitive advantages and differentiation among similar content, 200-300 words. Cover: comparison with top accounts in the niche, content differentiation level, imitation difficulty assessment.'}",
+    "audiencePsychology": "${isChinese ? '深度分析目标受众的心理需求、行为动机和决策路径，200-300字。运用马斯洛需求理论和AISAS消费者行为模型。' : 'Deep analysis of target audience psychology, behavioral motivations, and decision paths, 200-300 words. Apply Maslow\'s hierarchy of needs and AISAS consumer behavior model.'}",
+    "creativeMethodology": "${isChinese ? '提炼可复用的创作方法论和内容生产SOP，200-300字。包含：选题公式、脚本结构模板、拍摄要点清单、发布策略框架。' : 'Extract reusable creative methodology and content production SOP, 200-300 words. Include: topic formula, script structure template, shooting checklist, publishing strategy framework.'}"
   }`
     : `
   "deepInsights": {
     "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份300-400字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 300-400 word in-depth insight report.'}"
   }`;
 
-  const basePrompt = languageInstruction + selectedOverviewTemplate + `
+  const sceneFieldsTemplate = buildSceneFields(config, isChinese);
+
+  const basePrompt = languageInstruction + customPromptSection + overviewTemplate + `
   "sceneBreakdown": [
-    {
-      "timeRange": "0:00-0:03",
-      "startTime": 0,
-      "endTime": 3,
-      "duration": 3,
-      "sceneDescription": "${isChinese ? '简述画面内容' : 'Brief scene description'}",
-      "characterActions": "${isChinese ? '主要动作' : 'Main actions'}",
-      "originalDialogue": "${isChinese ? '原文台词（如适用）' : 'Original dialogue (if applicable)'}",
-      "chineseDialogue": "${isChinese ? '对上述台词逐句翻译；严禁省略' : 'Translate the dialogue sentence by sentence; no omissions allowed'}",
-      "subtitleText": "${isChinese ? '字幕文字' : 'Subtitle text'}",
-      "productionTips": "${isChinese ? '制作要点' : 'Production tips'}",
-      "keyFrame": "${isChinese ? '关键帧特征描述' : 'Key frame description'}"
-    }
+    ${sceneFieldsTemplate}
   ],
   "videoSuggestions": {
     "strengths": ["${isChinese ? '优点1' : 'Strength 1'}", "${isChinese ? '优点2' : 'Strength 2'}"],
@@ -158,12 +217,32 @@ ${isChinese ? `🚨 **绝对必须遵守的强制要求**：
   return basePrompt;
 }
 
+/**
+ * Convert a File to base64 data URL for Gemini multimodal
+ */
+async function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Strip the data URL prefix to get just the base64
+      const base64 = result.split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Analyze a video by TikTok URL
+ */
 export async function analyzeVideoByUrl(
   shareUrl: string,
   locale: string = 'en-US',
-  mode: AnalysisMode = 'standard'
+  mode: AnalysisMode = 'standard',
+  config: AnalysisConfig = DEFAULT_ANALYSIS_CONFIG
 ): Promise<VideoAnalysisResult> {
-  // Credit check based on mode
   const creditEvent: CreditEvent = mode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
   const { sufficient } = await billingService.ensureCredits(creditEvent);
   if (!sufficient) {
@@ -194,7 +273,7 @@ export async function analyzeVideoByUrl(
     console.warn('[VideoAnalyzer] TikHub fetch failed, proceeding with URL only:', err);
   }
 
-  const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode);
+  const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
   const contextText = videoMeta
     ? `Video URL: ${shareUrl}\nVideo metadata summary: Duration ${videoDuration}s, Author ${authorName}, Views ${viewCount}, Likes ${likeCount}.\nFull Metadata: ${JSON.stringify(videoMeta).slice(0, 3000)}`
     : `Video URL: ${shareUrl}`;
@@ -210,7 +289,7 @@ export async function analyzeVideoByUrl(
       parts: [
         {
           text: mode === 'deep'
-            ? 'You are an elite TikTok video analyst and content strategist. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
+            ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
             : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.',
         },
       ],
@@ -227,7 +306,7 @@ export async function analyzeVideoByUrl(
   const response = await proxyGeminiGenerate({
     model: 'gemini-2.5-flash',
     request,
-    timeoutMs: 120_000,
+    timeoutMs: mode === 'deep' ? 240_000 : 120_000,
   });
 
   const rawText = extractGeminiText(response);
@@ -275,3 +354,135 @@ export async function analyzeVideoByUrl(
     throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
   }
 }
+
+/**
+ * Analyze a video from a local file upload (multimodal)
+ * Sends the video directly to Gemini for visual analysis
+ */
+export async function analyzeVideoByFile(
+  file: File,
+  locale: string = 'en-US',
+  mode: AnalysisMode = 'standard',
+  config: AnalysisConfig = DEFAULT_ANALYSIS_CONFIG
+): Promise<VideoAnalysisResult> {
+  const creditEvent: CreditEvent = mode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
+  const { sufficient } = await billingService.ensureCredits(creditEvent);
+  if (!sufficient) {
+    throw new Error(`Insufficient credits for ${mode} analysis.`);
+  }
+
+  // Validate file
+  const MAX_SIZE = 100 * 1024 * 1024; // 100MB
+  const ALLOWED_TYPES = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-matroska'];
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    throw new Error('Unsupported file format. Please upload MP4, MOV, WebM, or MKV.');
+  }
+  if (file.size > MAX_SIZE) {
+    throw new Error('File too large. Maximum size is 100MB.');
+  }
+
+  console.log('[VideoAnalyzer] Processing file upload:', file.name, file.size, file.type);
+
+  // Convert file to base64
+  const base64Data = await fileToBase64(file);
+
+  // Get video duration from file (approximate via metadata)
+  let videoDuration = 0;
+  try {
+    videoDuration = await getVideoDuration(file);
+  } catch {
+    console.warn('[VideoAnalyzer] Could not determine video duration from file');
+  }
+
+  const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
+
+  const parts: GeminiPart[] = [
+    { inline_data: { mime_type: file.type, data: base64Data } },
+    { text: `Uploaded video file: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB, ${file.type})${videoDuration > 0 ? `, Duration: ${videoDuration}s` : ''}` },
+    { text: prompt },
+  ];
+
+  const request: GenerateContentRequest = {
+    contents: [{ role: 'user', parts }],
+    systemInstruction: {
+      parts: [{
+        text: mode === 'deep'
+          ? 'You are an elite TikTok video analyst and content strategist. You are analyzing a directly uploaded video file. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see in the video.'
+          : 'You are an elite TikTok video analyst. You are analyzing a directly uploaded video file. Output extremely precise, professional, and structured JSON analysis based on the visual content.',
+      }],
+    },
+    generationConfig: {
+      temperature: mode === 'deep' ? 0.5 : 0.4,
+      topK: 40,
+      topP: 0.9,
+      maxOutputTokens: mode === 'deep' ? 16384 : 8192,
+    },
+  };
+
+  console.log('[VideoAnalyzer] Calling Gemini for file-based', mode, 'analysis...');
+  const response = await proxyGeminiGenerate({
+    model: 'gemini-2.5-flash',
+    request,
+    timeoutMs: mode === 'deep' ? 300_000 : 180_000,
+  });
+
+  const rawText = extractGeminiText(response);
+  const jsonText = cleanJsonResponse(rawText);
+
+  try {
+    const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
+    parsed.videoDuration = videoDuration;
+
+    // Calculate quality score
+    parsed.scriptContent?.metadata && (parsed.scriptContent.metadata.qualityScore = 0);
+
+    // Charge credits
+    await billingService.charge(creditEvent);
+
+    // Save to library
+    await resourceLibraryService.createVideo({
+      videoUrl: `file://${file.name}`,
+      videoTitle: parsed.videoOverview?.title || file.name,
+      videoDescription: parsed.videoOverview?.contentSummary || '',
+      sourcePlatform: 'local',
+      authorName: 'Local Upload',
+      duration: videoDuration,
+      analysisStatus: 'completed',
+    });
+
+    return parsed;
+  } catch (err) {
+    console.error('[VideoAnalyzer] JSON parse failed. Raw AI Response:\n', rawText);
+    throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
+  }
+}
+
+/**
+ * Get video duration from a File using HTMLVideoElement
+ */
+function getVideoDuration(file: File): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    const url = URL.createObjectURL(file);
+    video.src = url;
+
+    video.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve(Math.round(video.duration));
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Failed to load video metadata'));
+    };
+
+    // Timeout fallback
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      resolve(0);
+    }, 5000);
+  });
+}
+
+/** Re-export types for convenience */
+export type { AnalysisConfig as VideoAnalysisConfig };

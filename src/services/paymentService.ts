@@ -87,6 +87,55 @@ export const paymentService = {
   },
 
   /**
+   * Cancel an active subscription
+   */
+  async cancelSubscription(subscriptionId?: string): Promise<void> {
+    try {
+      console.log('[PaymentService] Cancelling subscription:', subscriptionId || 'current');
+      await fetchBackend('/user/pay/order/cancel-subscription', {
+        method: 'POST',
+        body: JSON.stringify(subscriptionId ? { subscriptionId } : {}),
+      });
+      console.log('[PaymentService] Subscription cancelled successfully');
+    } catch (error) {
+      console.error('[PaymentService] Error cancelling subscription:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Create a credit pack purchase order (one-time purchase, not subscription)
+   */
+  async purchaseCreditPack(creditPackId: number): Promise<string> {
+    try {
+      console.log('[PaymentService] Purchasing credit pack:', creditPackId);
+      const successUrl = `${window.location.origin}/pay-msg/payment-success?session_id={CHECKOUT_SESSION_ID}`;
+      const cancelUrl = `${window.location.origin}/pay-msg/payment-cancel`;
+
+      const sessionUrl = await fetchBackend<string>('/user/pay/order/stripe/create-subscribe', {
+        method: 'POST',
+        body: JSON.stringify({
+          requestId: creditPackId,
+          requestType: 'credits',
+          successUrl,
+          cancelUrl,
+          paymentEntrance: 'credits',
+        }),
+      });
+
+      if (!sessionUrl || typeof sessionUrl !== 'string') {
+        throw new Error('Invalid session URL in response');
+      }
+
+      console.log('[PaymentService] Credit pack order created successfully');
+      return sessionUrl;
+    } catch (error) {
+      console.error('[PaymentService] Error purchasing credit pack:', error);
+      throw error;
+    }
+  },
+
+  /**
    * Poll payment order status until completed, failed, or timeout.
    * Matches extension's paymentMonitor behavior.
    */

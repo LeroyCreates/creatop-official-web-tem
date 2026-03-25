@@ -25,7 +25,7 @@ import {
 } from '@/services/resourceLibraryService';
 import {
   Search, Video, FileText, Package, Tag, Plus, Trash2, Loader2,
-  Eye, Heart, MessageCircle, Clock, ChevronLeft, ChevronRight,
+  Eye, Heart, MessageCircle, Clock, ChevronLeft, ChevronRight, ArrowUpDown, Tags,
 } from 'lucide-react';
 
 type TabKey = 'videos' | 'scripts' | 'products';
@@ -63,6 +63,8 @@ export const LibraryPage = () => {
   const [allTags, setAllTags] = useState<TagInfo[]>([]);
 
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [sortBy, setSortBy] = useState<string>('createTime');
+  const [batchTagging, setBatchTagging] = useState(false);
 
   const [tagManagerOpen, setTagManagerOpen] = useState(false);
   const [productFormOpen, setProductFormOpen] = useState(false);
@@ -132,6 +134,19 @@ export const LibraryPage = () => {
     } catch { toast({ title: 'Delete failed', variant: 'destructive' }); }
   };
 
+  const batchAddTag = async (tagId: number) => {
+    if (selectedIds.size === 0) return;
+    const resType = activeTab === 'videos' ? 'video' : activeTab === 'scripts' ? 'script' : 'product';
+    try {
+      for (const resourceId of selectedIds) {
+        await resourceLibraryService.createEntityTag({ resourceId, resourceType: resType, tagId });
+      }
+      toast({ title: `Tagged ${selectedIds.size} items` });
+      setBatchTagging(false);
+      await loadData();
+    } catch { toast({ title: 'Tagging failed', variant: 'destructive' }); }
+  };
+
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   if (!isAuthenticated) {
@@ -180,13 +195,23 @@ export const LibraryPage = () => {
           })}
         </div>
 
-        {/* Search & Filter */}
+        {/* Search & Filter & Sort */}
         <div className="flex items-center gap-2 mb-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder={`Search ${activeTab}...`} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-9 h-9" />
           </div>
           <TagSelector selectedTagIds={filterTagIds} onChange={setFilterTagIds} placeholder="Tags" className="w-40" />
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+            className="h-9 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="createTime">Newest</option>
+            <option value="name">Name</option>
+            {activeTab === 'videos' && <option value="viewCount">Most Viewed</option>}
+            {activeTab === 'videos' && <option value="likeCount">Most Liked</option>}
+          </select>
         </div>
 
         {/* Batch bar */}
@@ -195,9 +220,26 @@ export const LibraryPage = () => {
             <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
             <span className="text-sm font-medium text-foreground">{selectedIds.size} selected</span>
             <div className="flex-1" />
-            <Button variant="destructive" size="sm" className="h-7 text-xs" onClick={batchDelete}>
-              <Trash2 className="h-3 w-3 mr-1" /> Delete
-            </Button>
+            {batchTagging ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Select tag:</span>
+                {allTags.slice(0, 5).map(t => (
+                  <Button key={t.id} variant="outline" size="sm" className="h-6 text-[10px] px-2" onClick={() => batchAddTag(t.id)}>
+                    {t.tagName}
+                  </Button>
+                ))}
+                <Button variant="ghost" size="sm" className="h-6 text-[10px]" onClick={() => setBatchTagging(false)}>Cancel</Button>
+              </div>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setBatchTagging(true)}>
+                  <Tags className="h-3 w-3 mr-1" /> Tag
+                </Button>
+                <Button variant="destructive" size="sm" className="h-7 text-xs" onClick={batchDelete}>
+                  <Trash2 className="h-3 w-3 mr-1" /> Delete
+                </Button>
+              </>
+            )}
           </div>
         )}
 

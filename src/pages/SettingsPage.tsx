@@ -17,8 +17,12 @@ import {
   TrendingUp, TrendingDown, Gift, Wallet, Crown, Clock,
 } from "lucide-react";
 import { billingService, type CreditsTransaction, type PayOrder } from "@/services/billingService";
-import { planService, type PlanProduct } from "@/services/planService";
+import { planService, type PlanProduct, type CreditPack } from "@/services/planService";
 import { paymentService } from "@/services/paymentService";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
+import { AlertTriangle, Zap, HelpCircle, MessageSquare } from "lucide-react";
 
 /** Format credit number: integer if whole, otherwise max 2 decimal places */
 function fmtCredits(val: number | null | undefined): string {
@@ -69,7 +73,10 @@ const SettingsPage = () => {
   const [credits, setCredits] = useState<CreditsTransaction[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [plans, setPlans] = useState<PlanProduct[]>([]);
+  const [creditPacks, setCreditPacks] = useState<CreditPack[]>([]);
   const [loadingPay, setLoadingPay] = useState<number | null>(null);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) loadBillingData();
@@ -78,14 +85,16 @@ const SettingsPage = () => {
   const loadBillingData = async () => {
     setLoadingData(true);
     try {
-      const [_orders, _credits, _plans] = await Promise.all([
+      const [_orders, _credits, _plans, _packs] = await Promise.all([
         billingService.getPaymentOrders(),
         billingService.getCreditsHistory(),
-        planService.getPlans()
+        planService.getPlans(),
+        planService.getCreditPacks()
       ]);
       setOrders(_orders);
       setCredits(_credits);
       setPlans(_plans);
+      setCreditPacks(_packs);
     } catch (e) { console.warn(e); }
     finally { setLoadingData(false); }
   };
@@ -107,6 +116,32 @@ const SettingsPage = () => {
   const toggleNotif = (v: boolean) => {
     setNotifications(v);
     localStorage.setItem("creatop_notif", String(v));
+  };
+
+  const handleCancelSubscription = async () => {
+    setCancelling(true);
+    try {
+      await paymentService.cancelSubscription();
+      setCancelDialogOpen(false);
+      await loadBillingData();
+      alert("Subscription cancelled successfully. Your plan will remain active until the end of the billing period.");
+    } catch (err: any) {
+      alert("Failed to cancel: " + err.message);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const handleBuyCreditPack = async (packId: number) => {
+    setLoadingPay(packId);
+    try {
+      const sessionUrl = await paymentService.purchaseCreditPack(packId);
+      paymentService.openStripeCheckout(sessionUrl);
+    } catch (err: any) {
+      alert("Purchase failed: " + err.message);
+    } finally {
+      setLoadingPay(null);
+    }
   };
 
   if (!isAuthenticated || !user) {
@@ -347,6 +382,49 @@ const SettingsPage = () => {
                 </div>
               )}
 
+              {/* Cancel Subscription */}
+              {planRoleName && planRoleName.toLowerCase() !== 'free' && (
+                <div className="flex items-center justify-between rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3">
+                  <div>
+                    <span className="text-sm font-medium text-foreground">Cancel Subscription</span>
+                    <p className="text-xs text-muted-foreground">Your plan will remain active until the billing period ends</p>
+                  </div>
+                  <Button variant="outline" size="sm" className="text-destructive border-destructive/30 hover:bg-destructive/10 shrink-0" onClick={() => setCancelDialogOpen(true)}>
+                    Cancel Plan
+                  </Button>
+                </div>
+              )}
+
+              {/* Credit Packs */}
+              {creditPacks.length > 0 && (
+                <div className="border-t border-border/50 pt-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Zap className="h-4 w-4 text-amber-500" />
+                    <h4 className="text-sm font-semibold text-foreground">Credit Packs</h4>
+                    <span className="text-xs text-muted-foreground">One-time purchase</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {creditPacks.map(pack => (
+                      <div key={pack.id} className="rounded-xl border border-border p-3 text-center hover:border-primary/50 hover:shadow-sm transition">
+                        <div className="text-lg font-bold text-foreground">{pack.rechargeAmount}</div>
+                        <div className="text-[9px] text-muted-foreground uppercase">Credits</div>
+                        {pack.rewardsAmount > 0 && (
+                          <div className="text-[10px] text-emerald-600 font-medium mt-0.5">+{pack.rewardsAmount} bonus</div>
+                        )}
+                        <Button
+                          size="sm"
+                          className="w-full mt-2 h-7 text-xs"
+                          disabled={loadingPay === pack.id}
+                          onClick={() => handleBuyCreditPack(pack.id)}
+                        >
+                          {loadingPay === pack.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Buy'}
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Payment History */}
               <Collapsible open={chargeOpen} onOpenChange={setChargeOpen} className="border-t border-border/50 pt-3">
                 <CollapsibleTrigger className="flex w-full items-center justify-between rounded-xl bg-muted/50 px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted">
@@ -417,7 +495,27 @@ const SettingsPage = () => {
             </CardContent>
           </Card>
 
-          {/* ── 6. About ── */}
+          {/* ── 6. Help & Feedback ── */}
+          <Card className="overflow-hidden border-0 shadow-md">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3 mb-3">
+                <HelpCircle className="h-5 w-5 text-primary" />
+                <h3 className="text-base font-semibold text-foreground">Help & Support</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Button variant="outline" className="h-auto py-3 flex flex-col items-center gap-1.5" onClick={() => window.open('https://creatop.ai/guides', '_blank')}>
+                  <HelpCircle className="h-5 w-5 text-muted-foreground" />
+                  <span className="text-xs font-medium">Help Center</span>
+                </Button>
+                <Button variant="outline" className="h-auto py-3 flex flex-col items-center gap-1.5" onClick={() => window.open('mailto:support@creatop.ai', '_blank')}>
+                  <MessageSquare className="h-5 w-5 text-muted-foreground" />
+                  <span className="text-xs font-medium">Send Feedback</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* ── 7. About ── */}
           <Card className="overflow-hidden border-0 shadow-md">
             <CardContent className="p-5">
               <div className="flex items-center gap-3 mb-3">
@@ -426,12 +524,12 @@ const SettingsPage = () => {
               </div>
               <div className="flex flex-col gap-1 text-sm text-muted-foreground">
                 <div className="flex justify-between rounded-lg p-2.5 transition hover:bg-muted/50">
-                  <span>Version</span><span className="text-foreground font-medium">1.0.0-beta</span>
+                  <span>Version</span><span className="text-foreground font-medium">1.2.0</span>
                 </div>
                 <div className="flex justify-between rounded-lg p-2.5 transition hover:bg-muted/50 cursor-pointer">
                   <span>Terms of Service</span><ExternalLink className="h-4 w-4" />
                 </div>
-                <div className="flex justify-between rounded-lg p-2.5 transition hover:bg-muted/50 cursor-pointer">
+                <div className="flex justify-between rounded-lg p-2.5 transition hover:bg-muted/50 cursor-pointer" onClick={() => navigate('/privacy')}>
                   <span>Privacy Policy</span><ExternalLink className="h-4 w-4" />
                 </div>
               </div>
@@ -441,6 +539,28 @@ const SettingsPage = () => {
         </div>
       </main>
       <Footer />
+
+      {/* Cancel Subscription Dialog */}
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              Cancel Subscription
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to cancel your {planRoleName} subscription? Your plan benefits will remain active until the end of the current billing period.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setCancelDialogOpen(false)}>Keep Plan</Button>
+            <Button variant="destructive" onClick={handleCancelSubscription} disabled={cancelling}>
+              {cancelling ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
+              Yes, Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

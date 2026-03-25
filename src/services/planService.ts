@@ -27,7 +27,32 @@ export const PLAN_IDS = {
   enterprise: '1968937431281569793'
 } as const;
 
+export interface CreditPack {
+  id: number;
+  planRoleId: number;
+  rechargeAmount: number;
+  rewardsAmount: number;
+  status: number;
+}
+
 export const planService = {
+  /**
+   * Get available credit recharge packs
+   */
+  async getCreditPacks(): Promise<CreditPack[]> {
+    try {
+      const response = await fetchBackend<{ records: CreditPack[] }>(
+        '/plan/planCredits/list',
+        { method: 'GET' }
+      );
+      const packs = response?.records || [];
+      return packs.filter(p => p.status === 1);
+    } catch (error) {
+      console.error('[PlanService] Error fetching credit packs:', error);
+      return [];
+    }
+  },
+
   async getPlans(
     query: PlanProductQuery = {},
     pageQuery: { current?: number; size?: number; ascs?: string; descs?: string } = {}

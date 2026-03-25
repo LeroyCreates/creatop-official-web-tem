@@ -152,7 +152,7 @@ export default function Index() {
                   </div>
                   <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                   {[
                     { label: "Templates", href: "/templates", icon: FileText },
                     { label: "Guides", href: "/guides", icon: Compass },

@@ -4,6 +4,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { ContentCard } from "@/components/ContentCard";
 import { collectionMeta, getContentByCollection, getFeaturedContent } from "@/content";
 import type { ContentCollection } from "@/content/types";
+import { Link } from "react-router-dom";
 
 interface CollectionPageProps {
   collection: ContentCollection;
@@ -17,8 +18,56 @@ const collectionAccent: Record<ContentCollection, string> = {
   examples: "from-accent/8 via-primary/5 to-transparent",
 };
 
+const collectionSummaries: Record<
+  ContentCollection,
+  {
+    searchIntent: string;
+    bestFor: string;
+    layoutNote: string;
+    nextHref: string;
+    nextLabel: string;
+  }
+> = {
+  blog: {
+    searchIntent: "Editorial / informational",
+    bestFor: "Trend reading, positioning, and operator perspective",
+    layoutNote: "Blog pages should feel opinionated, reference-worthy, and strongly linked into guides and templates.",
+    nextHref: "/guides",
+    nextLabel: "Open guides",
+  },
+  guides: {
+    searchIntent: "Informational / workflow",
+    bestFor: "Step-by-step scripting, briefing, QA, and testing flows",
+    layoutNote: "Guide pages should make the next action obvious: use a template, inspect an example, or try the tool.",
+    nextHref: "/templates",
+    nextLabel: "Browse templates",
+  },
+  templates: {
+    searchIntent: "Actionable / high intent",
+    bestFor: "Reusable hook lines, checklists, structures, and briefs",
+    layoutNote: "Template pages should move quickly from problem → framework → usage examples → CTA.",
+    nextHref: "/examples",
+    nextLabel: "See examples",
+  },
+  compare: {
+    searchIntent: "Commercial investigation",
+    bestFor: "Deciding between Creatop, manual workflows, and generic AI tools",
+    layoutNote: "Compare pages should reduce ambiguity and end with a clear recommendation.",
+    nextHref: "/tools",
+    nextLabel: "Try the product",
+  },
+  examples: {
+    searchIntent: "Example-led / adaptation",
+    bestFor: "Pattern recognition, script inspiration, and proof structures",
+    layoutNote: "Example pages should help readers adapt what works, not just admire it.",
+    nextHref: "/templates",
+    nextLabel: "Use a template",
+  },
+};
+
 export default function CollectionPage({ collection }: CollectionPageProps) {
   const meta = collectionMeta[collection];
+  const summary = collectionSummaries[collection];
   const allItems = getContentByCollection(collection);
   const featured = getFeaturedContent(collection, 1);
   const heroItem = featured[0];
@@ -40,48 +89,60 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
       <div className="min-h-screen bg-background text-foreground">
         <Navbar />
         <main className="pb-24 pt-28">
-          {/* Hero header with subtle gradient */}
-          <section className={`relative overflow-hidden`}>
+          <section className="relative overflow-hidden">
             <div className={`absolute inset-0 bg-gradient-to-b ${collectionAccent[collection]} pointer-events-none`} />
             <div className="relative container mx-auto px-6 pb-14 pt-4 lg:px-20">
               <div className="flex items-center gap-3">
                 <div className="h-1.5 w-8 rounded-full bg-primary/60" />
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/70">
-                  {meta.eyebrow}
-                </span>
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/70">{meta.eyebrow}</span>
               </div>
               <h1 className="mt-5 max-w-3xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
                 {meta.heroTitle}
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-                {meta.heroDescription}
-              </p>
-              <div className="mt-5 flex items-center gap-4 text-sm text-muted-foreground">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{meta.heroDescription}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary/50" />
-                  {allItems.length} articles
+                  {allItems.length} pages
                 </span>
+                <span>{summary.searchIntent}</span>
               </div>
             </div>
           </section>
 
-          {/* Featured hero card */}
-          {heroItem && (
-            <section className="container mx-auto px-6 lg:px-20">
-              <ContentCard item={heroItem} variant="hero" />
-            </section>
-          )}
+          <section className="container mx-auto px-6 lg:px-20">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div>{heroItem ? <ContentCard item={heroItem} variant="hero" /> : null}</div>
+              <div className="rounded-[2rem] border border-border/70 bg-white p-6 shadow-sm">
+                <div className="text-sm font-medium text-primary">Collection role</div>
+                <h2 className="mt-3 text-2xl font-semibold">{summary.bestFor}</h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">{summary.layoutNote}</p>
+                <div className="mt-6">
+                  <Link to={summary.nextHref} className="text-sm font-medium text-primary hover:underline">
+                    {summary.nextLabel}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
 
-          {/* Divider */}
           <div className="container mx-auto mt-12 px-6 lg:px-20">
             <div className="border-t border-border/60" />
           </div>
 
-          {/* Grid */}
-          <section className="container mx-auto mt-1 px-6 lg:px-20">
-            <div className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3">
+          <section className="container mx-auto mt-8 px-6 lg:px-20">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="text-sm font-medium text-primary">More in {meta.title}</div>
+                <h2 className="mt-2 text-2xl font-semibold">Explore the rest of this collection</h2>
+              </div>
+              <Link to="/resources" className="text-sm font-medium text-primary hover:underline">
+                Back to resources hub
+              </Link>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {restItems.map((item) => (
-                <ContentCard key={item.slug} item={item} />
+                <ContentCard key={item.slug} item={item} variant="collection" />
               ))}
             </div>
           </section>

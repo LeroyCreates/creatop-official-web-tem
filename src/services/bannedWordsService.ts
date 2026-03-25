@@ -284,7 +284,7 @@ export function applyReplacements(result: BannedWordsResult, originalText: strin
   // Fallback: simple string replacement for violations without position
   const withoutPosition = result.violations.filter(v => !v.position && v.replacement && v.word);
   for (const v of withoutPosition) {
-    cleaned = cleaned.replaceAll(v.word, v.replacement);
+    cleaned = cleaned.split(v.word).join(v.replacement);
   }
 
   return cleaned;

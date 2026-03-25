@@ -141,7 +141,7 @@ export const LibraryPage = () => {
     const resType = activeTab === 'videos' ? 'video' : activeTab === 'scripts' ? 'script' : 'product';
     try {
       for (const resourceId of selectedIds) {
-        await resourceLibraryService.createEntityTag({ resourceId, resourceType: resType, tagId });
+        await resourceLibraryService.createEntityTags([{ resourceId, resourceType: resType, tagId }]);
       }
       toast({ title: `Tagged ${selectedIds.size} items` });
       setBatchTagging(false);

@@ -7,9 +7,10 @@ export interface AuthUser {
   avatar?: string;
 }
 
-interface AuthContextType {
+export interface AuthContextType {
   isAuthenticated: boolean;
   user: AuthUser | null;
+  balance: number | null;
   isLoading: boolean;
   login: (payload: StoredAuthPayload) => void;
   logout: () => void;

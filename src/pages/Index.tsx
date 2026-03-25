@@ -162,12 +162,6 @@ export default function Index() {
             </div>
           </section>
 
-
-          <section className="container mx-auto px-6 pb-12 lg:px-20 lg:pb-16">
-            <div className="rounded-[2rem] border border-border/70 bg-gradient-to-br from-white to-primary/5 p-8 shadow-sm">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div className="max-w-3xl">
-                  <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Popular resources</div>
                   <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Start with the pages most likely to help you ship faster.</h2>
                   <p className="mt-3 text-base leading-7 text-muted-foreground">These are the clearest entry points for operators who want better TikTok scripts, stronger hooks, and a more repeatable creative workflow.</p>
                 </div>

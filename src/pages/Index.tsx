@@ -161,22 +161,8 @@ export default function Index() {
               </div>
             </div>
           </section>
-                  const Icon = item.icon;
-                  return (
-                    <a key={item.href} href={item.href} className="group rounded-3xl border border-border/70 bg-muted/30 p-5 transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <h3 className="mt-4 text-lg font-semibold group-hover:text-primary">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-7 text-muted-foreground">{item.description}</p>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
 
-          {/* ── Popular resources ── */}
+
           <section className="container mx-auto px-6 pb-12 lg:px-20 lg:pb-16">
             <div className="rounded-[2rem] border border-border/70 bg-gradient-to-br from-white to-primary/5 p-8 shadow-sm">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

@@ -13,6 +13,8 @@ const collectionAccent: Record<ContentCollection, string> = {
   blog: "from-primary/10 via-accent/5 to-transparent",
   guides: "from-primary/8 via-primary/3 to-transparent",
   templates: "from-accent/10 via-primary/5 to-transparent",
+  compare: "from-primary/10 via-accent/8 to-transparent",
+  examples: "from-accent/8 via-primary/5 to-transparent",
 };
 
 export default function CollectionPage({ collection }: CollectionPageProps) {

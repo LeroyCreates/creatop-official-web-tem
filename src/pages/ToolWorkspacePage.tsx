@@ -16,15 +16,16 @@ import { useToast } from '@/hooks/use-toast';
 import {
   Search, FileText, MessageCircle, ShieldAlert, Loader2, Send, Copy, Check,
   Settings, Download, Library, Upload, FileDown, Package, RefreshCw, Replace,
+  Play, Trash, X,
 } from 'lucide-react';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
-import { generateScript, formatScriptAsText, productResourceToInfo, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
+import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
 import { checkBannedWords, checkVideoViolation, applyReplacements, type BannedWordsResult, type ViolationInputType } from '@/services/bannedWordsService';
 import { type PlatformRuleSet } from '@/constants/violationPrompts';
 import { SEVERITY_THEMES } from '@/constants/violationPrompts';
 import { exportAnalysisToExcel, exportScriptToExcel } from '@/services/excelExportService';
-import { CREDITS_MAP } from '@/config/credits';
+import { CREDITS_MAP, type CreditEvent } from '@/config/credits';
 import { ProductPickerDialog } from '@/components/ProductPickerDialog';
 import { ScriptPickerDialog } from '@/components/ScriptPickerDialog';
 import { AnalysisConfigDialog, loadSavedAnalysisConfig } from '@/components/AnalysisConfigDialog';
@@ -62,10 +63,30 @@ const VideoAnalyzerPanel = () => {
   const { toast } = useToast();
   const { ensureCredits, refreshBalance } = useBilling();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const playSegment = (start: number, end: number) => {
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = start;
+    videoRef.current.play();
+    const checkTime = () => {
+      if (videoRef.current && videoRef.current.currentTime >= end) {
+        videoRef.current.pause();
+        videoRef.current.removeEventListener('timeupdate', checkTime);
+      }
+    };
+    videoRef.current.addEventListener('timeupdate', checkTime);
+  };
+
+  const copySceneText = (scene: VideoAnalysisResult['sceneBreakdown'][0]) => {
+    const text = `[${scene.timeRange}]\nScene: ${scene.sceneDescription}\nAction: ${scene.characterActions || ''}\nDialogue: ${scene.originalDialogue || ''}\nTips: ${scene.productionTips || ''}`;
+    navigator.clipboard.writeText(text);
+    toast({ title: 'Scene copied' });
+  };
 
   const analyze = useCallback(async () => {
-    const event = analysisMode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
-    if (!ensureCredits(event as any)) return;
+    const event: CreditEvent = analysisMode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
+    if (!ensureCredits(event )) return;
 
     setLoading(true);
     setError('');
@@ -204,6 +225,19 @@ const VideoAnalyzerPanel = () => {
             </Button>
           </div>
 
+          {/* Video Player (when play URL available) */}
+          {result.videoPlayUrl && (
+            <Card className="p-0 overflow-hidden">
+              <video
+                ref={videoRef}
+                src={result.videoPlayUrl}
+                controls
+                className="w-full max-h-[400px] bg-black"
+                preload="metadata"
+              />
+            </Card>
+          )}
+
           {/* Video Overview */}
           <Card className="p-4 space-y-3">
             <div className="flex items-center gap-2 text-foreground">
@@ -300,8 +334,20 @@ const VideoAnalyzerPanel = () => {
                     <div className="absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-background bg-primary" />
                     <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                       <div className="bg-muted px-4 py-2 border-b border-border flex items-center justify-between">
-                        <Badge variant="default" className="text-xs font-mono">{scene.timeRange}</Badge>
-                        {scene.duration > 0 && <span className="text-xs font-medium text-muted-foreground">{scene.duration}s</span>}
+                        <div className="flex items-center gap-2">
+                          <Badge variant="default" className="text-xs font-mono">{scene.timeRange}</Badge>
+                          {result.videoPlayUrl && (
+                            <button onClick={() => playSegment(scene.startTime, scene.endTime)} className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition" title="Play segment">
+                              <Play className="h-3 w-3 text-primary" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {scene.duration > 0 && <span className="text-xs font-medium text-muted-foreground">{scene.duration}s</span>}
+                          <button onClick={() => copySceneText(scene)} className="h-5 w-5 rounded flex items-center justify-center hover:bg-background transition" title="Copy scene">
+                            <Copy className="h-3 w-3 text-muted-foreground" />
+                          </button>
+                        </div>
                       </div>
                       <div className="p-4 space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -593,7 +639,11 @@ const ScriptGeneratorPanel = () => {
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Category</label>
-              <Input placeholder="E.g. Beauty / Skincare" value={productInfo.category} onChange={(e) => update('category', e.target.value)} className="mt-1" />
+              <Input placeholder="E.g. Beauty / Skincare" value={productInfo.category} onChange={(e) => {
+                update('category', e.target.value);
+                const rec = getRecommendedFramework(e.target.value);
+                if (rec !== productInfo.frameworkType) update('frameworkType', rec);
+              }} className="mt-1" />
             </div>
           </div>
 
@@ -838,11 +888,30 @@ const DeepChatPanel = () => {
             <span className="font-semibold text-foreground">Deep Chat</span>
             <Badge variant="outline" className="text-xs">{CREDITS_MAP.DEEP_CHAT} CR/msg</Badge>
           </div>
-          {context?.videoTitle && (
-            <div className="flex items-center gap-1 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-md truncate max-w-[200px] sm:max-w-sm">
-              <span className="shrink-0">{context.videoTitle}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-1.5">
+            {context?.videoTitle && (
+              <div className="hidden sm:flex items-center gap-1 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-md truncate max-w-[160px]">
+                <span className="shrink-0">{context.videoTitle}</span>
+              </div>
+            )}
+            {messages.length > 0 && (
+              <>
+                <button onClick={() => {
+                  const text = messages.map(m => `[${m.type === 'user' ? 'You' : 'AI'}] ${m.content}`).join('\n\n');
+                  const blob = new Blob([text], { type: 'text/plain' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url; a.download = `chat-${Date.now()}.txt`; a.click();
+                  URL.revokeObjectURL(url);
+                }} className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition" title="Export chat">
+                  <Download className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+                <button onClick={() => setMessages([])} className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition" title="Clear chat">
+                  <Trash className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3">
@@ -904,16 +973,26 @@ const BannedWordsPanel = () => {
   const [result, setResult] = useState<BannedWordsResult | null>(null);
   const [error, setError] = useState('');
   const [cleanedText, setCleanedText] = useState<string | null>(null);
+  const [history, setHistory] = useState<Array<{ timestamp: number; score: number; violations: number; input: string }>>(() => {
+    try { return JSON.parse(localStorage.getItem('creatop_violation_history') || '[]'); } catch { return []; }
+  });
   const { toast } = useToast();
 
+  const saveToHistory = (r: BannedWordsResult, input: string) => {
+    const entry = { timestamp: Date.now(), score: r.summary.complianceScore, violations: r.summary.totalViolations, input: input.slice(0, 60) };
+    const updated = [entry, ...history].slice(0, 5);
+    setHistory(updated);
+    localStorage.setItem('creatop_violation_history', JSON.stringify(updated));
+  };
+
   const creditCost = inputType === 'text' ? CREDITS_MAP.VIOLATION_TEXT : CREDITS_MAP.VIOLATION_VIDEO;
-  const creditEvent = inputType === 'text' ? 'VIOLATION_TEXT' : 'VIOLATION_VIDEO';
+  const creditEvent: CreditEvent = inputType === 'text' ? 'VIOLATION_TEXT' : 'VIOLATION_VIDEO';
 
   const check = useCallback(async () => {
     if (inputType === 'text' && !text.trim()) return;
     if (inputType === 'video' && !videoUrl.trim()) return;
     if (loading) return;
-    if (!ensureCredits(creditEvent as any)) return;
+    if (!ensureCredits(creditEvent )) return;
 
     setLoading(true);
     setError('');
@@ -925,6 +1004,7 @@ const BannedWordsPanel = () => {
         : await checkVideoViolation(videoUrl.trim(), 'en-US', platform);
       await refreshBalance(true);
       setResult(data);
+      saveToHistory(data, inputType === 'text' ? text.trim() : videoUrl.trim());
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Check failed';
       setError(msg);
@@ -932,7 +1012,7 @@ const BannedWordsPanel = () => {
     } finally {
       setLoading(false);
     }
-  }, [inputType, text, videoUrl, platform, toast, loading, ensureCredits, refreshBalance, creditEvent]);
+  }, [inputType, text, videoUrl, platform, toast, loading, ensureCredits, refreshBalance, creditEvent, history]);
 
   const handleReplaceAll = () => {
     if (!result || inputType !== 'text') return;
@@ -1119,6 +1199,24 @@ const BannedWordsPanel = () => {
           )}
         </div>
       )}
+
+      {/* Violation Check History */}
+      {history.length > 0 && (
+        <Card className="p-4 space-y-2">
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase">Recent Checks</h4>
+          {history.map((h, i) => (
+            <div key={i} className="flex items-center justify-between text-xs rounded-lg border border-border/40 px-3 py-2">
+              <span className="text-muted-foreground truncate max-w-[200px]">{h.input}...</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <Badge className={h.score >= 80 ? 'bg-emerald-100 text-emerald-700' : h.score >= 50 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'} variant="secondary">
+                  {h.score}/100
+                </Badge>
+                <span className="text-[10px] text-muted-foreground">{new Date(h.timestamp).toLocaleTimeString()}</span>
+              </div>
+            </div>
+          ))}
+        </Card>
+      )}
     </div>
   );
 };
@@ -1153,6 +1251,7 @@ const ToolWorkspacePage = () => {
 
   const initialTab = (slug && PANEL_MAP[slug] ? slug : 'video-analyzer') as TabKey;
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('creatop_onboarded'));
 
   const handleTabChange = (tab: TabKey) => {
     setActiveTab(tab);
@@ -1215,6 +1314,15 @@ const ToolWorkspacePage = () => {
           </div>
         </div>
         <div className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
+          {showOnboarding && (
+            <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
+              <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
+                <X className="h-3.5 w-3.5 text-muted-foreground" />
+              </button>
+              <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
+              <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the tabs above to switch between tools. Each operation costs credits shown on the buttons.</p>
+            </Card>
+          )}
           {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}
           <PanelComponent />
         </div>

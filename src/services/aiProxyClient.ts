@@ -141,10 +141,42 @@ export async function proxyGeminiGenerate(
   );
 }
 
+/** TikHub response cache — 5 minute TTL, prevents duplicate API calls for same video */
+const tikHubCache = new Map<string, { data: unknown; timestamp: number }>();
+const TIKHUB_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const pendingTikHubRequests = new Map<string, Promise<unknown>>();
+
 export async function proxyTikHubVideo(
   payload: TikHubProxyPayload
 ): Promise<unknown> {
-  return postProxy('/api/tikhub/video', payload);
+  const cacheKey = payload.share_url || payload.aweme_id || '';
+  if (!cacheKey) return postProxy('/api/tikhub/video', payload);
+
+  // Check cache first
+  const cached = tikHubCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < TIKHUB_CACHE_TTL) {
+    console.log('[TikHub] Cache hit:', cacheKey.slice(0, 50));
+    return cached.data;
+  }
+
+  // Deduplicate concurrent requests for the same URL
+  const pending = pendingTikHubRequests.get(cacheKey);
+  if (pending) {
+    console.log('[TikHub] Dedup — reusing pending request:', cacheKey.slice(0, 50));
+    return pending;
+  }
+
+  const request = postProxy('/api/tikhub/video', payload).then(data => {
+    tikHubCache.set(cacheKey, { data, timestamp: Date.now() });
+    pendingTikHubRequests.delete(cacheKey);
+    return data;
+  }).catch(err => {
+    pendingTikHubRequests.delete(cacheKey);
+    throw err;
+  });
+
+  pendingTikHubRequests.set(cacheKey, request);
+  return request;
 }
 
 export function extractGeminiText(response: GenerateContentResponse): string {

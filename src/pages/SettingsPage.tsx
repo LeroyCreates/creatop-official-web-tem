@@ -23,6 +23,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import { AlertTriangle, Zap, HelpCircle, MessageSquare } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 /** Format credit number: integer if whole, otherwise max 2 decimal places */
 function fmtCredits(val: number | null | undefined): string {
@@ -66,6 +67,7 @@ const SettingsPage = () => {
   const { giftBalance, rechargeBalance, totalBalance, planRoleName, expirationTime } = useBilling();
   const { language, setLanguage } = useLanguage();
 
+  const { toast } = useToast();
   const [notifications, setNotifications] = useState(() => localStorage.getItem("creatop_notif") === "true");
   const [chargeOpen, setChargeOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
@@ -95,8 +97,10 @@ const SettingsPage = () => {
       setCredits(_credits);
       setPlans(_plans);
       setCreditPacks(_packs);
-    } catch (e) { console.warn(e); }
-    finally { setLoadingData(false); }
+    } catch (e: any) {
+      console.warn('[Settings] Failed to load billing data:', e);
+      toast({ title: 'Failed to load billing data', description: e?.message || 'Please try again later', variant: 'destructive' });
+    } finally { setLoadingData(false); }
   };
 
   const handleSubscribe = async (planId: number) => {

@@ -202,7 +202,79 @@ function buildProductSection(productData: ProductInfo): string {
     productData.usageScenarios?.length ? `- Usage Scenarios: ${productData.usageScenarios.join('; ')}` : '',
     productData.notes ? `- Notes: ${productData.notes}` : '',
   ];
-  return lines.filter(Boolean).join('\n');
+  return lines.filter(Boolean).join('\n') + getCategoryStrategy(productData.category);
+}
+
+/** Category-specific creative strategies (aligned with extension's optimizedScriptRewritePrompts) */
+const CATEGORY_STRATEGIES: Record<string, { hook: string; pacing: string; cta: string; framework: string }> = {
+  beauty: {
+    hook: 'Start with a dramatic before/after transformation or a relatable skin problem moment',
+    pacing: 'Slow close-ups for texture/application, fast cuts for transformation reveal',
+    cta: 'Urgency-based — limited stock, seasonal offer, or "link in bio before it sells out"',
+    framework: 'Problem-Agitate-Solve',
+  },
+  fashion: {
+    hook: 'Outfit reveal with trending audio, or "get ready with me" format',
+    pacing: 'Quick outfit transitions, mirror shots, lifestyle context shots',
+    cta: 'Social proof — "2000+ sold this week" or "tap to shop the look"',
+    framework: 'Hook-Body-CTA',
+  },
+  tech: {
+    hook: 'Unexpected feature demo or "I can\'t believe this exists" reaction',
+    pacing: 'Screen recordings with zoom-ins, side-by-side comparisons, unboxing reveals',
+    cta: 'Value-focused — price comparison, feature checklist, or discount code',
+    framework: 'AIDA',
+  },
+  food: {
+    hook: 'ASMR cooking sounds, satisfying food prep, or taste reaction',
+    pacing: 'Close-up ingredient shots, sizzle moments, final plating reveal',
+    cta: 'Recipe link, ingredient list in comments, or "save for later"',
+    framework: 'Hook-Body-CTA',
+  },
+  baby: {
+    hook: 'Cute baby moment + parent struggle relatability',
+    pacing: 'Warm tones, gentle transitions, emotional storytelling',
+    cta: 'Trust-based — safety certifications, parent testimonials, or "as a mom of 3..."',
+    framework: 'Before-After-Bridge',
+  },
+  home: {
+    hook: 'Messy-to-clean transformation or space-saving hack reveal',
+    pacing: 'Time-lapse cleanup, organized reveal shots, lifestyle staging',
+    cta: 'Aspirational — "upgrade your space" or Amazon storefront link',
+    framework: 'Before-After-Bridge',
+  },
+};
+
+function getCategoryStrategy(category?: string): string {
+  if (!category) return '';
+  const lower = category.toLowerCase();
+  // Match category to strategy
+  let key = '';
+  if (/美妆|护肤|skincare|beauty|cosmetic/i.test(lower)) key = 'beauty';
+  else if (/服装|配饰|fashion|clothing|apparel|outfit/i.test(lower)) key = 'fashion';
+  else if (/数码|科技|tech|digital|electronic|gadget/i.test(lower)) key = 'tech';
+  else if (/食品|饮料|food|drink|beverage|snack|cook/i.test(lower)) key = 'food';
+  else if (/母婴|baby|kids|children|parenting|maternity/i.test(lower)) key = 'baby';
+  else if (/家居|生活|home|living|furniture|decor|household/i.test(lower)) key = 'home';
+
+  if (!key) return '';
+  const s = CATEGORY_STRATEGIES[key];
+  return `\n## Category-Specific Strategy (${key})
+- Hook Style: ${s.hook}
+- Pacing: ${s.pacing}
+- CTA Approach: ${s.cta}
+- Recommended Framework: ${s.framework}
+Apply these category insights to make the script more effective for this product type.\n`;
+}
+
+/** Get recommended framework based on product category */
+export function getRecommendedFramework(category?: string): string {
+  if (!category) return 'Hook-Body-CTA';
+  const lower = category.toLowerCase();
+  if (/美妆|护肤|skincare|beauty/i.test(lower)) return 'Problem-Agitate-Solve';
+  if (/数码|科技|tech|digital/i.test(lower)) return 'AIDA';
+  if (/母婴|baby|家居|home/i.test(lower)) return 'Before-After-Bridge';
+  return 'Hook-Body-CTA';
 }
 
 function getOutputFormatPrompt(productData: ProductInfo, duration: number): string {
@@ -470,18 +542,22 @@ export async function generateScript(
       // Charge credits
       await billingService.charge('SCRIPT_GENERATION');
 
-      // Save to library
-      await resourceLibraryService.createScript({
-        scriptTitle: parsed.scriptContent.metadata.title || `${productInfo.name} Script`,
-        scriptDescription: parsed.categoryOptimization?.contentStrategy || '',
-        scriptType: 'tiktok',
-        scriptContent: parsed.scriptContent.scenes
-          .map(s => `[${s.timeRange}] ${s.visualDescription}\n${s.originalDialogue}`)
-          .join('\n\n'),
-        wordCount: parsed.scriptContent.scenes.reduce((acc, s) => acc + (s.originalDialogue?.length || 0), 0),
-        estimatedDuration: duration,
-        status: 1,
-      });
+      // Save to library (non-blocking — don't lose result if save fails)
+      try {
+        await resourceLibraryService.createScript({
+          scriptTitle: parsed.scriptContent.metadata.title || `${productInfo.name} Script`,
+          scriptDescription: parsed.categoryOptimization?.contentStrategy || '',
+          scriptType: 'tiktok',
+          scriptContent: parsed.scriptContent.scenes
+            .map(s => `[${s.timeRange}] ${s.visualDescription}\n${s.originalDialogue}`)
+            .join('\n\n'),
+          wordCount: parsed.scriptContent.scenes.reduce((acc, s) => acc + (s.originalDialogue?.length || 0), 0),
+          estimatedDuration: duration,
+          status: 1,
+        });
+      } catch (saveErr) {
+        console.warn('[ScriptGenerator] Library save failed (result still returned):', saveErr);
+      }
 
       return parsed;
     } catch (err) {

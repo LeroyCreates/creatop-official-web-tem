@@ -332,21 +332,25 @@ export async function analyzeVideoByUrl(
     // Charge credits
     await billingService.charge(creditEvent);
 
-    // Save to library
-    await resourceLibraryService.createVideo({
-      videoUrl: shareUrl,
-      videoTitle: parsed.videoOverview?.title || 'Video Analysis',
-      videoDescription: parsed.videoOverview?.contentSummary || '',
-      sourcePlatform: 'tiktok',
-      authorName,
-      authorFollowers,
-      duration: videoDuration,
-      viewCount,
-      likeCount,
-      commentCount,
-      shareCount,
-      analysisStatus: 'completed',
-    });
+    // Save to library (non-blocking — don't lose result if save fails)
+    try {
+      await resourceLibraryService.createVideo({
+        videoUrl: shareUrl,
+        videoTitle: parsed.videoOverview?.title || 'Video Analysis',
+        videoDescription: parsed.videoOverview?.contentSummary || '',
+        sourcePlatform: 'tiktok',
+        authorName,
+        authorFollowers,
+        duration: videoDuration,
+        viewCount,
+        likeCount,
+        commentCount,
+        shareCount,
+        analysisStatus: 'completed',
+      });
+    } catch (saveErr) {
+      console.warn('[VideoAnalyzer] Library save failed (result still returned):', saveErr);
+    }
 
     return parsed;
   } catch (err) {
@@ -433,22 +437,23 @@ export async function analyzeVideoByFile(
     const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
     parsed.videoDuration = videoDuration;
 
-    // Calculate quality score
-    parsed.scriptContent?.metadata && (parsed.scriptContent.metadata.qualityScore = 0);
-
     // Charge credits
     await billingService.charge(creditEvent);
 
-    // Save to library
-    await resourceLibraryService.createVideo({
-      videoUrl: `file://${file.name}`,
-      videoTitle: parsed.videoOverview?.title || file.name,
-      videoDescription: parsed.videoOverview?.contentSummary || '',
-      sourcePlatform: 'local',
-      authorName: 'Local Upload',
-      duration: videoDuration,
-      analysisStatus: 'completed',
-    });
+    // Save to library (non-blocking — don't lose result if save fails)
+    try {
+      await resourceLibraryService.createVideo({
+        videoUrl: `file://${file.name}`,
+        videoTitle: parsed.videoOverview?.title || file.name,
+        videoDescription: parsed.videoOverview?.contentSummary || '',
+        sourcePlatform: 'local',
+        authorName: 'Local Upload',
+        duration: videoDuration,
+        analysisStatus: 'completed',
+      });
+    } catch (saveErr) {
+      console.warn('[VideoAnalyzer] Library save failed (result still returned):', saveErr);
+    }
 
     return parsed;
   } catch (err) {

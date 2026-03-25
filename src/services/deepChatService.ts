@@ -22,6 +22,34 @@ export interface DeepChatContext {
   analysisResult?: Record<string, unknown>;
 }
 
+/**
+ * Safely extract key fields from analysis result instead of brute-force JSON.stringify truncation
+ */
+function summarizeAnalysisContext(result: Record<string, unknown>): string {
+  const overview = result.videoOverview as Record<string, unknown> | undefined;
+  if (!overview) return JSON.stringify(result).slice(0, 800);
+
+  const parts: string[] = [];
+  if (overview.title) parts.push(`Title: ${overview.title}`);
+  if (overview.contentSummary) parts.push(`Summary: ${overview.contentSummary}`);
+  if (overview.contentTags && Array.isArray(overview.contentTags)) parts.push(`Tags: ${overview.contentTags.join(', ')}`);
+  if (overview.coreHotspots) parts.push(`Hotspots: ${String(overview.coreHotspots).slice(0, 200)}`);
+  if (overview.popularFactors) parts.push(`Popular Factors: ${String(overview.popularFactors).slice(0, 200)}`);
+  if (overview.performance) parts.push(`Performance: ${JSON.stringify(overview.performance)}`);
+
+  const suggestions = result.videoSuggestions as Record<string, unknown> | undefined;
+  if (suggestions?.strengths && Array.isArray(suggestions.strengths)) {
+    parts.push(`Strengths: ${suggestions.strengths.slice(0, 3).join('; ')}`);
+  }
+
+  const scenes = result.sceneBreakdown as Array<Record<string, unknown>> | undefined;
+  if (scenes?.length) {
+    parts.push(`Scenes: ${scenes.length} segments, ${scenes.map(s => s.timeRange).join(' → ')}`);
+  }
+
+  return parts.join('\n');
+}
+
 function buildChatPrompt(
   userQuery: string,
   chatHistory: ChatMessage[],
@@ -45,7 +73,7 @@ function buildChatPrompt(
       prompt += `- ${isZh ? '概述' : 'Summary'}: ${context.videoSummary}\n`;
     }
     if (context.analysisResult) {
-      prompt += `- ${isZh ? '分析数据' : 'Analysis'}: ${JSON.stringify(context.analysisResult).slice(0, 2000)}\n`;
+      prompt += `- ${isZh ? '分析数据' : 'Analysis'}:\n${summarizeAnalysisContext(context.analysisResult)}\n`;
     }
     prompt += '\n';
   }
@@ -85,16 +113,29 @@ export async function sendDeepChat(
 ): Promise<string> {
   if (!userQuery.trim()) throw new Error('Please enter a question');
 
-  // 15 credits per chat message
   const { sufficient } = await billingService.ensureCredits('DEEP_CHAT');
   if (!sufficient) {
     throw new Error('Insufficient credits for deep chat.');
   }
 
+  const isZh = locale.startsWith('zh');
   const prompt = buildChatPrompt(userQuery, chatHistory, context, locale);
 
   const request: GenerateContentRequest = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    systemInstruction: {
+      parts: [{
+        text: isZh
+          ? '你是Creatop AI的专业TikTok运营顾问。基于用户提供的视频分析数据和对话上下文，提供专业、精准、可执行的策略建议。用中文回复。'
+          : 'You are Creatop AI\'s professional TikTok operations consultant. Provide professional, precise, and actionable strategic advice based on the video analysis data and chat context provided. Respond in English.',
+      }],
+    },
+    generationConfig: {
+      temperature: 0.5,
+      topK: 40,
+      topP: 0.9,
+      maxOutputTokens: 4096,
+    },
   };
 
   const response = await proxyGeminiGenerate({

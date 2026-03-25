@@ -26,7 +26,9 @@ import {
 import {
   Search, Video, FileText, Package, Tag, Plus, Trash2, Loader2,
   Eye, Heart, MessageCircle, Clock, ChevronLeft, ChevronRight, ArrowUpDown, Tags,
+  Download, Sparkles,
 } from 'lucide-react';
+import { recommendTags } from '@/services/tagRecommendationService';
 
 type TabKey = 'videos' | 'scripts' | 'products';
 
@@ -254,7 +256,15 @@ export const LibraryPage = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeTab === 'videos' && videos.map(v => (
-              <VideoCard key={v.id} video={v} tags={getResourceTags(v.id)} selected={selectedIds.has(v.id)} onSelect={() => toggleSelect(v.id)} />
+              <VideoCard key={v.id} video={v} tags={getResourceTags(v.id)} selected={selectedIds.has(v.id)} onSelect={() => toggleSelect(v.id)}
+                onDownload={() => { resourceLibraryService.downloadVideo(v.id).catch(() => toast({ title: 'Download failed', variant: 'destructive' })); }}
+                onAiTag={async () => {
+                  try {
+                    const suggested = await recommendTags({ title: v.videoTitle || '', description: v.videoDescription || '', type: 'video' });
+                    toast({ title: 'AI Tags', description: suggested.join(', ') });
+                  } catch (e: any) { toast({ title: 'Tag suggestion failed', description: e?.message, variant: 'destructive' }); }
+                }}
+              />
             ))}
             {activeTab === 'scripts' && scripts.map(s => (
               <ScriptCard key={s.id} script={s} tags={getResourceTags(s.id)} selected={selectedIds.has(s.id)} onSelect={() => toggleSelect(s.id)} />
@@ -283,10 +293,13 @@ export const LibraryPage = () => {
 
 // ─── Card Components ───
 
-function VideoCard({ video, tags, selected, onSelect }: { video: VideoResource; tags: TagInfo[]; selected: boolean; onSelect: () => void }) {
+function VideoCard({ video, tags, selected, onSelect, onDownload, onAiTag }: {
+  video: VideoResource; tags: TagInfo[]; selected: boolean; onSelect: () => void;
+  onDownload?: () => void; onAiTag?: () => void;
+}) {
   return (
     <Card className={`overflow-hidden transition hover:shadow-md ${selected ? 'ring-2 ring-primary' : ''}`}>
-      <div className="relative aspect-video bg-muted">
+      <div className="relative aspect-video bg-muted group">
         {video.thumbnailUrl ? (
           <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
         ) : (
@@ -294,6 +307,19 @@ function VideoCard({ video, tags, selected, onSelect }: { video: VideoResource; 
         )}
         <div className="absolute top-2 left-2"><Checkbox checked={selected} onCheckedChange={onSelect} className="bg-background/80 border-border" /></div>
         {video.sourcePlatform && <Badge variant="secondary" className="absolute top-2 right-2 text-[9px] bg-background/80">{video.sourcePlatform}</Badge>}
+        {/* Action buttons on hover */}
+        <div className="absolute bottom-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {onDownload && (
+            <button onClick={(e) => { e.stopPropagation(); onDownload(); }} className="bg-black/70 text-white p-1.5 rounded-md hover:bg-black/90 transition" title="Download">
+              <Download className="h-3 w-3" />
+            </button>
+          )}
+          {onAiTag && (
+            <button onClick={(e) => { e.stopPropagation(); onAiTag(); }} className="bg-black/70 text-white p-1.5 rounded-md hover:bg-black/90 transition" title="AI Tag">
+              <Sparkles className="h-3 w-3" />
+            </button>
+          )}
+        </div>
         {video.duration != null && video.duration > 0 && (
           <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded">
             {Math.floor(video.duration / 60)}:{String(video.duration % 60).padStart(2, '0')}

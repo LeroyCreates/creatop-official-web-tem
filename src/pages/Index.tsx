@@ -41,33 +41,6 @@ const useCases = [
   },
 ];
 
-const resourceEntrypoints = [
-  {
-    title: "Get templates fast",
-    description: "Start with reusable scripts, hooks, CTAs, and creator briefs instead of a blank page.",
-    href: "/templates",
-    icon: FileText,
-  },
-  {
-    title: "Learn the workflow",
-    description: "Follow step-by-step guides for research, scripting, briefing, and creative testing.",
-    href: "/guides",
-    icon: Compass,
-  },
-  {
-    title: "Compare tools and methods",
-    description: "See when Creatop beats generic AI writers, manual workflows, and fragmented research setups.",
-    href: "/compare",
-    icon: GitCompareArrows,
-  },
-  {
-    title: "Study examples that work",
-    description: "Browse scripts, hooks, CTAs, and ad breakdowns you can adapt to your own product category.",
-    href: "/examples",
-    icon: BookOpen,
-  },
-];
-
 const workflow = [
   {
     step: "01",
@@ -155,73 +128,35 @@ export default function Index() {
             </div>
           </section>
 
-          {/* ── Resource entrypoints (non-destructive SEO layer) ── */}
-          <section className="container mx-auto px-6 pb-6 lg:px-20 lg:pb-10">
-            <div className="rounded-[2rem] border border-border/70 bg-white p-8 shadow-sm">
-              <div className="max-w-3xl">
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Start with what you need</div>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">A clearer way to move from search intent to the right next step.</h2>
-                <p className="mt-3 text-base leading-7 text-muted-foreground">Keep the product story intact, but give visitors faster paths into templates, guides, comparisons, and real examples.</p>
+          {/* ── Quick Resource Nav ── */}
+          <section className="container mx-auto px-6 pb-10 lg:px-20 lg:pb-14">
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/70 bg-muted/30 px-6 py-6 sm:flex-row sm:justify-between">
+              <div className="flex items-center gap-2 text-base font-medium text-foreground">
+                <BookOpen className="h-5 w-5 text-primary" />
+                Start with what you need
               </div>
-              <div className="mt-8 grid gap-5 lg:grid-cols-4">
-                {resourceEntrypoints.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <a key={item.href} href={item.href} className="group rounded-3xl border border-border/70 bg-muted/30 p-5 transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <h3 className="mt-4 text-lg font-semibold group-hover:text-primary">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-7 text-muted-foreground">{item.description}</p>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* ── Popular resources ── */}
-          <section className="container mx-auto px-6 pb-12 lg:px-20 lg:pb-16">
-            <div className="rounded-[2rem] border border-border/70 bg-gradient-to-br from-white to-primary/5 p-8 shadow-sm">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div className="max-w-3xl">
-                  <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Popular resources</div>
-                  <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Start with the pages most likely to help you ship faster.</h2>
-                  <p className="mt-3 text-base leading-7 text-muted-foreground">These are the clearest entry points for operators who want better TikTok scripts, stronger hooks, and a more repeatable creative workflow.</p>
-                </div>
-                <a href="/resources" className="text-sm font-medium text-primary hover:underline">Open all resources</a>
-              </div>
-              <div className="mt-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-                <a href="/templates/tiktok-shop-script-template-for-product-videos-that-convert" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Templates</div>
-                  <div className="mt-2 text-lg font-semibold">TikTok Shop Script Template</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">A reusable structure for product videos that need hooks, proof, context, and conversion.</p>
-                </a>
-                <a href="/templates/ugc-hook-template-30-hook-lines-for-product-ads" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Templates</div>
-                  <div className="mt-2 text-lg font-semibold">UGC Hook Template</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Use category-aware hook lines that create self-recognition instead of random curiosity.</p>
-                </a>
-                <a href="/guides/how-to-write-a-tiktok-shop-script-that-converts" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Guides</div>
-                  <div className="mt-2 text-lg font-semibold">How to Write a TikTok Shop Script</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">A practical workflow for building hooks, proof blocks, and CTA timing that feel native but still sell.</p>
-                </a>
-                <a href="/compare/creatop-vs-chatgpt-for-tiktok-scripts" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Compare</div>
-                  <div className="mt-2 text-lg font-semibold">Creatop vs ChatGPT</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">See the difference between general AI writing and a tighter TikTok Shop creative workflow.</p>
-                </a>
-                <a href="/guides/creatop-chrome-extension-research-tiktok-videos-faster" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Guides</div>
-                  <div className="mt-2 text-lg font-semibold">Creatop Chrome Extension</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Research videos faster and reduce friction between inspiration, analysis, and script drafting.</p>
-                </a>
-                <a href="/examples/10-tiktok-shop-script-examples-that-convert" className="rounded-3xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
-                  <div className="text-xs font-medium uppercase tracking-wide text-primary">Examples</div>
-                  <div className="mt-2 text-lg font-semibold">10 TikTok Shop Script Examples</div>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">Study script examples that show how hooks, proof, and CTA blocks actually work together.</p>
-                </a>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {[
+                  { label: "Templates", href: "/templates", icon: FileText },
+                  { label: "Guides", href: "/guides", icon: Compass },
+                  { label: "Compare", href: "/compare", icon: GitCompareArrows },
+                  { label: "Examples", href: "/examples", icon: BookOpen },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                  >
+                    <item.icon className="h-3.5 w-3.5" />
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  to="/resources"
+                  className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
+                >
+                  Browse all →
+                </Link>
               </div>
             </div>
           </section>

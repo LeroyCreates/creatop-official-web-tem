@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User, Settings } from "lucide-react";
+import { Menu, ChevronDown, Search, FileText, MessageCircle, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, User, Settings, Library } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const toolItems = [
@@ -21,10 +21,11 @@ const toolItems = [
     slug: "script-generator",
   },
   {
-    label: "Deep Chat",
-    description: "AI assistant for content strategy questions",
-    icon: MessageCircle,
-    slug: "deep-chat",
+    label: "Resource Library",
+    description: "Manage your videos, scripts, and products",
+    icon: Library,
+    slug: "library",
+    href: "/library",
   },
   {
     label: "Banned Words Checker",
@@ -133,7 +134,7 @@ export const Navbar = () => {
                 {toolItems.map((item) => (
                   <Link
                     key={item.slug}
-                    to={`/tools/${item.slug}/use`}
+                    to={(item as any).href || `/tools/${item.slug}/use`}
                     className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted"
                   >
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

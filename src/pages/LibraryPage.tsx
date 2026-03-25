@@ -1,123 +1,338 @@
-import { useState, useEffect } from 'react';
+/**
+ * LibraryPage — Full resource library with Videos, Scripts, Products tabs
+ * Includes: search, tag filtering, batch operations, pagination, thumbnails
+ */
+import { useState, useEffect, useCallback } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { resourceLibraryService } from '@/services/resourceLibraryService';
-import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
-import { Loader2, Search, FileText, Share2, Eye, Heart, MessageCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { format } from 'date-fns';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { TagSelector, getTagColorClass } from '@/components/TagSelector';
+import { TagManager } from '@/components/TagManager';
+import { ProductFormDialog } from '@/components/ProductFormDialog';
+import {
+  resourceLibraryService,
+  type VideoResource,
+  type ScriptResource,
+  type ProductResource,
+  type TagInfo,
+  type EntityTag,
+} from '@/services/resourceLibraryService';
+import {
+  Search, Video, FileText, Package, Tag, Plus, Trash2, Loader2,
+  Eye, Heart, MessageCircle, Clock, ChevronLeft, ChevronRight,
+} from 'lucide-react';
+
+type TabKey = 'videos' | 'scripts' | 'products';
+
+const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
+  { key: 'videos', label: 'Videos', icon: Video },
+  { key: 'scripts', label: 'Scripts', icon: FileText },
+  { key: 'products', label: 'Products', icon: Package },
+];
+
+const PAGE_SIZE = 12;
+
+function fmtNum(n?: number): string {
+  if (!n) return '0';
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
+  return n.toString();
+}
 
 export const LibraryPage = () => {
-  const { isAuthenticated, showLoginModal, setShowLoginModal } = useAuth();
-  const [activeTab, setActiveTab] = useState<'video' | 'script'>('video');
-  const [videos, setVideos] = useState<any[]>([]);
-  const [scripts, setScripts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { isAuthenticated, setShowLoginModal } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    fetchData();
-  }, [isAuthenticated, activeTab]);
+  const [activeTab, setActiveTab] = useState<TabKey>('videos');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterTagIds, setFilterTagIds] = useState<number[]>([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  const fetchData = async () => {
+  const [videos, setVideos] = useState<VideoResource[]>([]);
+  const [scripts, setScripts] = useState<ScriptResource[]>([]);
+  const [products, setProducts] = useState<ProductResource[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [entityTags, setEntityTags] = useState<EntityTag[]>([]);
+  const [allTags, setAllTags] = useState<TagInfo[]>([]);
+
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+
+  const [tagManagerOpen, setTagManagerOpen] = useState(false);
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductResource | null>(null);
+
+  const loadData = useCallback(async () => {
+    if (!isAuthenticated) return;
     setLoading(true);
+    setSelectedIds(new Set());
     try {
-      if (activeTab === 'video') {
-        const v = await resourceLibraryService.getVideos({ current: 1, size: 50 });
-        setVideos(v);
+      const params: Record<string, any> = { pageNo: page, pageSize: PAGE_SIZE };
+      const resType = activeTab === 'videos' ? 'video' : activeTab === 'scripts' ? 'script' : 'product';
+
+      if (activeTab === 'videos') {
+        if (searchQuery) params.videoTitle = searchQuery;
+        const res = await resourceLibraryService.getVideos(params);
+        setVideos(res.records); setTotalCount(res.total);
+      } else if (activeTab === 'scripts') {
+        if (searchQuery) params.scriptTitle = searchQuery;
+        const res = await resourceLibraryService.getScripts(params);
+        setScripts(res.records); setTotalCount(res.total);
       } else {
-        const s = await resourceLibraryService.getScripts({ current: 1, size: 50 });
-        setScripts(s);
+        if (searchQuery) params.productName = searchQuery;
+        if (filterTagIds.length > 0) params.tagIds = filterTagIds.join(',');
+        const res = await resourceLibraryService.getProducts(params);
+        setProducts(res.records); setTotalCount(res.total);
       }
-    } catch(err) {
-      toast({ title: 'Error fetching library', variant: 'destructive' });
-    } finally {
-      setLoading(false);
-    }
+
+      const [tagRes, etRes] = await Promise.all([
+        resourceLibraryService.getTags({ pageSize: 200 }),
+        resourceLibraryService.getEntityTags({ resourceType: resType, pageSize: 500 }),
+      ]);
+      setAllTags(tagRes.records);
+      setEntityTags(etRes.records);
+    } catch (e: any) {
+      toast({ title: 'Failed to load', description: e.message, variant: 'destructive' });
+    } finally { setLoading(false); }
+  }, [isAuthenticated, activeTab, page, searchQuery, filterTagIds, toast]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => { setPage(1); setSelectedIds(new Set()); }, [activeTab, searchQuery, filterTagIds]);
+
+  const getResourceTags = (resourceId: number): TagInfo[] => {
+    const tagIds = entityTags.filter(et => et.resourceId === resourceId).map(et => et.tagId);
+    return allTags.filter(t => tagIds.includes(t.id));
   };
+
+  const currentItems: { id: number }[] = activeTab === 'videos' ? videos : activeTab === 'scripts' ? scripts : products;
+  const allSelected = currentItems.length > 0 && currentItems.every(item => selectedIds.has(item.id));
+
+  const toggleSelect = (id: number) => {
+    setSelectedIds(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
+  };
+  const toggleAll = () => {
+    setSelectedIds(allSelected ? new Set() : new Set(currentItems.map(i => i.id)));
+  };
+
+  const batchDelete = async () => {
+    if (selectedIds.size === 0) return;
+    const ids = Array.from(selectedIds);
+    try {
+      if (activeTab === 'videos') await resourceLibraryService.deleteVideos(ids);
+      else if (activeTab === 'scripts') await resourceLibraryService.deleteScripts(ids);
+      else await resourceLibraryService.deleteProducts(ids);
+      toast({ title: `Deleted ${ids.length} items` });
+      await loadData();
+    } catch { toast({ title: 'Delete failed', variant: 'destructive' }); }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex flex-col pt-20">
-        <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
-           <h2 className="text-xl font-bold text-foreground mb-4">You must be signed in</h2>
-           <Button onClick={() => setShowLoginModal(true)}>Sign In</Button>
-        </div>
-      </div>
+      <><Navbar />
+        <main className="flex min-h-[80vh] items-center justify-center px-4 pt-24">
+          <Card className="w-full max-w-md text-center p-8">
+            <h2 className="text-xl font-semibold mb-2">Sign in to access Library</h2>
+            <p className="text-sm text-muted-foreground mb-6">Manage your videos, scripts, and products.</p>
+            <Button className="w-full rounded-full" onClick={() => setShowLoginModal(true)}>Sign in with Google</Button>
+          </Card>
+        </main>
+        <Footer /></>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/20">
+    <>
       <Navbar />
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-        <h1 className="text-3xl font-bold tracking-tight mb-8">Asset Library</h1>
-        
-        <div className="flex space-x-2 border-b border-border mb-8">
-          <button
-             onClick={() => setActiveTab('video')}
-             className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'video' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-          >
-             Analyzed Videos
-          </button>
-          <button
-             onClick={() => setActiveTab('script')}
-             className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'script' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-          >
-             Generated Scripts
-          </button>
+      <main className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:px-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Library</h1>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setTagManagerOpen(true)}>
+              <Tag className="h-3.5 w-3.5 mr-1.5" /> Manage Tags
+            </Button>
+            {activeTab === 'products' && (
+              <Button size="sm" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
+                <Plus className="h-3.5 w-3.5 mr-1.5" /> Add Product
+              </Button>
+            )}
+          </div>
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-1 mb-4 bg-muted/50 rounded-xl p-1">
+          {TABS.map(tab => {
+            const Icon = tab.icon;
+            return (
+              <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition ${activeTab === tab.key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                <Icon className="h-4 w-4" /> {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search & Filter */}
+        <div className="flex items-center gap-2 mb-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder={`Search ${activeTab}...`} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-9 h-9" />
+          </div>
+          <TagSelector selectedTagIds={filterTagIds} onChange={setFilterTagIds} placeholder="Tags" className="w-40" />
+        </div>
+
+        {/* Batch bar */}
+        {selectedIds.size > 0 && (
+          <div className="flex items-center gap-3 mb-3 px-3 py-2 bg-primary/5 border border-primary/20 rounded-xl">
+            <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+            <span className="text-sm font-medium text-foreground">{selectedIds.size} selected</span>
+            <div className="flex-1" />
+            <Button variant="destructive" size="sm" className="h-7 text-xs" onClick={batchDelete}>
+              <Trash2 className="h-3 w-3 mr-1" /> Delete
+            </Button>
+          </div>
+        )}
+
+        {/* Content grid */}
         {loading ? (
-          <div className="py-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
-        ) : activeTab === 'video' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {videos.length === 0 ? <p className="text-muted-foreground p-8">No analyzed videos found.</p> : videos.map((v, i) => (
-              <Card key={i} className="overflow-hidden hover:shadow-lg transition-shadow bg-card">
-                 {v.thumbnailUrl && <img src={v.thumbnailUrl} alt="Thumbnail" className="w-full h-48 object-cover border-b" />}
-                 <div className="p-4 space-y-3">
-                   <div className="flex items-start justify-between gap-2">
-                     <h3 className="font-semibold line-clamp-2 text-sm">{v.videoTitle}</h3>
-                     <Badge variant="outline">{v.sourcePlatform}</Badge>
-                   </div>
-                   <p className="text-xs text-muted-foreground line-clamp-2">{v.videoDescription}</p>
-                   <div className="flex items-center gap-4 text-xs text-muted-foreground pt-2">
-                      <span className="flex items-center gap-1"><Eye className="w-3 h-3"/> {v.viewCount || 0}</span>
-                      <span className="flex items-center gap-1"><Heart className="w-3 h-3"/> {v.likeCount || 0}</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="w-3 h-3"/> {v.commentCount || 0}</span>
-                   </div>
-                   <p className="text-[10px] text-muted-foreground pt-2">Analyzed: {format(new Date(v.uploadDate || Date.now()), 'PP')}</p>
-                 </div>
-              </Card>
-            ))}
+          <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
+        ) : currentItems.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground">No {activeTab} found</p>
+            {searchQuery && <p className="text-xs text-muted-foreground mt-1">Try a different search term</p>}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {scripts.length === 0 ? <p className="text-muted-foreground p-8">No generated scripts found.</p> : scripts.map((s, i) => (
-              <Card key={i} className="p-5 hover:shadow-lg transition-shadow bg-card flex flex-col h-full">
-                 <div className="flex items-start justify-between mb-3">
-                   <div className="flex items-center gap-2">
-                     <div className="p-2 bg-primary/10 rounded-lg"><FileText className="w-4 h-4 text-primary" /></div>
-                     <h3 className="font-semibold text-sm line-clamp-1">{s.scriptTitle}</h3>
-                   </div>
-                   <Badge variant="secondary">{s.scriptType}</Badge>
-                 </div>
-                 <p className="text-xs text-muted-foreground mb-4 line-clamp-3 flex-1">{s.scriptContent}</p>
-                 <div className="flex items-center justify-between text-[10px] text-muted-foreground border-t pt-3">
-                    <span>{s.wordCount} words</span>
-                    <span>{format(new Date(s.updateDate || s.createDate || Date.now()), 'PP')}</span>
-                 </div>
-              </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activeTab === 'videos' && videos.map(v => (
+              <VideoCard key={v.id} video={v} tags={getResourceTags(v.id)} selected={selectedIds.has(v.id)} onSelect={() => toggleSelect(v.id)} />
             ))}
+            {activeTab === 'scripts' && scripts.map(s => (
+              <ScriptCard key={s.id} script={s} tags={getResourceTags(s.id)} selected={selectedIds.has(s.id)} onSelect={() => toggleSelect(s.id)} />
+            ))}
+            {activeTab === 'products' && products.map(p => (
+              <ProductCard key={p.id} product={p} tags={getResourceTags(p.id)} selected={selectedIds.has(p.id)} onSelect={() => toggleSelect(p.id)} onEdit={() => { setEditingProduct(p); setProductFormOpen(true); }} />
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-8">
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+            <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
           </div>
         )}
       </main>
       <Footer />
-    </div>
+      <TagManager open={tagManagerOpen} onClose={() => { setTagManagerOpen(false); loadData(); }} />
+      <ProductFormDialog open={productFormOpen} onClose={() => setProductFormOpen(false)} product={editingProduct} onSaved={loadData} />
+    </>
   );
 };
+
+// ─── Card Components ───
+
+function VideoCard({ video, tags, selected, onSelect }: { video: VideoResource; tags: TagInfo[]; selected: boolean; onSelect: () => void }) {
+  return (
+    <Card className={`overflow-hidden transition hover:shadow-md ${selected ? 'ring-2 ring-primary' : ''}`}>
+      <div className="relative aspect-video bg-muted">
+        {video.thumbnailUrl ? (
+          <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center"><Video className="h-8 w-8 text-muted-foreground/30" /></div>
+        )}
+        <div className="absolute top-2 left-2"><Checkbox checked={selected} onCheckedChange={onSelect} className="bg-background/80 border-border" /></div>
+        {video.sourcePlatform && <Badge variant="secondary" className="absolute top-2 right-2 text-[9px] bg-background/80">{video.sourcePlatform}</Badge>}
+        {video.duration != null && video.duration > 0 && (
+          <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded">
+            {Math.floor(video.duration / 60)}:{String(video.duration % 60).padStart(2, '0')}
+          </div>
+        )}
+      </div>
+      <div className="p-3 space-y-2">
+        <h4 className="text-sm font-medium text-foreground line-clamp-2">{video.videoTitle || 'Untitled'}</h4>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-0.5"><Eye className="h-3 w-3" /> {fmtNum(video.viewCount)}</span>
+          <span className="flex items-center gap-0.5"><Heart className="h-3 w-3" /> {fmtNum(video.likeCount)}</span>
+          <span className="flex items-center gap-0.5"><MessageCircle className="h-3 w-3" /> {fmtNum(video.commentCount)}</span>
+        </div>
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {tags.slice(0, 3).map(t => (<Badge key={t.id} variant="outline" className={`text-[9px] px-1.5 py-0 ${getTagColorClass(t.tagColor)}`}>{t.tagName}</Badge>))}
+            {tags.length > 3 && <span className="text-[9px] text-muted-foreground">+{tags.length - 3}</span>}
+          </div>
+        )}
+        {video.createTime && <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><Clock className="h-2.5 w-2.5" /> {new Date(video.createTime).toLocaleDateString()}</div>}
+      </div>
+    </Card>
+  );
+}
+
+function ScriptCard({ script, tags, selected, onSelect }: { script: ScriptResource; tags: TagInfo[]; selected: boolean; onSelect: () => void }) {
+  return (
+    <Card className={`p-4 space-y-2 transition hover:shadow-md ${selected ? 'ring-2 ring-primary' : ''}`}>
+      <div className="flex items-start gap-2">
+        <Checkbox checked={selected} onCheckedChange={onSelect} className="mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary shrink-0" />
+            <h4 className="text-sm font-medium text-foreground truncate">{script.scriptTitle || 'Untitled'}</h4>
+          </div>
+          {script.scriptType && <Badge variant="outline" className="text-[9px] mt-1">{script.scriptType}</Badge>}
+        </div>
+      </div>
+      {script.scriptContent && <p className="text-xs text-muted-foreground line-clamp-3 pl-6">{script.scriptContent}</p>}
+      {tags.length > 0 && (
+        <div className="flex flex-wrap gap-1 pl-6">
+          {tags.slice(0, 3).map(t => (<Badge key={t.id} variant="outline" className={`text-[9px] px-1.5 py-0 ${getTagColorClass(t.tagColor)}`}>{t.tagName}</Badge>))}
+        </div>
+      )}
+      <div className="flex items-center gap-3 text-[10px] text-muted-foreground pl-6">
+        {script.wordCount != null && <span>{script.wordCount} words</span>}
+        {script.createTime && <span>{new Date(script.createTime).toLocaleDateString()}</span>}
+      </div>
+    </Card>
+  );
+}
+
+function ProductCard({ product, tags, selected, onSelect, onEdit }: { product: ProductResource; tags: TagInfo[]; selected: boolean; onSelect: () => void; onEdit: () => void }) {
+  const images: string[] = product.imageUrls ? (() => { try { return JSON.parse(product.imageUrls); } catch { return []; } })() : [];
+  return (
+    <Card className={`overflow-hidden transition hover:shadow-md ${selected ? 'ring-2 ring-primary' : ''}`}>
+      <div className="relative aspect-[4/3] bg-muted">
+        {images[0] ? (<img src={images[0]} alt="" className="w-full h-full object-cover" />) : (
+          <div className="w-full h-full flex items-center justify-center"><Package className="h-8 w-8 text-muted-foreground/30" /></div>
+        )}
+        <div className="absolute top-2 left-2"><Checkbox checked={selected} onCheckedChange={onSelect} className="bg-background/80 border-border" /></div>
+      </div>
+      <div className="p-3 space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <h4 className="text-sm font-medium text-foreground line-clamp-1">{product.productName || 'Untitled'}</h4>
+          <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 shrink-0" onClick={onEdit}>Edit</Button>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {product.brandName && <span className="font-medium">{product.brandName}</span>}
+          {product.price != null && product.price > 0 && <span className="text-foreground font-semibold">${product.price}</span>}
+          {product.productCategory && <Badge variant="outline" className="text-[9px]">{product.productCategory}</Badge>}
+        </div>
+        {product.productDescription && <p className="text-xs text-muted-foreground line-clamp-2">{product.productDescription}</p>}
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {tags.slice(0, 3).map(t => (<Badge key={t.id} variant="outline" className={`text-[9px] px-1.5 py-0 ${getTagColorClass(t.tagColor)}`}>{t.tagName}</Badge>))}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export default LibraryPage;

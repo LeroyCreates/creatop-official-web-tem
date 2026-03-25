@@ -13,7 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBilling } from '@/contexts/BillingContext';
 import { useToast } from '@/hooks/use-toast';
 import {
-  Search, FileText, MessageCircle, ShieldAlert, Loader2, Send, Copy, Check, Settings, Download,
+  Search, FileText, MessageCircle, ShieldAlert, Loader2, Send, Copy, Check, Settings, Download, Library,
 } from 'lucide-react';
 import { analyzeVideoByUrl, type VideoAnalysisResult, type AnalysisMode } from '@/services/videoAnalyzerService';
 import { generateScript, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
@@ -34,7 +34,7 @@ const TABS = [
   { key: 'video-analyzer', label: 'Analysis', icon: Search },
   { key: 'script-generator', label: 'Scripts', icon: FileText },
   { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
-  { key: 'deep-chat', label: 'Chat', icon: MessageCircle },
+  { key: 'library', label: 'Library', icon: Library },
   { key: 'settings', label: 'Settings', icon: Settings },
 ] as const;
 
@@ -905,10 +905,16 @@ const BannedWordsPanel = () => {
   );
 };
 
-/* ────────── Settings placeholder ────────── */
+/* ────────── Redirect placeholders ────────── */
 const SettingsPlaceholder = () => {
   const navigate = useNavigate();
   useEffect(() => { navigate('/settings', { replace: true }); }, [navigate]);
+  return null;
+};
+
+const LibraryPlaceholder = () => {
+  const navigate = useNavigate();
+  useEffect(() => { navigate('/library', { replace: true }); }, [navigate]);
   return null;
 };
 
@@ -916,8 +922,8 @@ const SettingsPlaceholder = () => {
 const PANEL_MAP: Record<string, React.FC> = {
   'video-analyzer': VideoAnalyzerPanel,
   'script-generator': ScriptGeneratorPanel,
-  'deep-chat': DeepChatPanel,
   'banned-words': BannedWordsPanel,
+  'library': LibraryPlaceholder,
   'settings': SettingsPlaceholder,
 };
 
@@ -933,6 +939,7 @@ const ToolWorkspacePage = () => {
   const handleTabChange = (tab: TabKey) => {
     setActiveTab(tab);
     if (tab === 'settings') { navigate('/settings', { replace: true }); return; }
+    if (tab === 'library') { navigate('/library', { replace: true }); return; }
     navigate(`/tools/${tab}/use`, { replace: true });
   };
 

@@ -30,18 +30,16 @@ export const LanguageSwitcher = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-2">
           <Globe className="h-4 w-4" />
-          <span className="hidden md:inline">{currentLang?.flag} {currentLang?.name}</span>
-          <span className="md:hidden">{currentLang?.flag}</span>
+          <span className="hidden md:inline">{currentLang?.name}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-48">
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang.code}
             onClick={() => setLanguage(lang.code)}
             className="cursor-pointer"
           >
-            <span className="mr-2">{lang.flag}</span>
             <span>{lang.name}</span>
           </DropdownMenuItem>
         ))}

@@ -1,8 +1,8 @@
 import { fetchBackend } from '@/config/httpClient';
 
 export interface PlanProduct {
-  id: number;
-  planRoleId: number;
+  id: number | string;
+  planRoleId: number | string;
   planName: string;
   planType: string;
   price: number;
@@ -28,8 +28,8 @@ export const PLAN_IDS = {
 } as const;
 
 export interface CreditPack {
-  id: number;
-  planRoleId: number;
+  id: number | string;
+  planRoleId: number | string;
   rechargeAmount: number;
   rewardsAmount: number;
   status: number;

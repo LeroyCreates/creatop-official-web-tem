@@ -188,7 +188,7 @@ const SettingsPage = () => {
   const [loadingData, setLoadingData] = useState(false);
   const [plans, setPlans] = useState<PlanProduct[]>([]);
   const [creditPacks, setCreditPacks] = useState<CreditPack[]>([]);
-  const [loadingPay, setLoadingPay] = useState<number | null>(null);
+  const [loadingPay, setLoadingPay] = useState<number | string | null>(null);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [activeSection, setActiveSection] = useState('account');
@@ -216,13 +216,13 @@ const SettingsPage = () => {
     } finally { setLoadingData(false); }
   };
 
-  const handleSubscribe = async (planId: number) => {
+  const handleSubscribe = async (planId: number | string) => {
     setLoadingPay(planId);
     try {
       const successUrl = `${window.location.origin}/pay-msg/payment-success?session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = `${window.location.origin}/pay-msg/payment-cancel`;
       const sessionUrl = await paymentService.createPaymentOrder({
-        requestId: planId, requestType: 'plan', successUrl, cancelUrl, paymentEntrance: 'settings'
+        requestId: planId, requestType: 'PurchasePlans', successUrl, cancelUrl, paymentEntrance: 'settings'
       });
       paymentService.openStripeCheckout(sessionUrl);
     } catch (err: any) {
@@ -242,7 +242,7 @@ const SettingsPage = () => {
     } finally { setCancelling(false); }
   };
 
-  const handleBuyCreditPack = async (packId: number) => {
+  const handleBuyCreditPack = async (packId: number | string) => {
     setLoadingPay(packId);
     try {
       const sessionUrl = await paymentService.purchaseCreditPack(packId);

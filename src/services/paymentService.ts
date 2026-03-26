@@ -2,7 +2,8 @@ import { fetchBackend } from '@/config/httpClient';
 
 export interface CreatePaymentOrderRequest {
   requestId: string | number;
-  requestType: 'plan';
+  /** 'PurchasePlans' for subscriptions, 'credits' for credit packs */
+  requestType: string;
   successUrl: string;
   cancelUrl: string;
   paymentEntrance?: string;
@@ -10,7 +11,7 @@ export interface CreatePaymentOrderRequest {
 }
 
 export interface PaymentOrder {
-  id: number;
+  id: number | string;
   payType: string;
   payId: string;
   subscribeId: string;
@@ -106,7 +107,7 @@ export const paymentService = {
   /**
    * Create a credit pack purchase order (one-time purchase, not subscription)
    */
-  async purchaseCreditPack(creditPackId: number): Promise<string> {
+  async purchaseCreditPack(creditPackId: number | string): Promise<string> {
     try {
       console.log('[PaymentService] Purchasing credit pack:', creditPackId);
       const successUrl = `${window.location.origin}/pay-msg/payment-success?session_id={CHECKOUT_SESSION_ID}`;

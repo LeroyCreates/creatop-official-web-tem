@@ -30,11 +30,12 @@ export async function fetchBackend<T>(path: string, options: RequestOptions = {}
   }
 
   if (auth?.accessToken) {
-    headers.set('Blade-Auth', `bearer ${auth.accessToken}`);
+    headers.set('Blade-Auth', `Bearer ${auth.accessToken}`);
   }
 
-  // Language header
-  const lang = localStorage.getItem('language') || 'en';
+  // Language header — backend expects "Language" (not "Accept-Language")
+  const lang = localStorage.getItem('language') || 'zh-CN';
+  headers.set('Language', lang);
   headers.set('Accept-Language', lang);
 
   const controller = new AbortController();
@@ -45,6 +46,7 @@ export async function fetchBackend<T>(path: string, options: RequestOptions = {}
     const res = await fetch(url, {
       ...options,
       headers,
+      credentials: options.credentials ?? 'include',
       signal: controller.signal,
     });
 

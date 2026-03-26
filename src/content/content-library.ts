@@ -3830,7 +3830,7 @@ Sometimes, but paid creative often needs a tighter connection between the hook a
     featured: false,
     image: "/favicon.png",
     tags: ["UGC hook lines for product ads","Templates"],
-  },,
+  },
 
   {
     title: "TikTok Shop US in 2026: What Changed for Cross-Border Sellers",

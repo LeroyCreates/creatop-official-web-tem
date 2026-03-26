@@ -696,7 +696,9 @@ const SettingsPage = () => {
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
                   <div className="flex items-center gap-3">
-                    <Shield className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
+                      <Shield className="h-4 w-4 text-emerald-500" />
+                    </div>
                     <div className="text-left">
                       <div className="text-sm font-medium text-foreground">{t.privacyPolicy}</div>
                       <div className="text-xs text-muted-foreground">{t.privacyDesc}</div>

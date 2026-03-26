@@ -4703,7 +4703,6 @@ Good expansion decisions come from structured readiness, not just headline momen
     tags: ["TikTok Shop operator playbook 2026","TikTok Shop strategy 2026","operator guide","blog"],
     intent: "editorial",
   },
-,
 
   {
     title: "Best TikTok Script Generator for TikTok Shop Sellers",

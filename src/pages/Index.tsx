@@ -9,7 +9,7 @@ import { Pricing } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import heroIllustration from "@/assets/hero-illustration.png";
-import { ShoppingBag, Users, Video, Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen } from "lucide-react";
+import { Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen } from "lucide-react";
 
 const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
 

@@ -50,6 +50,8 @@ export interface VideoAnalysisResult {
     title: string;
     contentTags: string[];
     contentSummary: string;
+    contentFormat?: string;
+    narrativeFramework?: string;
     coreHotspots: string;
     popularFactors: string;
     performance?: {
@@ -155,6 +157,8 @@ function createAnalysisPrompt(
     "title": "视频标题",
     "contentTags": ["标签1", "标签2", "标签3"],
     "contentSummary": "内容概述，60-80字简述",
+    "contentFormat": "内容形式（如：产品测评、教程、Vlog、剧情、搞笑等，2-4个字）",
+    "narrativeFramework": "叙事框架（如：顺序叙事、问题-解决、对比展示、悬念反转等，2-6个字）",
     "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，一针见血地识别视频最关键的吸引力要素。要求：专业术语精准表达，直击核心价值，100字内完成深度分析。禁止使用【】等符号开头。",
     "popularFactors": "运用传播学理论分析用户心理触发机制，解构底层传播方法论。重点剖析：社会认同、情感共振、算法机制适配性。要求：理论支撑、逻辑严密，100字内揭示传播密码。禁止使用【】等符号开头。"
   },`
@@ -163,6 +167,8 @@ function createAnalysisPrompt(
     "title": "Video Title",
     "contentTags": ["Tag1", "Tag2", "Tag3"],
     "contentSummary": "Content summary (60-80 words)",
+    "contentFormat": "Content format (e.g. Product Review, Tutorial, Vlog, Comedy Skit, etc. 2-4 words)",
+    "narrativeFramework": "Narrative framework (e.g. Sequential storytelling, Problem-Solution, Before-After, Suspense-Reveal, etc. 2-6 words)",
     "coreHotspots": "Analyze based on pain points, wow moments, relatability, or scarcity. Don't just describe what happened; explain WHY it hooks users. Provide a sharp, professional interpretation (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. ",
     "popularFactors": "Analyze the underlying logic from communication studies and algorithm perspectives. Focus on: social proof, emotional resonance, algorithm fit. Provide theory-backed, logical analysis (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. "
   },`;

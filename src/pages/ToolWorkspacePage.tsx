@@ -277,13 +277,13 @@ const VideoAnalyzerPanel = () => {
 
       {result && (
         <div className="space-y-6">
-          {/* Action bar */}
+          {/* Header bar */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="rounded-xl bg-primary/10 p-2"><Video className="h-4 w-4 text-primary" /></div>
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-primary/10 p-2.5"><Video className="h-5 w-5 text-primary" /></div>
               <div>
-                <h3 className="text-sm font-semibold text-foreground">Analysis Complete</h3>
-                <p className="text-[10px] text-muted-foreground">{analysisMode === 'deep' ? 'Deep Analysis' : 'Standard'} {result.videoDuration ? `· ${result.videoDuration}s` : ''}</p>
+                <h3 className="text-base font-bold text-foreground">Analysis Complete</h3>
+                <p className="text-xs text-muted-foreground">{analysisMode === 'deep' ? 'Deep Analysis' : 'Standard'} {result.videoDuration ? `· ${result.videoDuration}s` : ''}</p>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={handleExportExcel} className="rounded-xl">
@@ -291,120 +291,147 @@ const VideoAnalyzerPanel = () => {
             </Button>
           </div>
 
-          {/* Video Player */}
+          {/* ===== VIDEO PLAYER (if available) ===== */}
           {result.videoPlayUrl && (
-            <div className="rounded-2xl overflow-hidden shadow-sm border border-border/40">
-              <video ref={videoRef} src={result.videoPlayUrl} controls className="w-full max-h-[360px] bg-black" preload="metadata" />
+            <div className="rounded-2xl overflow-hidden shadow-sm border border-border/40 max-w-2xl">
+              <video ref={videoRef} src={result.videoPlayUrl} controls className="w-full max-h-[420px] bg-black" preload="metadata" />
             </div>
           )}
 
-          {/* Performance Metrics — compact pill badges */}
-          {result.videoOverview.performance && (
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm px-5 py-4">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Data Performance</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/20 px-3.5 py-1.5 flex items-center gap-1.5">
+          {/* ===== VIDEO OVERVIEW — full-width card (matches extension layout) ===== */}
+          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 lg:p-8 space-y-5">
+            <h3 className="text-xl font-bold text-foreground">{result.videoOverview.title}</h3>
+
+            {/* Performance Metrics — horizontal row */}
+            {result.videoOverview.performance && (
+              <div className="rounded-xl border border-border/40 bg-muted/20 px-5 py-3.5 flex flex-wrap items-center gap-3">
+                <span className="text-sm font-bold text-foreground mr-2">Data Performance</span>
+                <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/20 px-3 py-1.5 text-center">
                   <span className="text-sm font-bold text-blue-600">{result.videoOverview.performance.views}</span>
-                  <span className="text-[10px] text-blue-500/70">views</span>
+                  <span className="text-[10px] text-blue-500/70 ml-1">views</span>
                 </div>
-                <div className="rounded-full border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/20 px-3.5 py-1.5 flex items-center gap-1.5">
+                <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/20 px-3 py-1.5 text-center">
                   <span className="text-sm font-bold text-red-500">{result.videoOverview.performance.likes}</span>
-                  <span className="text-[10px] text-red-400/70">likes</span>
+                  <span className="text-[10px] text-red-400/70 ml-1">likes</span>
                 </div>
-                <div className="rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 px-3.5 py-1.5 flex items-center gap-1.5">
+                <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-1.5 text-center">
                   <span className="text-sm font-bold text-emerald-600">{result.videoOverview.performance.comments}</span>
-                  <span className="text-[10px] text-emerald-500/70">comments</span>
+                  <span className="text-[10px] text-emerald-500/70 ml-1">comments</span>
                 </div>
-                <div className="rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/20 px-3.5 py-1.5 flex items-center gap-1.5">
+                <div className="rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/20 px-3 py-1.5 text-center">
                   <span className="text-sm font-bold text-purple-600">{result.videoOverview.performance.shares}</span>
-                  <span className="text-[10px] text-purple-500/70">shares</span>
+                  <span className="text-[10px] text-purple-500/70 ml-1">shares</span>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Video Overview */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 space-y-5">
+            {/* Core Analysis header + tags */}
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-foreground">{result.videoOverview.title}</h3>
-              <div className="flex gap-1">
+              <span className="text-base font-bold text-foreground">Core Analysis</span>
+              <div className="flex flex-wrap gap-1.5">
                 {result.videoOverview.contentTags.map((tag, i) => (
-                  <Badge key={i} variant="outline" className="text-[10px] rounded-full">{tag}</Badge>
+                  <Badge key={i} variant="outline" className="text-[11px] rounded-full border-primary/40 text-primary font-medium">{tag}</Badge>
                 ))}
               </div>
             </div>
+
+            {/* Content Format + Narrative Framework — side-by-side */}
+            {(result.videoOverview.contentFormat || result.videoOverview.narrativeFramework) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {result.videoOverview.contentFormat && (
+                  <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/40 dark:border-amber-800/30 px-5 py-3">
+                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-1">Content Format</span>
+                    <span className="text-sm font-semibold text-foreground">{result.videoOverview.contentFormat}</span>
+                  </div>
+                )}
+                {result.videoOverview.narrativeFramework && (
+                  <div className="rounded-xl bg-violet-50/50 dark:bg-violet-950/10 border border-violet-200/40 dark:border-violet-800/30 px-5 py-3">
+                    <span className="text-[10px] font-bold text-violet-600 uppercase tracking-wider block mb-1">Narrative Framework</span>
+                    <span className="text-sm font-semibold text-foreground">{result.videoOverview.narrativeFramework}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Key Highlights */}
+            <div className="rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200/30 dark:border-amber-800/20 p-5">
+              <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-2">Key Highlights</span>
+              <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.coreHotspots}</p>
+            </div>
+
+            {/* Popular Factors */}
+            <div className="rounded-xl bg-blue-50/40 dark:bg-blue-950/10 border border-blue-200/30 dark:border-blue-800/20 p-5">
+              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block mb-2">Popular Factors</span>
+              <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.popularFactors}</p>
+            </div>
+
+            {/* Content Summary */}
             <p className="text-sm text-muted-foreground leading-relaxed">{result.videoOverview.contentSummary}</p>
-
-            <InsightBlock icon={Target} title="Core Hotspots" accentColor="amber">
-              {result.videoOverview.coreHotspots}
-            </InsightBlock>
-
-            <InsightBlock icon={TrendingUp} title="Popular Factors" accentColor="blue">
-              {result.videoOverview.popularFactors}
-            </InsightBlock>
           </div>
 
-          {/* Suggestions — three-color groups */}
+          {/* ===== FULL-WIDTH SECTIONS BELOW ===== */}
+
+          {/* Video Suggestions — three-column on PC */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 space-y-5">
             <div className="flex items-center gap-2">
               <div className="rounded-lg bg-emerald-500/10 p-1.5"><Lightbulb className="h-4 w-4 text-emerald-600" /></div>
-              <h3 className="text-base font-semibold text-foreground">Video Suggestions</h3>
+              <h3 className="text-base font-bold text-foreground">Video Suggestions</h3>
             </div>
 
-            {/* Key Highlights — green */}
-            {result.videoSuggestions.strengths.length > 0 && (
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wide">Key Highlights</span>
-                {result.videoSuggestions.strengths.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/15 border border-emerald-200/30 px-4 py-2.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-                    <span className="text-sm text-foreground">{s}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Product Selling Points — purple */}
-            {result.videoSuggestions.productHighlights.length > 0 && (
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Product Selling Points</span>
-                {result.videoSuggestions.productHighlights.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2 rounded-xl bg-purple-50/60 dark:bg-purple-950/15 border border-purple-200/30 px-4 py-2.5">
-                    <span className="h-2 w-2 rounded-full bg-purple-500 shrink-0" />
-                    <span className="text-sm text-foreground">{s}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Professional Optimizations — blue cards */}
-            {result.videoSuggestions.optimizationAdvice.length > 0 && (
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Professional Optimizations</span>
-                {result.videoSuggestions.optimizationAdvice.map((adv, i) => (
-                  <div key={i} className="rounded-xl bg-blue-50/60 dark:bg-blue-950/15 border border-blue-200/30 px-4 py-3 space-y-1">
-                    <div className="flex items-start gap-2">
-                      <span className="h-2 w-2 rounded-full bg-blue-500 shrink-0 mt-1.5" />
-                      <span className="text-sm font-semibold text-foreground">{adv.title}</span>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+              {/* Key Highlights — green */}
+              {result.videoSuggestions.strengths.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Key Highlights</span>
+                  {result.videoSuggestions.strengths.map((s, i) => (
+                    <div key={i} className="flex items-center gap-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/15 border border-emerald-200/30 px-4 py-3">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="text-sm text-foreground">{s}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground pl-4">{adv.description}: {adv.implementation}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+
+              {/* Product Selling Points — purple */}
+              {result.videoSuggestions.productHighlights.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider">Product Selling Points</span>
+                  {result.videoSuggestions.productHighlights.map((s, i) => (
+                    <div key={i} className="flex items-center gap-2.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/15 border border-purple-200/30 px-4 py-3">
+                      <span className="h-2 w-2 rounded-full bg-purple-500 shrink-0" />
+                      <span className="text-sm text-foreground">{s}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Professional Optimizations — blue */}
+              {result.videoSuggestions.optimizationAdvice.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Professional Optimizations</span>
+                  {result.videoSuggestions.optimizationAdvice.map((adv, i) => (
+                    <div key={i} className="rounded-xl bg-blue-50/60 dark:bg-blue-950/15 border border-blue-200/30 px-4 py-3 space-y-1">
+                      <div className="flex items-start gap-2">
+                        <span className="h-2 w-2 rounded-full bg-blue-500 shrink-0 mt-1.5" />
+                        <span className="text-sm font-semibold text-foreground">{adv.title}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground pl-4">{adv.description}: {adv.implementation}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Scene Breakdown — clean card list */}
+          {/* Scene Breakdown */}
           {result.sceneBreakdown.length > 0 && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-1.5"><BarChart3 className="h-4 w-4 text-primary" /></div>
-                <h3 className="text-base font-semibold text-foreground">Scene Breakdown</h3>
+                <h3 className="text-base font-bold text-foreground">Scene Breakdown</h3>
                 <span className="text-xs text-muted-foreground">{result.sceneBreakdown.length} scenes</span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {result.sceneBreakdown.map((scene, i) => (
                   <SceneCard
                     key={i}
@@ -419,6 +446,10 @@ const VideoAnalyzerPanel = () => {
                     productionTips={scene.productionTips}
                     keyFrame={scene.keyFrame}
                     hasVideo={!!result.videoPlayUrl}
+                    videoUrl={result.videoPlayUrl}
+                    startTime={scene.startTime}
+                    endTime={scene.endTime}
+                    sceneIndex={i + 1}
                     onPlay={() => playSegment(scene.startTime, scene.endTime)}
                     onCopy={() => copySceneText(scene)}
                   />
@@ -432,7 +463,7 @@ const VideoAnalyzerPanel = () => {
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-1.5"><BookOpen className="h-4 w-4 text-primary" /></div>
-                <h3 className="text-base font-semibold text-foreground">Deep Insights</h3>
+                <h3 className="text-base font-bold text-foreground">Deep Insights</h3>
               </div>
               <p className="text-sm text-foreground/85 whitespace-pre-wrap leading-relaxed">{result.deepInsights.comprehensiveAnalysis}</p>
               {result.deepInsights.competitiveAnalysis && (
@@ -452,7 +483,7 @@ const VideoAnalyzerPanel = () => {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Pen className="h-4 w-4 text-muted-foreground" />
-                <h3 className="text-sm font-semibold text-foreground">Video Notes</h3>
+                <h3 className="text-sm font-bold text-foreground">Video Notes</h3>
               </div>
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
                 if (editingNotes) {
@@ -495,16 +526,24 @@ const VideoAnalyzerPanel = () => {
               <div className="border-b border-border/40 px-4 py-2.5 flex items-center justify-between bg-primary/5">
                 <div className="flex items-center gap-2">
                   <MessageCircle className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-semibold text-foreground">Deep Chat</span>
+                  <span className="text-sm font-bold text-foreground">Deep Chat</span>
                   <Badge variant="outline" className="text-[10px]">{CREDITS_MAP.DEEP_CHAT} CR/msg</Badge>
                 </div>
                 <button onClick={() => setShowInlineChat(false)} className="h-6 w-6 rounded flex items-center justify-center hover:bg-muted transition">
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               </div>
-              <div className="max-h-[300px] overflow-y-auto px-4 py-3 space-y-2">
+              <div className="max-h-[350px] overflow-y-auto px-4 py-3 space-y-2">
                 {inlineChatMessages.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4">Ask questions about this video analysis...</p>
+                  <div className="text-center py-6 space-y-3">
+                    <p className="text-sm font-semibold text-foreground">I'm your TikTok content strategist</p>
+                    <p className="text-xs text-muted-foreground">Based on the analysis I can help with:</p>
+                    <div className="text-xs text-muted-foreground space-y-1">
+                      <p>· Deep content strategy insights</p>
+                      <p>· Precise audience profiling</p>
+                      <p>· Professional optimization recommendations</p>
+                    </div>
+                  </div>
                 )}
                 {inlineChatMessages.map(msg => (
                   <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -517,12 +556,24 @@ const VideoAnalyzerPanel = () => {
                   <div className="flex justify-start"><div className="bg-muted rounded-xl px-3 py-2"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div></div>
                 )}
               </div>
-              <div className="border-t border-border/40 p-3 flex gap-2">
-                <Input placeholder="Ask about this video..." value={inlineChatInput} onChange={e => setInlineChatInput(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendInlineChat()} className="flex-1 h-9" />
-                <Button onClick={sendInlineChat} disabled={inlineChatLoading || !inlineChatInput.trim()} size="sm" className="rounded-lg px-4 shrink-0">
-                  <Send className="h-3.5 w-3.5" />
-                </Button>
+              <div className="border-t border-border/40 p-3 space-y-2">
+                <div className="flex gap-2">
+                  <Input placeholder="Ask about this video..." value={inlineChatInput} onChange={e => setInlineChatInput(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendInlineChat()} className="flex-1 h-9" />
+                  <Button onClick={sendInlineChat} disabled={inlineChatLoading || !inlineChatInput.trim()} size="sm" className="rounded-lg px-4 shrink-0">
+                    <Send className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+                {/* Quick Prompts */}
+                {inlineChatMessages.length === 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {['How can I raise this video\'s views?', 'Who is the ideal audience?', 'Any better content ideas?'].map((q) => (
+                      <button key={q} onClick={() => { setInlineChatInput(q); }} className="text-[11px] text-muted-foreground border border-border/60 rounded-full px-3 py-1 hover:bg-muted/50 hover:text-foreground transition">
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1410,7 +1461,7 @@ const ToolWorkspacePage = () => {
       <Navbar />
       <main className="min-h-screen pt-20">
         <div className="sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-          <div className="mx-auto max-w-3xl">
+          <div className="mx-auto max-w-3xl lg:max-w-6xl">
             <div className="flex overflow-x-auto scrollbar-none">
               {TABS.map((tab) => (
                 <button key={tab.key} onClick={() => handleTabChange(tab.key)}
@@ -1421,7 +1472,7 @@ const ToolWorkspacePage = () => {
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
+        <div className="mx-auto max-w-3xl lg:max-w-6xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
           {showOnboarding && (
             <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
               <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">

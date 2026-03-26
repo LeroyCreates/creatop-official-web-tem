@@ -168,12 +168,6 @@ export default function Index() {
                       {item.label}
                     </Link>
                   ))}
-                  <Link
-                    to="/resources"
-                    className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20"
-                  >
-                    Browse all →
-                  </Link>
                 </div>
               </div>
             </div>

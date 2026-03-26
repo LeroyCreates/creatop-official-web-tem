@@ -192,7 +192,7 @@ export default function Index() {
                     <div className="flex items-center gap-4">
                       <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=faces" alt="Sarah" className="w-16 h-16 rounded-full object-cover" />
                       <div>
-                        <h3 className="text-xl font-semibold">Sarah</h3>
+                        <h3 className="text-xl font-semibold">Sarah M.</h3>
                         <p className="text-muted-foreground text-sm">US Beauty Influencer</p>
                       </div>
                     </div>

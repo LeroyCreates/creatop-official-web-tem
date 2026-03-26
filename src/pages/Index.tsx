@@ -9,7 +9,7 @@ import { Pricing } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import heroIllustration from "@/assets/hero-illustration.png";
-import { ShoppingBag, Users, Video, Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen } from "lucide-react";
+import { Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen } from "lucide-react";
 
 const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
 
@@ -18,27 +18,6 @@ const socialProofStats = [
   { value: "10x", label: "Faster production" },
   { value: "50+", label: "Teams using Creatop" },
   { value: "4.9★", label: "Chrome Web Store" },
-];
-
-const useCases = [
-  {
-    icon: ShoppingBag,
-    title: "TikTok Shop sellers",
-    description: "Launch faster with better scripts and clearer creator direction. Stop guessing what works.",
-    color: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Video,
-    title: "Creators & affiliates",
-    description: "Use stronger hooks and proof moments without sounding forced. Earn more per video.",
-    color: "bg-accent/10 text-accent",
-  },
-  {
-    icon: Users,
-    title: "UGC & growth teams",
-    description: "Standardize output quality across products, creators, and campaigns at scale.",
-    color: "bg-blue-100 text-blue-600",
-  },
 ];
 
 const workflow = [
@@ -142,69 +121,8 @@ export default function Index() {
             </div>
           </section>
 
-          {/* ── Quick Resource Nav ── */}
-          <section className="py-10 lg:py-14">
-            <div className="container mx-auto px-6 lg:px-20">
-              <div className="flex flex-col gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-6 py-6 shadow-sm sm:px-8 sm:py-8 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                    <BookOpen className="h-5 w-5 text-primary" />
-                  </div>
-                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                  {[
-                    { label: "Templates", href: "/templates", icon: FileText },
-                    { label: "Guides", href: "/guides", icon: Compass },
-                    { label: "Compare", href: "/compare", icon: GitCompareArrows },
-                    { label: "Examples", href: "/examples", icon: BookOpen },
-                  ].map((item) => (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary hover:shadow-md"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* ── Features (alternating layout with demos) ── */}
           <Features />
-
-          {/* ── Use Cases ── */}
-          <section id="use-cases" className="bg-gradient-to-b from-muted/30 to-background py-20 lg:py-28">
-            <div className="container mx-auto px-6 lg:px-20">
-              <div className="mx-auto mb-14 max-w-3xl text-center">
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Who it's for</div>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                  Built for teams shipping weekly content.
-                </h2>
-              </div>
-
-              <div className="grid gap-8 md:grid-cols-3">
-                {useCases.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Card
-                      key={item.title}
-                      className="group rounded-[2rem] border border-border/70 bg-card p-8 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl"
-                    >
-                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.color}`}>
-                        <Icon className="h-7 w-7" />
-                      </div>
-                      <h3 className="mt-6 text-2xl font-semibold">{item.title}</h3>
-                      <p className="mt-3 text-base leading-7 text-muted-foreground">{item.description}</p>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
 
           {/* ── Execution Loop ── */}
           <section className="py-20 lg:py-28">
@@ -255,7 +173,7 @@ export default function Index() {
                     <div className="flex items-center gap-4">
                       <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces" alt="Alex" className="w-16 h-16 rounded-full object-cover" />
                       <div>
-                        <h3 className="text-xl font-semibold">Alex</h3>
+                        <h3 className="text-xl font-semibold">Alex T.</h3>
                         <p className="text-muted-foreground text-sm">Cross-Border Tech Seller</p>
                       </div>
                     </div>
@@ -274,7 +192,7 @@ export default function Index() {
                     <div className="flex items-center gap-4">
                       <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=faces" alt="Sarah" className="w-16 h-16 rounded-full object-cover" />
                       <div>
-                        <h3 className="text-xl font-semibold">Sarah</h3>
+                        <h3 className="text-xl font-semibold">Sarah M.</h3>
                         <p className="text-muted-foreground text-sm">US Beauty Influencer</p>
                       </div>
                     </div>
@@ -296,6 +214,37 @@ export default function Index() {
           <div id="pricing" className="bg-muted/30">
             <Pricing />
           </div>
+
+          {/* ── Content Resources (soft landing for non-converters) ── */}
+          <section className="py-10 lg:py-14">
+            <div className="container mx-auto px-6 lg:px-20">
+              <div className="flex flex-col gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-6 py-6 shadow-sm sm:px-8 sm:py-8 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                    <BookOpen className="h-5 w-5 text-primary" />
+                  </div>
+                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                  {[
+                    { label: "Templates", href: "/templates", icon: FileText },
+                    { label: "Guides", href: "/guides", icon: Compass },
+                    { label: "Compare", href: "/compare", icon: GitCompareArrows },
+                    { label: "Examples", href: "/examples", icon: BookOpen },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      to={item.href}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary hover:shadow-md"
+                    >
+                      <item.icon className="h-4 w-4" />
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
 
           {/* ── FAQ ── */}
           <FAQ />

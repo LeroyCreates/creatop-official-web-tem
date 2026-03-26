@@ -303,10 +303,9 @@ export const Navbar = () => {
                       <Button variant="secondary" className="w-full justify-start mt-2" onClick={() => { setMobileOpen(false); navigate("/settings"); }}>
                         <Settings className="mr-2 h-4 w-4" /> Settings
                       </Button>
-                      <Button variant="secondary" className="w-full justify-start mt-2" onClick={toggleTheme}>
-                        {theme === 'dark' ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                      </Button>
+                      <div className="mt-2 px-2">
+                        <LanguageSwitcher />
+                      </div>
                       <Button variant="outline" className="w-full rounded-full mt-2" onClick={() => { setMobileOpen(false); logout(); }}>
                         <LogOut className="mr-2 h-4 w-4" /> Log out
                       </Button>

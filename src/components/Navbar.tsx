@@ -4,9 +4,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library, Moon, Sun } from "lucide-react";
+import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTheme } from "next-themes";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const toolItems = [
   { label: "Video Analyzer", description: "Decode winning patterns from any TikTok video", icon: Search, slug: "video-analyzer" },
@@ -30,9 +30,8 @@ export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
 
-  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
+
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -199,11 +198,6 @@ export const Navbar = () => {
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={toggleTheme}>
-                  {theme === 'dark' ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-                  {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   Log out
@@ -212,14 +206,9 @@ export const Navbar = () => {
             </DropdownMenu>
           ) : (
             <>
-              {/* Theme toggle for non-logged-in users */}
-              <button
-                onClick={toggleTheme}
-                className="hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background transition hover:bg-muted"
-                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                {theme === 'dark' ? <Sun className="h-4 w-4 text-foreground" /> : <Moon className="h-4 w-4 text-foreground" />}
-              </button>
+              <div className="hidden md:flex">
+                <LanguageSwitcher />
+              </div>
               <Button
                 className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex"
                 onClick={handleGetStarted}
@@ -313,20 +302,18 @@ export const Navbar = () => {
                       <Button variant="secondary" className="w-full justify-start mt-2" onClick={() => { setMobileOpen(false); navigate("/settings"); }}>
                         <Settings className="mr-2 h-4 w-4" /> Settings
                       </Button>
-                      <Button variant="secondary" className="w-full justify-start mt-2" onClick={toggleTheme}>
-                        {theme === 'dark' ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                      </Button>
+                      <div className="mt-2 px-2">
+                        <LanguageSwitcher />
+                      </div>
                       <Button variant="outline" className="w-full rounded-full mt-2" onClick={() => { setMobileOpen(false); logout(); }}>
                         <LogOut className="mr-2 h-4 w-4" /> Log out
                       </Button>
                     </>
                   ) : (
                     <>
-                      <Button variant="secondary" className="w-full justify-start" onClick={toggleTheme}>
-                        {theme === 'dark' ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                      </Button>
+                      <div className="px-2">
+                        <LanguageSwitcher />
+                      </div>
                       <Button className="w-full rounded-full shadow-lg shadow-primary/20" onClick={() => { setMobileOpen(false); handleGetStarted(); }}>
                         Get started
                       </Button>

@@ -302,6 +302,27 @@ const SettingsPage = () => {
           <p className="text-sm text-muted-foreground mt-1">{t.settingsDesc}</p>
         </div>
 
+        {/* ── Mobile Tab Navigation ── */}
+        <div className="md:hidden flex gap-1 overflow-x-auto pb-4 -mx-1 px-1 scrollbar-none">
+          {NAV_ITEMS.map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition shrink-0 ${
+                  activeSection === item.id
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex gap-8">
 
           {/* ── Left Sidebar Navigation (desktop) ── */}
@@ -643,7 +664,9 @@ const SettingsPage = () => {
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
                   <div className="flex items-center gap-3">
-                    <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
+                      <HelpCircle className="h-4 w-4 text-blue-500" />
+                    </div>
                     <div className="text-left">
                       <div className="text-sm font-medium text-foreground">{t.helpCenter}</div>
                       <div className="text-xs text-muted-foreground">{t.helpDesc}</div>
@@ -657,7 +680,9 @@ const SettingsPage = () => {
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
                   <div className="flex items-center gap-3">
-                    <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
+                      <MessageSquare className="h-4 w-4 text-amber-500" />
+                    </div>
                     <div className="text-left">
                       <div className="text-sm font-medium text-foreground">{t.sendFeedback}</div>
                       <div className="text-xs text-muted-foreground">{t.feedbackDesc}</div>
@@ -671,7 +696,9 @@ const SettingsPage = () => {
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
                   <div className="flex items-center gap-3">
-                    <Shield className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
+                      <Shield className="h-4 w-4 text-emerald-500" />
+                    </div>
                     <div className="text-left">
                       <div className="text-sm font-medium text-foreground">{t.privacyPolicy}</div>
                       <div className="text-xs text-muted-foreground">{t.privacyDesc}</div>
@@ -682,7 +709,9 @@ const SettingsPage = () => {
 
                 <div className="py-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Info className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <Info className="h-4 w-4 text-muted-foreground" />
+                    </div>
                     <span className="text-sm font-medium text-foreground">{t.version}</span>
                   </div>
                   <span className="text-sm text-muted-foreground">1.2.0</span>

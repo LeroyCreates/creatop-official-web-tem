@@ -91,6 +91,8 @@ export interface VideoAnalysisResult {
   };
   videoPlayUrl?: string;
   videoDuration?: number;
+  /** Original TikTok share URL — used to refresh expired CDN links */
+  shareUrl?: string;
 }
 
 const LANGUAGE_MAP: Record<string, string> = {
@@ -263,7 +265,11 @@ export async function analyzeVideoByUrl(
   let videoPlayUrl = '';
 
   try {
-    videoMeta = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
+    const tikHubResponse = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
+    // TikHub API wraps actual data inside a "data" field: { code: 200, data: { aweme_detail: {...} } }
+    // The proxy already unwraps one layer, so we get the TikHub response directly.
+    // Support both structures: direct aweme_detail or nested under .data
+    videoMeta = tikHubResponse?.data || tikHubResponse;
     if (videoMeta?.aweme_detail) {
       videoDuration = Math.round((videoMeta.aweme_detail.video?.duration || 0) / 1000);
       viewCount = videoMeta.aweme_detail.statistics?.play_count || 0;
@@ -274,7 +280,7 @@ export async function analyzeVideoByUrl(
       authorFollowers = videoMeta.aweme_detail.author?.follower_count || 0;
       videoPlayUrl = videoMeta.aweme_detail.video?.play_addr?.url_list?.[0] || '';
     }
-    console.log('[VideoAnalyzer] TikHub data received, duration:', videoDuration);
+    console.log('[VideoAnalyzer] TikHub data received, duration:', videoDuration, 'playUrl:', videoPlayUrl ? videoPlayUrl.slice(0, 80) + '...' : '(empty)', 'keys:', videoMeta?.aweme_detail ? Object.keys(videoMeta.aweme_detail.video || {}).join(',') : 'no detail', 'raw keys:', Object.keys(tikHubResponse || {}));
   } catch (err) {
     console.warn('[VideoAnalyzer] TikHub fetch failed, proceeding with URL only:', err);
   }
@@ -345,6 +351,7 @@ export async function analyzeVideoByUrl(
 
     parsed.videoPlayUrl = videoPlayUrl;
     parsed.videoDuration = videoDuration;
+    parsed.shareUrl = shareUrl;
 
     // Charge credits
     await billingService.charge(creditEvent);

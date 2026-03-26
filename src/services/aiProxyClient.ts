@@ -179,6 +179,36 @@ export async function proxyTikHubVideo(
   return request;
 }
 
+/**
+ * Refresh an expired TikTok video CDN URL.
+ * Clears local cache and re-fetches from TikHub (uses TikHub's 24h server-side cache — no extra charge).
+ * Returns the new videoPlayUrl, or empty string on failure.
+ */
+export async function refreshVideoPlayUrl(shareUrl: string): Promise<string> {
+  console.log('[VideoRefresh] URL expired, refreshing for:', shareUrl.slice(0, 60));
+
+  // Clear local 5-min cache so we get a fresh CDN URL from TikHub
+  tikHubCache.delete(shareUrl);
+
+  try {
+    const tikHubResponse = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
+    // Support both: direct aweme_detail or nested under .data
+    const videoMeta = tikHubResponse?.data || tikHubResponse;
+    const newUrl = videoMeta?.aweme_detail?.video?.play_addr?.url_list?.[0] || '';
+
+    if (newUrl) {
+      console.log('[VideoRefresh] New URL obtained:', newUrl.slice(0, 80) + '...');
+    } else {
+      console.warn('[VideoRefresh] TikHub returned no play URL');
+    }
+
+    return newUrl;
+  } catch (err) {
+    console.error('[VideoRefresh] Failed to refresh URL:', err);
+    return '';
+  }
+}
+
 export function extractGeminiText(response: GenerateContentResponse): string {
   return response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
 }

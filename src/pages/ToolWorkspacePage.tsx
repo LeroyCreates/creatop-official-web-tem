@@ -21,6 +21,7 @@ import {
   Pen, Save, RotateCcw, Wand2, ChevronDown,
 } from 'lucide-react';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
+import { refreshVideoPlayUrl } from '@/services/aiProxyClient';
 import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
 import { checkBannedWords, checkVideoViolation, applyReplacements, type BannedWordsResult, type ViolationInputType } from '@/services/bannedWordsService';
@@ -68,6 +69,17 @@ const VideoAnalyzerPanel = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [notes, setNotes] = useState('');
+
+  /** Refresh expired TikTok CDN URL via TikHub (uses 24h server cache — free) */
+  const handleRefreshVideoUrl = useCallback(async (): Promise<string> => {
+    const shareUrl = result?.shareUrl;
+    if (!shareUrl) return '';
+    const newUrl = await refreshVideoPlayUrl(shareUrl);
+    if (newUrl && result) {
+      setResult({ ...result, videoPlayUrl: newUrl });
+    }
+    return newUrl;
+  }, [result]);
   const [editingNotes, setEditingNotes] = useState(false);
   const [showInlineChat, setShowInlineChat] = useState(false);
   const [inlineChatMessages, setInlineChatMessages] = useState<ChatMessage[]>([]);
@@ -294,7 +306,16 @@ const VideoAnalyzerPanel = () => {
           {/* ===== VIDEO PLAYER (if available) ===== */}
           {result.videoPlayUrl && (
             <div className="rounded-2xl overflow-hidden shadow-sm border border-border/40 max-w-2xl">
-              <video ref={videoRef} src={result.videoPlayUrl} controls className="w-full max-h-[420px] bg-black" preload="metadata" />
+              <video
+                ref={videoRef}
+                src={result.videoPlayUrl}
+                controls
+                className="w-full max-h-[420px] bg-black"
+                preload="metadata"
+                onError={() => {
+                  if (result.shareUrl) handleRefreshVideoUrl();
+                }}
+              />
             </div>
           )}
 
@@ -452,6 +473,7 @@ const VideoAnalyzerPanel = () => {
                     sceneIndex={i + 1}
                     onPlay={() => playSegment(scene.startTime, scene.endTime)}
                     onCopy={() => copySceneText(scene)}
+                    onRefreshUrl={result.shareUrl ? handleRefreshVideoUrl : undefined}
                   />
                 ))}
               </div>

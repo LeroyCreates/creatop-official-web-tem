@@ -4,7 +4,7 @@
  */
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Copy, Play, Pause, Lightbulb, Clapperboard, Palette } from 'lucide-react';
+import { Copy, Play, Pause, Lightbulb, Clapperboard, Palette, RefreshCw, VideoOff } from 'lucide-react';
 
 interface AnalysisSceneProps {
   variant: 'analysis';
@@ -28,6 +28,8 @@ interface AnalysisSceneProps {
   endTime?: number;
   /** Scene index (1-based) */
   sceneIndex?: number;
+  /** Callback to refresh expired video URL — returns new URL */
+  onRefreshUrl?: () => Promise<string>;
 }
 
 interface ScriptSceneProps {
@@ -58,16 +60,53 @@ export function SceneCard(props: SceneCardProps) {
 }
 
 /**
- * Mini video player that plays only a specific time segment
+ * Mini video player that plays only a specific time segment.
+ * Auto-refreshes expired CDN URLs via onRefreshUrl callback.
  */
-function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex }: {
+function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex, onRefreshUrl }: {
   videoUrl: string;
   startTime: number;
   endTime: number;
   sceneIndex: number;
+  onRefreshUrl?: () => Promise<string>;
 }) {
   const miniRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(videoUrl);
+  const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const hasTriedRefresh = useRef(false);
+
+  // Update src when parent changes videoUrl
+  useEffect(() => {
+    setCurrentSrc(videoUrl);
+    setFailed(false);
+    hasTriedRefresh.current = false;
+  }, [videoUrl]);
+
+  // Handle video load error — try refreshing URL once
+  const handleError = useCallback(async () => {
+    if (hasTriedRefresh.current || !onRefreshUrl) {
+      setFailed(true);
+      return;
+    }
+    hasTriedRefresh.current = true;
+    setRefreshing(true);
+
+    try {
+      const newUrl = await onRefreshUrl();
+      if (newUrl) {
+        setCurrentSrc(newUrl);
+        setFailed(false);
+      } else {
+        setFailed(true);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [onRefreshUrl]);
 
   // Seek to startTime once metadata is loaded
   useEffect(() => {
@@ -85,7 +124,7 @@ function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex }: {
     }
 
     return () => video.removeEventListener('loadedmetadata', handleLoaded);
-  }, [startTime, videoUrl]);
+  }, [startTime, currentSrc]);
 
   // Stop at endTime
   useEffect(() => {
@@ -106,7 +145,7 @@ function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex }: {
 
   const togglePlay = useCallback(() => {
     const video = miniRef.current;
-    if (!video) return;
+    if (!video || failed || refreshing) return;
 
     if (isPlaying) {
       video.pause();
@@ -119,7 +158,7 @@ function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex }: {
       video.play().catch(() => {});
       setIsPlaying(true);
     }
-  }, [isPlaying, startTime, endTime]);
+  }, [isPlaying, startTime, endTime, failed, refreshing]);
 
   // Sync pause state
   useEffect(() => {
@@ -139,27 +178,62 @@ function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex }: {
     <div className="relative flex flex-col items-center gap-2">
       {/* Video with purple border */}
       <div className="relative rounded-xl overflow-hidden border-2 border-primary/40 shadow-md w-[180px] lg:w-[200px] aspect-[9/16] bg-black">
-        <video
-          ref={miniRef}
-          src={videoUrl}
-          muted
-          playsInline
-          preload="metadata"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {!failed ? (
+          <video
+            ref={miniRef}
+            src={currentSrc}
+            muted
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 w-full h-full object-cover"
+            onError={handleError}
+          />
+        ) : null}
+
+        {/* Refreshing overlay */}
+        {refreshing && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 z-10">
+            <RefreshCw className="h-6 w-6 text-white animate-spin" />
+            <span className="text-white text-[10px] mt-1.5">Refreshing...</span>
+          </div>
+        )}
+
+        {/* Failed overlay */}
+        {failed && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-10">
+            <VideoOff className="h-6 w-6 text-white/60" />
+            <span className="text-white/60 text-[10px] mt-1.5">Video unavailable</span>
+            {onRefreshUrl && (
+              <button
+                onClick={async () => {
+                  hasTriedRefresh.current = false;
+                  setFailed(false);
+                  await handleError();
+                }}
+                className="mt-2 text-[10px] text-primary-foreground bg-primary/80 hover:bg-primary rounded-full px-2.5 py-0.5 transition"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Play/Pause overlay button */}
-        <button
-          onClick={togglePlay}
-          className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition group"
-        >
-          {!isPlaying && (
-            <div className="h-10 w-10 rounded-full bg-white/80 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Play className="h-5 w-5 text-black ml-0.5" />
-            </div>
-          )}
-        </button>
+        {!refreshing && !failed && (
+          <button
+            onClick={togglePlay}
+            className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition group"
+          >
+            {!isPlaying && (
+              <div className="h-10 w-10 rounded-full bg-white/80 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <Play className="h-5 w-5 text-black ml-0.5" />
+              </div>
+            )}
+          </button>
+        )}
+
         {/* Scene number badge */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10">
           <span className="text-white text-xs font-bold bg-black/50 rounded-full px-2.5 py-0.5">#{sceneIndex}</span>
         </div>
       </div>
@@ -183,6 +257,7 @@ function AnalysisScene({
   timeRange, duration, sceneDescription, characterActions,
   originalDialogue, chineseDialogue, subtitleText, productionTips,
   keyFrame, onPlay, onCopy, hasVideo, videoUrl, startTime, endTime, sceneIndex,
+  onRefreshUrl,
 }: AnalysisSceneProps) {
   const hasMiniPlayer = !!(videoUrl && startTime !== undefined && endTime !== undefined);
 
@@ -213,6 +288,7 @@ function AnalysisScene({
               startTime={startTime!}
               endTime={endTime!}
               sceneIndex={sceneIndex || 1}
+              onRefreshUrl={onRefreshUrl}
             />
           </div>
         )}

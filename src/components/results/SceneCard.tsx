@@ -182,7 +182,6 @@ function MiniSegmentPlayer({ videoUrl, startTime, endTime, sceneIndex, onRefresh
           <video
             ref={miniRef}
             src={currentSrc}
-            muted
             playsInline
             preload="metadata"
             className="absolute inset-0 w-full h-full object-cover"
@@ -279,7 +278,7 @@ function AnalysisScene({
       </div>
 
       {/* Content: mini player (left) + colored sections (right) */}
-      <div className={`p-4 lg:p-5 ${hasMiniPlayer ? 'flex flex-col lg:flex-row gap-5' : ''}`}>
+      <div className={`p-4 lg:p-5 ${hasMiniPlayer ? 'flex flex-col lg:flex-row lg:items-center gap-5' : ''}`}>
         {/* Left: Mini video player */}
         {hasMiniPlayer && (
           <div className="shrink-0 flex justify-center lg:justify-start">

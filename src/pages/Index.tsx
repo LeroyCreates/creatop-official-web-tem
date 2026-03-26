@@ -124,36 +124,6 @@ export default function Index() {
           {/* ── Features (alternating layout with demos) ── */}
           <Features />
 
-          {/* ── Use Cases ── */}
-          <section id="use-cases" className="bg-gradient-to-b from-muted/30 to-background py-20 lg:py-28">
-            <div className="container mx-auto px-6 lg:px-20">
-              <div className="mx-auto mb-14 max-w-3xl text-center">
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Who it's for</div>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                  Built for teams shipping weekly content.
-                </h2>
-              </div>
-
-              <div className="grid gap-8 md:grid-cols-3">
-                {useCases.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Card
-                      key={item.title}
-                      className="group rounded-[2rem] border border-border/70 bg-card p-8 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl"
-                    >
-                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.color}`}>
-                        <Icon className="h-7 w-7" />
-                      </div>
-                      <h3 className="mt-6 text-2xl font-semibold">{item.title}</h3>
-                      <p className="mt-3 text-base leading-7 text-muted-foreground">{item.description}</p>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
           {/* ── Execution Loop ── */}
           <section className="py-20 lg:py-28">
             <div className="container mx-auto px-6 lg:px-20">

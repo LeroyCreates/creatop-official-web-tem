@@ -173,7 +173,7 @@ export default function Index() {
                     <div className="flex items-center gap-4">
                       <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces" alt="Alex" className="w-16 h-16 rounded-full object-cover" />
                       <div>
-                        <h3 className="text-xl font-semibold">Alex</h3>
+                        <h3 className="text-xl font-semibold">Alex T.</h3>
                         <p className="text-muted-foreground text-sm">Cross-Border Tech Seller</p>
                       </div>
                     </div>

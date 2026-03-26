@@ -274,9 +274,19 @@ export async function analyzeVideoByUrl(
   }
 
   const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
-  const contextText = videoMeta
-    ? `Video URL: ${shareUrl}\nVideo metadata summary: Duration ${videoDuration}s, Author ${authorName}, Views ${viewCount}, Likes ${likeCount}.\nFull Metadata: ${JSON.stringify(videoMeta).slice(0, 3000)}`
-    : `Video URL: ${shareUrl}`;
+
+  // Build context — omit duration if 0 to avoid confusing Gemini
+  let metaSummary = `Video URL: ${shareUrl}`;
+  if (videoMeta?.aweme_detail) {
+    const parts: string[] = [];
+    if (videoDuration > 0) parts.push(`Duration ${videoDuration}s`);
+    if (authorName !== 'Unknown') parts.push(`Author ${authorName}`);
+    if (viewCount > 0) parts.push(`Views ${viewCount}`);
+    if (likeCount > 0) parts.push(`Likes ${likeCount}`);
+    if (parts.length > 0) metaSummary += `\nVideo metadata: ${parts.join(', ')}.`;
+    metaSummary += `\nFull Metadata: ${JSON.stringify(videoMeta).slice(0, 3000)}`;
+  }
+  const contextText = metaSummary;
 
   const request: GenerateContentRequest = {
     contents: [
@@ -298,7 +308,8 @@ export async function analyzeVideoByUrl(
       temperature: mode === 'deep' ? 0.5 : 0.4,
       topK: 40,
       topP: 0.9,
-      maxOutputTokens: mode === 'deep' ? 16384 : 8192,
+      maxOutputTokens: mode === 'deep' ? 32768 : 16384,
+      responseMimeType: 'application/json',
     },
   };
 
@@ -419,7 +430,8 @@ export async function analyzeVideoByFile(
       temperature: mode === 'deep' ? 0.5 : 0.4,
       topK: 40,
       topP: 0.9,
-      maxOutputTokens: mode === 'deep' ? 16384 : 8192,
+      maxOutputTokens: mode === 'deep' ? 32768 : 16384,
+      responseMimeType: 'application/json',
     },
   };
 

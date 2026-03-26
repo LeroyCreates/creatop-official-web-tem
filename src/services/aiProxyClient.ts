@@ -188,5 +188,50 @@ export function cleanJsonResponse(text: string): string {
   if (cleaned.startsWith('```')) {
     cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, '').replace(/\n?\s*```\s*$/, '');
   }
-  return cleaned.trim();
+  cleaned = cleaned.trim();
+
+  // Attempt to repair truncated JSON (e.g. when Gemini output is cut off by maxOutputTokens)
+  try {
+    JSON.parse(cleaned);
+    return cleaned;
+  } catch {
+    // Try to close unclosed brackets/braces
+    return repairTruncatedJson(cleaned);
+  }
+}
+
+/**
+ * Best-effort repair for JSON truncated mid-stream.
+ * Trims the trailing incomplete value, then closes all open brackets/braces.
+ */
+function repairTruncatedJson(text: string): string {
+  // Remove trailing incomplete string value (e.g. `"key": "some text that was cut`)
+  let repaired = text.replace(/,\s*"[^"]*"?\s*:\s*"[^"]*$/, '');
+  // Remove trailing incomplete key (e.g. `"key`)
+  repaired = repaired.replace(/,\s*"[^"]*$/, '');
+  // Remove dangling comma
+  repaired = repaired.replace(/,\s*$/, '');
+
+  // Count unclosed brackets and braces
+  let openBraces = 0;
+  let openBrackets = 0;
+  let inString = false;
+  let escape = false;
+
+  for (const ch of repaired) {
+    if (escape) { escape = false; continue; }
+    if (ch === '\\' && inString) { escape = true; continue; }
+    if (ch === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (ch === '{') openBraces++;
+    else if (ch === '}') openBraces--;
+    else if (ch === '[') openBrackets++;
+    else if (ch === ']') openBrackets--;
+  }
+
+  // Close open arrays then objects
+  for (let i = 0; i < openBrackets; i++) repaired += ']';
+  for (let i = 0; i < openBraces; i++) repaired += '}';
+
+  return repaired;
 }

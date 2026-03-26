@@ -113,7 +113,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
           <section className="container mx-auto px-6 lg:px-20">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div>{heroItem ? <ContentCard item={heroItem} variant="hero" /> : null}</div>
-              <div className="rounded-[2rem] border border-border/70 bg-white p-6 shadow-sm">
+              <div className="rounded-[2rem] border border-border/70 bg-card p-6 shadow-sm">
                 <div className="text-sm font-medium text-primary">Collection role</div>
                 <h2 className="mt-3 text-2xl font-semibold">{summary.bestFor}</h2>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">{summary.layoutNote}</p>

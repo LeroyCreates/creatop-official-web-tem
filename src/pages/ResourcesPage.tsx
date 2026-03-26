@@ -55,20 +55,61 @@ const collectionCards = [
 
 export default function ResourcesPage() {
   const counts = getCollectionCounts();
-  const featured = getFeaturedContent(undefined, 6);
+  const featured = [
+    ...getFeaturedContent("blog", 2),
+    ...getFeaturedContent("guides", 1),
+    ...getFeaturedContent("templates", 1),
+    ...getFeaturedContent("compare", 1),
+    ...getFeaturedContent("examples", 1),
+  ].slice(0, 6);
   const recent = getRecentContent(6);
-  const templates = getContentByCollection("templates").slice(0, 3);
-  const guides = getContentByCollection("guides").slice(0, 3);
-  const compare = getContentByCollection("compare").slice(0, 3);
-  const examples = getContentByCollection("examples").slice(0, 3);
-  const blog = getContentByCollection("blog").slice(0, 3);
+  const templates = getContentByCollection("templates").slice(0, 4);
+  const guides = getContentByCollection("guides").slice(0, 4);
+  const compare = getContentByCollection("compare").slice(0, 4);
+  const examples = getContentByCollection("examples").slice(0, 4);
+  const blog = getContentByCollection("blog").slice(0, 4);
 
   const libraryByCollection = [
-    { key: "templates", title: "Templates", items: templates, href: "/templates", count: counts.templates },
-    { key: "guides", title: "Guides", items: guides, href: "/guides", count: counts.guides },
-    { key: "compare", title: "Compare", items: compare, href: "/compare", count: counts.compare },
-    { key: "examples", title: "Examples", items: examples, href: "/examples", count: counts.examples },
-    { key: "blog", title: "Blog", items: blog, href: "/blog", count: counts.blog },
+    {
+      key: "blog",
+      title: "Blog",
+      items: blog,
+      href: "/blog",
+      count: counts.blog,
+      note: "Use editorial pages to capture trend, market, and operator-intent traffic — then route readers into guides, compare pages, and templates.",
+    },
+    {
+      key: "guides",
+      title: "Guides",
+      items: guides,
+      href: "/guides",
+      count: counts.guides,
+      note: "Guide pages should move visitors from research into action with clearer workflows, mistakes to avoid, and next-step templates.",
+    },
+    {
+      key: "templates",
+      title: "Templates",
+      items: templates,
+      href: "/templates",
+      count: counts.templates,
+      note: "Templates capture high-intent searches best when they feel immediately usable, specific, and connected to examples and tools.",
+    },
+    {
+      key: "compare",
+      title: "Compare",
+      items: compare,
+      href: "/compare",
+      count: counts.compare,
+      note: "Compare pages should help buyers make decisions faster and deserve stronger placement because they can win high-commercial-intent traffic.",
+    },
+    {
+      key: "examples",
+      title: "Examples",
+      items: examples,
+      href: "/examples",
+      count: counts.examples,
+      note: "Example pages reduce creative guesswork by turning abstract advice into reusable proof, hooks, and script patterns.",
+    },
   ];
 
   return (
@@ -200,7 +241,12 @@ export default function ResourcesPage() {
                   </div>
                   <div className="mt-6 grid gap-6 lg:grid-cols-3">
                     {group.items.length > 0 ? (
-                      group.items.map((item) => <ContentCard key={`${group.key}-${item.slug}`} item={item} />)
+                      <>
+                        <div className="rounded-3xl border border-dashed border-primary/20 bg-primary/5 p-5 text-sm leading-7 text-muted-foreground lg:col-span-3">
+                          {group.note}
+                        </div>
+                        {group.items.map((item) => <ContentCard key={`${group.key}-${item.slug}`} item={item} />)}
+                      </>
                     ) : (
                       <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-6 text-sm leading-7 text-muted-foreground lg:col-span-3">
                         This section is now structurally supported and ready for expansion. Next step: add stronger {group.title.toLowerCase()} pages and connect them with guides, templates, and tools.

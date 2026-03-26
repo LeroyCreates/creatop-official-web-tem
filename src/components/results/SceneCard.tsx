@@ -43,6 +43,11 @@ interface ScriptSceneProps {
   productIntegration?: string;
   productionNotes?: string;
   emotionalTone?: string;
+  /** Optional props to satisfy union type usage */
+  videoUrl?: string;
+  startTime?: number;
+  endTime?: number;
+  sceneIndex?: number;
 }
 
 type SceneCardProps = AnalysisSceneProps | ScriptSceneProps;

@@ -312,10 +312,9 @@ export const Navbar = () => {
                     </>
                   ) : (
                     <>
-                      <Button variant="secondary" className="w-full justify-start" onClick={toggleTheme}>
-                        {theme === 'dark' ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                      </Button>
+                      <div className="px-2">
+                        <LanguageSwitcher />
+                      </div>
                       <Button className="w-full rounded-full shadow-lg shadow-primary/20" onClick={() => { setMobileOpen(false); handleGetStarted(); }}>
                         Get started
                       </Button>

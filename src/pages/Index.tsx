@@ -121,37 +121,6 @@ export default function Index() {
             </div>
           </section>
 
-          {/* ── Quick Resource Nav ── */}
-          <section className="py-10 lg:py-14">
-            <div className="container mx-auto px-6 lg:px-20">
-              <div className="flex flex-col gap-5 rounded-3xl border border-border/60 bg-gradient-to-r from-primary/5 via-background to-accent/5 px-6 py-6 shadow-sm sm:px-8 sm:py-8 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                    <BookOpen className="h-5 w-5 text-primary" />
-                  </div>
-                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                  {[
-                    { label: "Templates", href: "/templates", icon: FileText },
-                    { label: "Guides", href: "/guides", icon: Compass },
-                    { label: "Compare", href: "/compare", icon: GitCompareArrows },
-                    { label: "Examples", href: "/examples", icon: BookOpen },
-                  ].map((item) => (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary hover:shadow-md"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* ── Features (alternating layout with demos) ── */}
           <Features />
 

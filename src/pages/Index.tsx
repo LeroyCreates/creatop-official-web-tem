@@ -20,27 +20,6 @@ const socialProofStats = [
   { value: "4.9★", label: "Chrome Web Store" },
 ];
 
-const useCases = [
-  {
-    icon: ShoppingBag,
-    title: "TikTok Shop sellers",
-    description: "Launch faster with better scripts and clearer creator direction. Stop guessing what works.",
-    color: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Video,
-    title: "Creators & affiliates",
-    description: "Use stronger hooks and proof moments without sounding forced. Earn more per video.",
-    color: "bg-accent/10 text-accent",
-  },
-  {
-    icon: Users,
-    title: "UGC & growth teams",
-    description: "Standardize output quality across products, creators, and campaigns at scale.",
-    color: "bg-blue-100 text-blue-600",
-  },
-];
-
 const workflow = [
   {
     step: "01",

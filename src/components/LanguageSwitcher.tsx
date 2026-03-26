@@ -9,16 +9,16 @@ import { Button } from "@/components/ui/button";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
 
 const languages = [
-  { code: "zh-CN" as Language, flag: "🇨🇳", name: "简体中文" },
-  { code: "en" as Language, flag: "🇺🇸", name: "English" },
-  { code: "id" as Language, flag: "🇮🇩", name: "Bahasa Indonesia" },
-  { code: "fr" as Language, flag: "🇫🇷", name: "Français" },
-  { code: "ja" as Language, flag: "🇯🇵", name: "日本語" },
-  { code: "es" as Language, flag: "🇪🇸", name: "Español" },
-  { code: "de" as Language, flag: "🇩🇪", name: "Deutsch" },
-  { code: "pt" as Language, flag: "🇧🇷", name: "Português" },
-  { code: "ru" as Language, flag: "🇷🇺", name: "Русский" },
-  { code: "ar" as Language, flag: "🇸🇦", name: "العربية" },
+  { code: "zh-CN" as Language, name: "简体中文" },
+  { code: "en" as Language, name: "English" },
+  { code: "id" as Language, name: "Bahasa Indonesia" },
+  { code: "fr" as Language, name: "Français" },
+  { code: "ja" as Language, name: "日本語" },
+  { code: "es" as Language, name: "Español" },
+  { code: "de" as Language, name: "Deutsch" },
+  { code: "pt" as Language, name: "Português" },
+  { code: "ru" as Language, name: "Русский" },
+  { code: "ar" as Language, name: "العربية" },
 ];
 
 export const LanguageSwitcher = () => {

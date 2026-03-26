@@ -1,6 +1,6 @@
 /**
  * Smart Tag Recommendation Service
- * Uses Gemini to suggest relevant tags for resource library items
+ * Uses AI to suggest relevant tags for resource library items
  * Cost: 2 credits (T_AI_FETCH)
  */
 import {

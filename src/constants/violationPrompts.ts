@@ -110,7 +110,7 @@ export const PLATFORM_RULES: Record<PlatformRuleSet, { name: string; extraCatego
 };
 
 /**
- * Build the full violation detection prompt for Gemini
+ * Build the full violation detection prompt for AI
  */
 export function buildViolationDetectionPrompt(
   text: string,

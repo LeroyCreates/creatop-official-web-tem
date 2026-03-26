@@ -226,7 +226,7 @@ ${isChinese ? `🚨 **绝对必须遵守的强制要求**：
 }
 
 /**
- * Convert a File to base64 data URL for Gemini multimodal
+ * Convert a File to base64 data URL for AI multimodal
  */
 async function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -240,6 +240,57 @@ async function fileToBase64(file: File): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+/**
+ * Download video from URL and convert to base64.
+ * Returns { base64, mimeType } on success, or null if download fails (e.g. CORS).
+ * Enforces a 50MB size limit (same as Chrome extension).
+ */
+async function fetchVideoAsBase64(
+  videoUrl: string,
+  timeoutMs = 180_000
+): Promise<{ base64: string; mimeType: string } | null> {
+  const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    console.log('[VideoAnalyzer] Downloading video from:', videoUrl.slice(0, 80) + '...');
+    const res = await fetch(videoUrl, { signal: controller.signal });
+    if (!res.ok) {
+      console.warn('[VideoAnalyzer] Video download HTTP error:', res.status);
+      return null;
+    }
+
+    const blob = await res.blob();
+    if (blob.size > MAX_VIDEO_SIZE) {
+      console.warn('[VideoAnalyzer] Video too large:', (blob.size / 1024 / 1024).toFixed(1), 'MB (limit 50MB)');
+      return null;
+    }
+
+    const mimeType = blob.type || 'video/mp4';
+    const arrayBuffer = await blob.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+    let binary = '';
+    const chunkSize = 8192;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const base64 = btoa(binary);
+
+    console.log('[VideoAnalyzer] Video downloaded:', (blob.size / 1024 / 1024).toFixed(1), 'MB, mimeType:', mimeType);
+    return { base64, mimeType };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      console.warn('[VideoAnalyzer] Video download timed out');
+    } else {
+      console.warn('[VideoAnalyzer] Video download failed (likely CORS):', err);
+    }
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -285,34 +336,55 @@ export async function analyzeVideoByUrl(
     console.warn('[VideoAnalyzer] TikHub fetch failed, proceeding with URL only:', err);
   }
 
+  // Step 2: Download actual video for visual analysis (like Chrome extension)
+  let videoData: { base64: string; mimeType: string } | null = null;
+  if (videoPlayUrl) {
+    videoData = await fetchVideoAsBase64(videoPlayUrl);
+  }
+  if (!videoData) {
+    console.warn('[VideoAnalyzer] Could not download video — AI will analyze without visual content');
+  }
+
   const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
 
-  // Build context — omit duration if 0 to avoid confusing Gemini
+  // Build context text with metadata
   let metaSummary = `Video URL: ${shareUrl}`;
   if (videoMeta?.aweme_detail) {
-    const parts: string[] = [];
-    if (videoDuration > 0) parts.push(`Duration ${videoDuration}s`);
-    if (authorName !== 'Unknown') parts.push(`Author ${authorName}`);
-    if (viewCount > 0) parts.push(`Views ${viewCount}`);
-    if (likeCount > 0) parts.push(`Likes ${likeCount}`);
-    if (parts.length > 0) metaSummary += `\nVideo metadata: ${parts.join(', ')}.`;
-    metaSummary += `\nFull Metadata: ${JSON.stringify(videoMeta).slice(0, 3000)}`;
+    const metaParts: string[] = [];
+    if (videoDuration > 0) metaParts.push(`Duration ${videoDuration}s`);
+    if (authorName !== 'Unknown') metaParts.push(`Author ${authorName}`);
+    if (viewCount > 0) metaParts.push(`Views ${viewCount}`);
+    if (likeCount > 0) metaParts.push(`Likes ${likeCount}`);
+    if (metaParts.length > 0) metaSummary += `\nVideo metadata: ${metaParts.join(', ')}.`;
   }
-  const contextText = metaSummary;
+
+  // Build request parts — include video binary when available (via inline_data, same as file upload path)
+  const requestParts: GeminiPart[] = [];
+  if (videoData) {
+    requestParts.push({
+      inline_data: { mime_type: videoData.mimeType, data: videoData.base64 },
+    });
+  }
+  requestParts.push({ text: metaSummary });
+  requestParts.push({ text: prompt });
 
   const request: GenerateContentRequest = {
     contents: [
       {
         role: 'user',
-        parts: [{ text: contextText }, { text: prompt }],
+        parts: requestParts,
       },
     ],
     systemInstruction: {
       parts: [
         {
-          text: mode === 'deep'
-            ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
-            : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.',
+          text: videoData
+            ? (mode === 'deep'
+              ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. You are analyzing the actual video file provided. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see and hear in the video.'
+              : 'You are an elite TikTok video analyst. You are analyzing the actual video file provided. Output extremely precise, professional, and structured JSON analysis based on the visual and audio content of the video.')
+            : (mode === 'deep'
+              ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
+              : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.'),
         },
       ],
     },
@@ -325,11 +397,11 @@ export async function analyzeVideoByUrl(
     },
   };
 
-  console.log('[VideoAnalyzer] Calling Gemini for', mode, 'analysis...');
+  console.log('[VideoAnalyzer] Calling AI for', mode, 'analysis...', videoData ? '(with video)' : '(text-only fallback)');
   const response = await proxyGeminiGenerate({
     model: 'gemini-2.5-flash',
     request,
-    timeoutMs: mode === 'deep' ? 240_000 : 120_000,
+    timeoutMs: mode === 'deep' ? 300_000 : 180_000,
   });
 
   const rawText = extractGeminiText(response);
@@ -385,7 +457,7 @@ export async function analyzeVideoByUrl(
 
 /**
  * Analyze a video from a local file upload (multimodal)
- * Sends the video directly to Gemini for visual analysis
+ * Sends the video directly to AI for visual analysis
  */
 export async function analyzeVideoByFile(
   file: File,
@@ -448,7 +520,7 @@ export async function analyzeVideoByFile(
     },
   };
 
-  console.log('[VideoAnalyzer] Calling Gemini for file-based', mode, 'analysis...');
+  console.log('[VideoAnalyzer] Calling AI for file-based', mode, 'analysis...');
   const response = await proxyGeminiGenerate({
     model: 'gemini-2.5-flash',
     request,

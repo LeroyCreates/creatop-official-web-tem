@@ -220,7 +220,7 @@ export function cleanJsonResponse(text: string): string {
   }
   cleaned = cleaned.trim();
 
-  // Attempt to repair truncated JSON (e.g. when Gemini output is cut off by maxOutputTokens)
+  // Attempt to repair truncated JSON (e.g. when AI output is cut off by maxOutputTokens)
   try {
     JSON.parse(cleaned);
     return cleaned;

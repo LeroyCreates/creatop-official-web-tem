@@ -91,13 +91,29 @@ export function getRelatedContent(item: ContentItem, limit = 3) {
   const sharedTagScore = (candidate: ContentItem) =>
     candidate.tags.filter((tag) => item.tags.includes(tag)).length;
 
+  const collectionPathPriority: Record<ContentCollection, ContentCollection[]> = {
+    blog: ["guides", "compare", "templates", "examples", "blog"],
+    guides: ["templates", "examples", "compare", "blog", "guides"],
+    templates: ["examples", "guides", "compare", "blog", "templates"],
+    compare: ["guides", "templates", "examples", "blog", "compare"],
+    examples: ["templates", "guides", "compare", "blog", "examples"],
+  };
+
+  const collectionRank = (candidate: ContentItem) => {
+    const order = collectionPathPriority[item.collection];
+    const index = order.indexOf(candidate.collection);
+    return index === -1 ? 999 : index;
+  };
+
   return allContent
     .filter((candidate) => candidate.slug !== item.slug)
     .sort((a, b) => {
-      const sameCollection = Number(b.collection === item.collection) - Number(a.collection === item.collection);
       const tagDiff = sharedTagScore(b) - sharedTagScore(a);
+      const collectionDiff = collectionRank(a) - collectionRank(b);
+      const sameCollectionDiff = Number(b.collection === item.collection) - Number(a.collection === item.collection);
+      const featuredDiff = Number(b.featured) - Number(a.featured);
       const dateDiff = new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
-      return sameCollection || tagDiff || dateDiff;
+      return tagDiff || collectionDiff || featuredDiff || sameCollectionDiff || dateDiff;
     })
     .slice(0, limit);
 }

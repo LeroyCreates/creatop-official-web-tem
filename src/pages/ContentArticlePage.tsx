@@ -104,7 +104,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
     return <Navigate to={`/${collection}`} replace />;
   }
 
-  const related = getRelatedContent(item, 3);
+  const related = getRelatedContent(item, 4);
   const playbook = collectionPlaybooks[item.collection];
   const breadcrumbs = [
     { name: "Home", url: "/" },
@@ -236,6 +236,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
 
               <Card className="rounded-[2rem] border border-border/70 p-6 shadow-sm">
                 <div className="text-sm font-medium text-primary">Related reading</div>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">Move through the library in a clearer path: trend → workflow → template → example → decision.</p>
                 <div className="mt-4 space-y-4">
                   {related.map((entry) => (
                     <Link key={entry.slug} to={entry.recommendedUrl} className="group block rounded-2xl border border-border/70 p-4 transition hover:border-primary/40 hover:bg-primary/5">

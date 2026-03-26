@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { getContentBySlug, getRelatedContent } from "@/content";
 import type { ContentCollection } from "@/content/types";
 import { format } from "date-fns";
-import { ArrowRight, CalendarDays, Clock3, ExternalLink } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, ExternalLink, Link2 } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 
 interface ContentArticlePageProps {
@@ -169,6 +169,54 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
               <Card className="rounded-[2rem] border border-border/70 p-8 shadow-sm sm:p-12">
                 <MarkdownContent markdown={item.body} />
               </Card>
+
+              {(item.collection === "templates" || item.collection === "compare" || item.collection === "examples") && (
+                <Card className="rounded-[2rem] border border-primary/20 bg-primary/5 p-6 shadow-sm sm:p-8">
+                  <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                    <Link2 className="h-4 w-4" />
+                    Next best step
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Do not stop at this page. Use the next asset in the workflow.</h2>
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    {item.collection === "templates" && (
+                      <>
+                        <Link to="/examples" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">See working examples</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">Open example pages to see how this template should sound in real scripts, proof blocks, and category-specific use cases.</p>
+                        </Link>
+                        <Link to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">Turn it into output</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">Use Creatop tools to move from framework to actual script drafts, creator briefs, and faster production loops.</p>
+                        </Link>
+                      </>
+                    )}
+                    {item.collection === "compare" && (
+                      <>
+                        <Link to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">Use a reusable template</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">Once the decision is clearer, move into templates so the team can actually execute instead of staying at evaluation level.</p>
+                        </Link>
+                        <Link to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">Try the product workflow</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">The strongest compare pages should end with action. Test the workflow directly inside Creatop after reading the comparison.</p>
+                        </Link>
+                      </>
+                    )}
+                    {item.collection === "examples" && (
+                      <>
+                        <Link to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">Steal the structure</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">Move from inspiration to execution by opening templates that turn these patterns into reusable frameworks.</p>
+                        </Link>
+                        <Link to="/guides" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                          <div className="text-sm font-medium text-primary">Learn the workflow</div>
+                          <p className="mt-2 text-sm leading-7 text-muted-foreground">If you need the process behind the example, jump into guides for scripting, briefing, QA, and creative operations.</p>
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </Card>
+              )}
 
               <Card className="rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,rgba(124,58,237,0.08),rgba(255,255,255,1))] p-6 shadow-sm sm:p-8">
                 <div className="text-sm font-medium text-primary">How to use this page type</div>

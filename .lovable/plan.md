@@ -1,50 +1,50 @@
 
 
-# 导航栏 & 登录流程优化方案
+# 优化方案：去除 Dark Mode + 加入多语言切换 + 修复构建错误
 
-## 当前问题
+## 一、修复构建错误（前置）
 
-1. **两个按钮竞争注意力**：「Sign in」和「Get started」并排，用户不知道该点哪个
-2. **Get started 没触发登录**：它直接跳转 `/tools`，而 Sign in 才弹登录框——逻辑割裂
-3. **登录弹窗文案过度设计**：渐变头部 + "Unlock all AI-powered creator tools" 太重
-4. **Credits 徽章占据导航栏空间**：登录后 credits + 头像 + 名字让顶栏很拥挤
-5. **主题切换按钮位置突兀**：圆形边框按钮和其他元素风格不统一
+**文件**：`src/components/results/SceneCard.tsx`
+- `SceneCardProps` 是联合类型 `AnalysisSceneProps | ScriptSceneProps`，JSX 无法对联合类型做判别
+- 将 `videoUrl`、`startTime`、`endTime`、`sceneIndex` 作为可选属性加到 `ScriptSceneProps` 中，消除 TS2322 错误
 
----
+## 二、去除全局 Dark Mode，换成多语言切换
 
-## 建议清单（按优先级）
+**文件**：`src/components/Navbar.tsx`
 
-### 建议 1：只保留一个「Get started」按钮
-- 删除「Sign in」按钮
-- 「Get started」的逻辑改为：未登录 → 弹出登录框；已登录 → 跳转 `/tools`
-- 移动端同理，只保留一个按钮
+### 未登录状态（桌面端）
+- 删除独立的日/夜模式圆形按钮（第 216-222 行）
+- 替换为 `<LanguageSwitcher />` 组件（已有 `src/components/LanguageSwitcher.tsx`）
+- 保留 "Get started" 按钮
 
-### 建议 2：简化登录弹窗
-- 去掉渐变头部和浮动 logo 装饰
-- 只保留：标题「Sign in to continue」+ Google 按钮
-- 更小更轻量，像 Genspark 那样的极简风格
+### 已登录状态（桌面端头像下拉菜单）
+- 删除 Dark/Light mode 菜单项（第 202-205 行）
+- 不再需要 `useTheme`、`Moon`、`Sun` 的 import
 
-### 建议 3：Credits 移入头像下拉菜单
-- 导航栏不再单独显示 credits 徽章
-- 在头像下拉菜单顶部显示「🪙 XX Credits」
-- 顶栏更干净
+### 移动端侧边栏
+- 删除所有 Dark/Light mode 按钮（登录和未登录两处，第 316-319 行、第 326-329 行）
+- 在移动端底部加一个 `<LanguageSwitcher />` 替代
 
-### 建议 4：登录后「Get started」变为头像按钮
-- 已登录时，右侧只显示头像（去掉用户名文字，只保留头像圆形按钮）
-- 点击展开下拉：Credits / Library / Settings / Log out
-- 参考 Manus 的极简头像按钮风格
+### 清理
+- 移除 `import { useTheme } from "next-themes"`
+- 移除 `Moon`, `Sun` 图标 import
+- 移除 `toggleTheme` 函数
 
-### 建议 5：主题切换移入头像下拉菜单或页脚
-- 顶栏去掉独立的日/夜模式按钮
-- 放到头像下拉菜单底部（登录后）或页脚（未登录时）
-- 减少顶栏元素数量
+## 三、Settings 页面优化
 
----
+**文件**：`src/pages/SettingsPage.tsx`
+
+当前设置页已经很完整（参考截图），主要做几个视觉提升：
+
+1. **移动端顶部 Tab 导航**：在 `md:hidden` 下显示一行水平滚动的 tab 按钮（Account / Billing / Preferences / Support），方便手机用户快速跳转，不用长滚动
+2. **Preferences 区块去掉多余空白**：当前 Language 下拉和 Credit Alerts 之间的间距可以更紧凑
+3. **Support 区块加圆角卡片图标**：给 Help Center、Send Feedback、Privacy Policy 每项加上统一的左侧小图标容器，和上方的 Plan 卡片风格一致
 
 ## 实施范围
 
 | 文件 | 改动 |
 |------|------|
-| `src/components/Navbar.tsx` | 删除 Sign in 按钮；Get started 改为条件逻辑（未登录弹框/已登录跳转）；删除 credits 徽章；精简头像按钮（去用户名）；主题切换移入下拉菜单；移动端同步简化 |
-| `src/components/LoginModal.tsx` | 去掉渐变头部装饰；简化为标题 + Google 按钮的极简卡片 |
+| `src/components/results/SceneCard.tsx` | `ScriptSceneProps` 加 4 个可选属性，修复构建错误 |
+| `src/components/Navbar.tsx` | 删除所有 Dark Mode 相关代码；桌面端未登录和移动端加 `<LanguageSwitcher />` |
+| `src/pages/SettingsPage.tsx` | 加移动端水平 tab 导航 |
 

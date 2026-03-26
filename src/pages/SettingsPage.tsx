@@ -302,6 +302,27 @@ const SettingsPage = () => {
           <p className="text-sm text-muted-foreground mt-1">{t.settingsDesc}</p>
         </div>
 
+        {/* ── Mobile Tab Navigation ── */}
+        <div className="md:hidden flex gap-1 overflow-x-auto pb-4 -mx-1 px-1 scrollbar-none">
+          {NAV_ITEMS.map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition shrink-0 ${
+                  activeSection === item.id
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex gap-8">
 
           {/* ── Left Sidebar Navigation (desktop) ── */}

@@ -303,22 +303,6 @@ const VideoAnalyzerPanel = () => {
             </Button>
           </div>
 
-          {/* ===== VIDEO PLAYER (if available) ===== */}
-          {result.videoPlayUrl && (
-            <div className="rounded-2xl overflow-hidden shadow-sm border border-border/40 max-w-2xl">
-              <video
-                ref={videoRef}
-                src={result.videoPlayUrl}
-                controls
-                className="w-full max-h-[420px] bg-black"
-                preload="metadata"
-                onError={() => {
-                  if (result.shareUrl) handleRefreshVideoUrl();
-                }}
-              />
-            </div>
-          )}
-
           {/* ===== VIDEO OVERVIEW — full-width card (matches extension layout) ===== */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 lg:p-8 space-y-5">
             <h3 className="text-xl font-bold text-foreground">{result.videoOverview.title}</h3>

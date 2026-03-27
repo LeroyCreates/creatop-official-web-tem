@@ -360,7 +360,32 @@ export const resourceLibraryService = {
     return res || { records: [], total: 0, current: 1, size: 12 };
   },
 
-  async getVideoAnalysisDetail(id: number): Promise<any> {
-    return fetchBackend<any>(`/reslibrary/video/analysis/detail?id=${id}`);
+  async getVideoAnalysisDetail(analysisId: number): Promise<any> {
+    return fetchBackend<any>(`/reslibrary/video/analysis/detail?analysisId=${analysisId}`);
+  },
+
+  async createAnalysisReport(analysisData: {
+    videoInfo: any;
+    contentSummary?: string;
+    coreExplosivePoint?: string;
+    hotFactors?: string;
+    narrativeFramework?: string;
+    contentTags?: string;
+    videoHighlights?: string;
+    productSellingPoints?: string;
+    optimizationSuggestions?: string;
+    analysisStatus?: string;
+    errorMessage?: string;
+    sceneBreakdowns?: any[];
+  }): Promise<{ videoId: number | string; analysisId: number | string }> {
+    const res = await fetchBackend<{ videoId: number | string; analysisId: number | string }>(
+      '/reslibrary/video/analysis/create',
+      {
+        method: 'POST',
+        body: JSON.stringify(analysisData),
+      }
+    );
+    if (!res) throw new Error('Failed to create analysis report');
+    return res;
   },
 };

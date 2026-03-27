@@ -430,22 +430,34 @@ export async function analyzeVideoByUrl(
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {
-      await resourceLibraryService.createVideo({
-        videoUrl: shareUrl,
-        videoTitle: parsed.videoOverview?.title || 'Video Analysis',
-        videoDescription: parsed.videoOverview?.contentSummary || '',
-        sourcePlatform: 'tiktok',
-        authorName,
-        authorFollowers,
-        duration: videoDuration,
-        viewCount,
-        likeCount,
-        commentCount,
-        shareCount,
+      await resourceLibraryService.createAnalysisReport({
+        videoInfo: {
+          videoUrl: shareUrl,
+          canonicalUrl: shareUrl,
+          videoTitle: parsed.videoOverview?.title || 'Video Analysis',
+          videoDescription: parsed.videoOverview?.contentSummary || '',
+          sourcePlatform: 'tiktok',
+          authorName,
+          authorFollowers,
+          duration: videoDuration,
+          viewCount,
+          likeCount,
+          commentCount,
+          shareCount,
+        },
+        contentSummary: parsed.videoOverview?.contentSummary,
+        coreExplosivePoint: parsed.videoOverview?.coreHotspots,
+        hotFactors: parsed.videoOverview?.popularFactors,
+        narrativeFramework: parsed.videoOverview?.narrativeFramework,
+        contentTags: parsed.videoOverview?.contentTags?.join(','),
+        videoHighlights: JSON.stringify(parsed.videoSuggestions?.strengths),
+        productSellingPoints: JSON.stringify(parsed.videoSuggestions?.productHighlights),
+        optimizationSuggestions: JSON.stringify(parsed.videoSuggestions?.optimizationAdvice),
         analysisStatus: 'completed',
+        sceneBreakdowns: parsed.sceneBreakdown,
       });
     } catch (saveErr) {
-      console.warn('[VideoAnalyzer] Library save failed (result still returned):', saveErr);
+      console.warn('[VideoAnalyzer] Analysis report save failed (result still returned):', saveErr);
     }
 
     return parsed;
@@ -539,17 +551,33 @@ export async function analyzeVideoByFile(
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {
-      await resourceLibraryService.createVideo({
-        videoUrl: `file://${file.name}`,
-        videoTitle: parsed.videoOverview?.title || file.name,
-        videoDescription: parsed.videoOverview?.contentSummary || '',
-        sourcePlatform: 'local',
-        authorName: 'Local Upload',
-        duration: videoDuration,
+      await resourceLibraryService.createAnalysisReport({
+        videoInfo: {
+          videoUrl: `file://${file.name}`,
+          canonicalUrl: `file://${file.name}`,
+          videoTitle: parsed.videoOverview?.title || file.name,
+          videoDescription: parsed.videoOverview?.contentSummary || '',
+          sourcePlatform: 'local',
+          authorName: 'Local Upload',
+          duration: videoDuration,
+          viewCount: 0,
+          likeCount: 0,
+          commentCount: 0,
+          shareCount: 0,
+        },
+        contentSummary: parsed.videoOverview?.contentSummary,
+        coreExplosivePoint: parsed.videoOverview?.coreHotspots,
+        hotFactors: parsed.videoOverview?.popularFactors,
+        narrativeFramework: parsed.videoOverview?.narrativeFramework,
+        contentTags: parsed.videoOverview?.contentTags?.join(','),
+        videoHighlights: JSON.stringify(parsed.videoSuggestions?.strengths),
+        productSellingPoints: JSON.stringify(parsed.videoSuggestions?.productHighlights),
+        optimizationSuggestions: JSON.stringify(parsed.videoSuggestions?.optimizationAdvice),
         analysisStatus: 'completed',
+        sceneBreakdowns: parsed.sceneBreakdown,
       });
     } catch (saveErr) {
-      console.warn('[VideoAnalyzer] Library save failed (result still returned):', saveErr);
+      console.warn('[VideoAnalyzer] Analysis report save failed (result still returned):', saveErr);
     }
 
     return parsed;

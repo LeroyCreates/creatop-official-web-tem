@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEOHead } from '@/components/SEOHead';
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
+import { resourceLibraryService } from '@/services/resourceLibraryService';
 import { refreshVideoPlayUrl } from '@/services/aiProxyClient';
 import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
@@ -70,6 +71,63 @@ const VideoAnalyzerPanel = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [notes, setNotes] = useState('');
+
+  const [searchParams] = useSearchParams();
+  const historyVideoId = searchParams.get('videoId');
+
+  // Load historical analysis from library when videoId is present
+  useEffect(() => {
+    if (!historyVideoId || result) return;
+    (async () => {
+      try {
+        setLoading(true);
+        // Step 1: Find analysis records for this videoId
+        const analysisList = await resourceLibraryService.getVideoAnalysisList({ videoId: historyVideoId, pageSize: 1 });
+        const latestAnalysis = analysisList?.records?.[0];
+        if (!latestAnalysis?.id) {
+          console.warn('[VideoAnalyzer] No analysis found for videoId:', historyVideoId);
+          return;
+        }
+        // Step 2: Get full analysis detail using analysisId
+        const detail = await resourceLibraryService.getVideoAnalysisDetail(latestAnalysis.id);
+        if (detail) {
+          const mapped: VideoAnalysisResult = {
+            videoOverview: {
+              title: detail.videoOverview?.title || detail.videoInfo?.videoTitle || '',
+              contentTags: detail.videoOverview?.contentTags || (detail.contentTags ? detail.contentTags.split(',') : []),
+              contentSummary: detail.videoOverview?.contentSummary || detail.contentSummary || '',
+              contentFormat: detail.videoOverview?.contentFormat || '',
+              narrativeFramework: detail.videoOverview?.narrativeFramework || detail.narrativeFramework || '',
+              coreHotspots: detail.videoOverview?.coreHotspots || detail.coreExplosivePoint || '',
+              popularFactors: detail.videoOverview?.popularFactors || detail.hotFactors || '',
+              performance: detail.videoOverview?.performance || {
+                views: String(detail.videoInfo?.viewCount || 0),
+                likes: String(detail.videoInfo?.likeCount || 0),
+                comments: String(detail.videoInfo?.commentCount || 0),
+                shares: String(detail.videoInfo?.shareCount || 0),
+              },
+            },
+            sceneBreakdown: detail.sceneBreakdown || detail.sceneBreakdowns || [],
+            videoSuggestions: detail.videoSuggestions || {
+              strengths: detail.videoHighlights ? JSON.parse(detail.videoHighlights) : [],
+              productHighlights: detail.productSellingPoints ? JSON.parse(detail.productSellingPoints) : [],
+              optimizationAdvice: detail.optimizationSuggestions ? JSON.parse(detail.optimizationSuggestions) : [],
+            },
+            deepInsights: detail.deepInsights,
+            videoPlayUrl: detail.videoPlayUrl || detail.videoInfo?.videoUrl || '',
+            videoDuration: detail.videoDuration || detail.videoInfo?.duration || 0,
+            shareUrl: detail.shareUrl || detail.videoInfo?.videoUrl || '',
+          };
+          setResult(mapped);
+          setUrl(detail.videoInfo?.videoUrl || '');
+        }
+      } catch (err) {
+        console.warn('[VideoAnalyzer] Failed to load history analysis:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [historyVideoId]);
 
   /** Refresh expired TikTok CDN URL via TikHub (uses 24h server cache — free) */
   const handleRefreshVideoUrl = useCallback(async (): Promise<string> => {
@@ -288,7 +346,7 @@ const VideoAnalyzerPanel = () => {
         </Card>
       )}
 
-      {result && (
+      {result && result.videoOverview && (
         <div className="space-y-6">
           {/* Header bar */}
           <div className="flex items-center justify-between">
@@ -306,7 +364,7 @@ const VideoAnalyzerPanel = () => {
 
           {/* ===== VIDEO OVERVIEW — full-width card (matches extension layout) ===== */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 lg:p-8 space-y-5">
-            <h3 className="text-xl font-bold text-foreground">{result.videoOverview.title}</h3>
+            <h3 className="text-xl font-bold text-foreground">{result.videoOverview?.title || 'Video Analysis'}</h3>
 
             {/* Performance Metrics — horizontal row */}
             {result.videoOverview.performance && (

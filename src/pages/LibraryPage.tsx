@@ -3,6 +3,7 @@
  * Includes: search, tag filtering, batch operations, pagination, thumbnails
  */
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Card } from '@/components/ui/card';
@@ -50,6 +51,7 @@ function fmtNum(n?: number): string {
 export const LibraryPage = () => {
   const { isAuthenticated, setShowLoginModal } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<TabKey>('videos');
   const [searchQuery, setSearchQuery] = useState('');
@@ -269,6 +271,7 @@ export const LibraryPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeTab === 'videos' && videos.map(v => (
               <VideoCard key={v.id} video={v} tags={getResourceTags(v.id)} selected={selectedIds.has(v.id)} onSelect={() => toggleSelect(v.id)}
+                onView={() => navigate(`/tools/video-analyzer/use?videoId=${v.id}`)}
                 onDownload={() => { resourceLibraryService.downloadVideo(v.id).catch(() => toast({ title: 'Download failed', variant: 'destructive' })); }}
                 onAiTag={async () => {
                   try {
@@ -305,19 +308,19 @@ export const LibraryPage = () => {
 
 // ─── Card Components ───
 
-function VideoCard({ video, tags, selected, onSelect, onDownload, onAiTag }: {
+function VideoCard({ video, tags, selected, onSelect, onView, onDownload, onAiTag }: {
   video: VideoResource; tags: TagInfo[]; selected: boolean; onSelect: () => void;
-  onDownload?: () => void; onAiTag?: () => void;
+  onView?: () => void; onDownload?: () => void; onAiTag?: () => void;
 }) {
   return (
-    <Card className={`overflow-hidden transition hover:shadow-md ${selected ? 'ring-2 ring-primary' : ''}`}>
+    <Card className={`overflow-hidden transition hover:shadow-md cursor-pointer ${selected ? 'ring-2 ring-primary' : ''}`} onClick={onView}>
       <div className="relative aspect-video bg-muted group">
         {video.thumbnailUrl ? (
           <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center"><Video className="h-8 w-8 text-muted-foreground/30" /></div>
         )}
-        <div className="absolute top-2 left-2"><Checkbox checked={selected} onCheckedChange={onSelect} className="bg-background/80 border-border" /></div>
+        <div className="absolute top-2 left-2" onClick={(e) => e.stopPropagation()}><Checkbox checked={selected} onCheckedChange={onSelect} className="bg-background/80 border-border" /></div>
         {video.sourcePlatform && <Badge variant="secondary" className="absolute top-2 right-2 text-[9px] bg-background/80">{video.sourcePlatform}</Badge>}
         {/* Action buttons on hover */}
         <div className="absolute bottom-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

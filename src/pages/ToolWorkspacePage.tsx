@@ -37,24 +37,8 @@ import { ScriptPickerDialog } from '@/components/ScriptPickerDialog';
 import { AnalysisConfigDialog, loadSavedAnalysisConfig } from '@/components/AnalysisConfigDialog';
 import { ScoreRing, StatCard, InsightBlock, SceneCard } from '@/components/results';
 
-/* ────────── Operation hints per tool ────────── */
-const TOOL_HINTS: Record<string, string> = {
-  'video-analyzer': 'Paste a TikTok video URL or upload a video file to get started',
-  'script-generator': 'Fill in your product details or pick from library and generate a script',
-  'deep-chat': 'Ask any content strategy question below',
-  'banned-words': 'Paste your text or video URL to scan for restricted content',
-};
-
-/* ────────── Tab config ────────── */
-const TABS = [
-  { key: 'video-analyzer', label: 'Analysis', icon: Search },
-  { key: 'script-generator', label: 'Scripts', icon: FileText },
-  { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
-  { key: 'library', label: 'Library', icon: Library },
-  { key: 'settings', label: 'Settings', icon: Settings },
-] as const;
-
-type TabKey = (typeof TABS)[number]['key'];
+/* ────────── Tab key type (tools only — library/settings redirect) ────────── */
+type TabKey = ToolTabKey;
 
 /* ────────── Video Analyzer ────────── */
 const VideoAnalyzerPanel = () => {

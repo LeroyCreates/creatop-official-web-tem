@@ -521,7 +521,7 @@ export async function generateScript(
   let lastError: Error | null = null;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const response = await proxyGeminiGenerate({ model: 'gemini-2.5-flash', request, timeoutMs: 120_000 });
+      const response = await proxyGeminiGenerate({ model: 'gemini-3-flash-preview', request, timeoutMs: 120_000 });
       const text = extractGeminiText(response);
       if (!text) throw new Error('AI returned empty response');
 

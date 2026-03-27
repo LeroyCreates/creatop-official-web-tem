@@ -139,7 +139,7 @@ export async function sendDeepChat(
   };
 
   const response = await proxyGeminiGenerate({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3-flash-preview',
     request,
   });
 

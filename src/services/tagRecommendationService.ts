@@ -36,7 +36,7 @@ Return ONLY a JSON array of tag strings (e.g., ["tag1", "tag2", ...]). No explan
   };
 
   const response = await proxyGeminiGenerate({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3-flash-preview',
     request,
   });
 

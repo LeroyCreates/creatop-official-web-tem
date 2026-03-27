@@ -399,7 +399,7 @@ export async function analyzeVideoByUrl(
 
   console.log('[VideoAnalyzer] Calling AI for', mode, 'analysis...', videoData ? '(with video)' : '(text-only fallback)');
   const response = await proxyGeminiGenerate({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3-flash-preview',
     request,
     timeoutMs: mode === 'deep' ? 300_000 : 180_000,
   });
@@ -522,7 +522,7 @@ export async function analyzeVideoByFile(
 
   console.log('[VideoAnalyzer] Calling AI for file-based', mode, 'analysis...');
   const response = await proxyGeminiGenerate({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3-flash-preview',
     request,
     timeoutMs: mode === 'deep' ? 300_000 : 180_000,
   });

@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEOHead } from '@/components/SEOHead';
@@ -18,7 +18,7 @@ import {
   Settings, Download, Library, Upload, FileDown, Package, RefreshCw, Replace,
   Play, Trash, X, Eye, Heart, Share2, Video, Lightbulb, TrendingUp,
   CheckCircle2, Target, Users, BookOpen, BarChart3, Zap,
-  Pen, Save, RotateCcw, Wand2, ChevronDown,
+  Pen, Save, RotateCcw, Wand2, ChevronDown, Compass, LayoutTemplate,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
@@ -1533,14 +1533,52 @@ const ToolWorkspacePage = () => {
   }
 
   const PanelComponent = PANEL_MAP[activeTab] || VideoAnalyzerPanel;
+  const location = useLocation();
+
+  const sidebarTools = TABS.filter(t => t.key !== 'library' && t.key !== 'settings');
+  const sidebarAccountItems = TABS.filter(t => t.key === 'library' || t.key === 'settings');
+
+  const SidebarButton = ({ tab }: { tab: typeof TABS[number] }) => (
+    <button
+      onClick={() => handleTabChange(tab.key)}
+      className={`flex items-center gap-2.5 w-full rounded-lg px-3 py-2.5 text-sm font-medium transition-colors text-left ${
+        activeTab === tab.key
+          ? 'bg-primary/10 text-primary'
+          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+      }`}
+    >
+      <tab.icon className="h-4 w-4 shrink-0" />
+      {tab.label}
+    </button>
+  );
 
   return (
     <>
       <SEOHead title="Creatop Tools — AI TikTok Toolkit" description="Analyze videos, generate scripts, chat with AI, and check banned words." />
       <Navbar />
-      <main className="min-h-screen pt-20">
-        <div className="sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-          <div className="mx-auto max-w-3xl lg:max-w-6xl">
+      <div className="flex min-h-screen pt-20">
+
+        {/* ── Left Sidebar (desktop only) ── */}
+        <aside className="hidden lg:flex flex-col fixed left-0 top-20 bottom-0 w-52 border-r border-border bg-background z-30 overflow-y-auto">
+          <div className="flex flex-col gap-1 px-3 py-5">
+
+            {/* TOOLS */}
+            <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Tools</p>
+            {sidebarTools.map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
+
+            {/* ACCOUNT */}
+            <div className="mt-5 border-t border-border pt-4 flex flex-col gap-1">
+              {sidebarAccountItems.map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
+            </div>
+
+          </div>
+        </aside>
+
+        {/* ── Main content ── */}
+        <main className="flex-1 min-w-0 lg:ml-52">
+
+          {/* Mobile tab bar (hidden on desktop) */}
+          <div className="lg:hidden sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
             <div className="flex overflow-x-auto scrollbar-none">
               {TABS.map((tab) => (
                 <button key={tab.key} onClick={() => handleTabChange(tab.key)}
@@ -1550,21 +1588,22 @@ const ToolWorkspacePage = () => {
               ))}
             </div>
           </div>
-        </div>
-        <div className="mx-auto max-w-3xl lg:max-w-6xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
-          {showOnboarding && (
-            <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
-              <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
-                <X className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-              <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
-              <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the tabs above to switch between tools. Each operation costs credits shown on the buttons.</p>
-            </Card>
-          )}
-          {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}
-          <PanelComponent />
-        </div>
-      </main>
+
+          <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
+            {showOnboarding && (
+              <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
+                <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
+                  <X className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+                <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
+                <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the sidebar to switch between tools. Each operation costs credits shown on the buttons.</p>
+              </Card>
+            )}
+            {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}
+            <PanelComponent />
+          </div>
+        </main>
+      </div>
     </>
   );
 };

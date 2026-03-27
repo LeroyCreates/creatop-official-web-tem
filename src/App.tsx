@@ -9,6 +9,7 @@ import { BillingProvider } from "@/contexts/BillingContext";
 import { HelmetProvider } from "react-helmet-async";
 import { Suspense, lazy } from "react";
 import { LoginModal } from "@/components/LoginModal";
+import { ResourcesLayout } from "@/components/ResourcesLayout";
 import Index from "./pages/Index";
 
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -46,17 +47,30 @@ const App = () => (
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/auth/callback" element={<AuthCallback />} />
-                    <Route path="/blog" element={<CollectionPage collection="blog" />} />
-                    <Route path="/blog/:slug" element={<ContentArticlePage collection="blog" />} />
-                    <Route path="/guides" element={<CollectionPage collection="guides" />} />
-                    <Route path="/guides/:slug" element={<ContentArticlePage collection="guides" />} />
-                    <Route path="/templates" element={<CollectionPage collection="templates" />} />
-                    <Route path="/templates/:slug" element={<ContentArticlePage collection="templates" />} />
-                    <Route path="/compare" element={<CollectionPage collection="compare" />} />
-                    <Route path="/compare/:slug" element={<ContentArticlePage collection="compare" />} />
-                    <Route path="/examples" element={<CollectionPage collection="examples" />} />
-                    <Route path="/examples/:slug" element={<ContentArticlePage collection="examples" />} />
+                    {/* Legacy redirects kept for backwards compat */}
+                    <Route path="/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
+                    <Route path="/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
+                    <Route path="/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
+                    <Route path="/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
+                    {/* Canonical /resources/* routes */}
                     <Route path="/resources" element={<ResourcesPage />} />
+                    <Route path="/resources/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
+                    <Route path="/resources/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
+                    <Route path="/resources/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
+                    <Route path="/resources/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
+                    <Route path="/resources/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
+                    <Route path="/resources/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
+                    <Route path="/resources/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
+                    <Route path="/resources/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
+                    <Route path="/resources/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
+                    <Route path="/resources/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
+                    {/* Old flat routes still work (sidebar added) */}
+                    <Route path="/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
+                    <Route path="/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
+                    <Route path="/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
+                    <Route path="/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
+                    <Route path="/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
+                    <Route path="/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
                     <Route path="/tools" element={<ToolsPage />} />
                     <Route path="/tools/:slug" element={<ToolDetailPage />} />
                     <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />

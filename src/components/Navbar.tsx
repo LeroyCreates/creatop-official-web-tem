@@ -16,11 +16,11 @@ const toolItems = [
 ];
 
 const resourceItems = [
-  { label: "Blog", description: "Industry insights & tips", icon: BookOpen, to: "/blog" },
-  { label: "Guides", description: "Step-by-step how-tos", icon: Compass, to: "/guides" },
-  { label: "Templates", description: "Ready-to-use script templates", icon: LayoutTemplate, to: "/templates" },
-  { label: "Compare", description: "See how tools & methods stack up", icon: Search, to: "/compare" },
-  { label: "Examples", description: "Real scripts & breakdowns", icon: FileText, to: "/examples" },
+  { label: "Blog", description: "Industry insights & tips", icon: BookOpen, to: "/resources/blog" },
+  { label: "Guides", description: "Step-by-step how-tos", icon: Compass, to: "/resources/guides" },
+  { label: "Templates", description: "Ready-to-use script templates", icon: LayoutTemplate, to: "/resources/templates" },
+  { label: "Compare", description: "See how tools & methods stack up", icon: Search, to: "/resources/compare" },
+  { label: "Examples", description: "Real scripts & breakdowns", icon: FileText, to: "/resources/examples" },
 ];
 
 export const Navbar = () => {

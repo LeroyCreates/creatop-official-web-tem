@@ -239,7 +239,7 @@ export const Navbar = () => {
                   <CollapsibleContent>
                     <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
                       {toolItems.map((item) => (
-                        <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}/use`} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                        <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}`} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
                           <item.icon className="h-4 w-4" />
                           {item.label}
                         </Link>

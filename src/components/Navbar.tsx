@@ -114,7 +114,7 @@ export const Navbar = () => {
             {openDropdown === "tools" && (
               <div className="absolute left-0 top-full mt-2 w-72 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
                 {toolItems.map((item) => (
-                  <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}/use`} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
+                  <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}`} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <item.icon className="h-4 w-4" />
                     </div>

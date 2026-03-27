@@ -55,8 +55,8 @@ const App = () => (
                     <Route path="/examples" element={<CollectionPage collection="examples" />} />
                     <Route path="/examples/:slug" element={<ContentArticlePage collection="examples" />} />
                     <Route path="/resources" element={<ResourcesPage />} />
-                    <Route path="/tools" element={<ToolsPage />} />
-                    <Route path="/tools/:slug" element={<ToolDetailPage />} />
+                    <Route path="/tools" element={<ToolWorkspacePage />} />
+                    <Route path="/tools/:slug" element={<ToolWorkspacePage />} />
                     <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
                     <Route path="/library" element={<LibraryPage />} />
                     <Route path="/settings" element={<SettingsPage />} />

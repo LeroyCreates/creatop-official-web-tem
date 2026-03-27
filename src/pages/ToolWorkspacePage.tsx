@@ -1356,7 +1356,10 @@ const BannedWordsPanel = () => {
         </div>
       )}
 
-      {/* Violation Check History */}
+    </div>
+  );
+};
+
 /* ────────── Panel map ────────── */
 const PANEL_MAP: Record<string, React.FC> = {
   'video-analyzer': VideoAnalyzerPanel,

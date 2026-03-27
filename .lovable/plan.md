@@ -1,46 +1,69 @@
 
 
-# 方案：主页保持不变 + `/tools` 直接进入新版工作台
+# 方案：修复构建错误 + 重设计 Tools 工作台（保留 Resources & Pricing 入口）
 
-## 核心思路
+## 一、修复构建错误
 
-用户进入 Creatop 看到的仍然是当前营销主页（`/`），但通过 Navbar 的 "Tools" 或 "Get Started" 可以一键切换到带侧边栏的工具工作台。
+**文件**：`src/services/excelExportService.ts` 第 76 行
 
-## 改动
+将 `typeof STYLES.dataValue` 改为宽泛类型，解决 `horizontal: "center"` 与 `"left"` 不兼容的问题：
 
-### 1. 路由统一（`src/App.tsx`）
-
-- **`/tools` 直接渲染 `ToolWorkspacePage`**（而非旧的 `ToolsPage`）
-- 删除 `/tools/:slug/use` 路由，合并为 `/tools/:slug?`（slug 可选，默认 video-analyzer）
-- 保留 `/tools/:slug` 也指向 `ToolWorkspacePage`
-- 删除 `ToolsPage` 和 `ToolDetailPage` 的引用
-
-```
-/              → Index（营销主页，不变）
-/tools         → ToolWorkspacePage（默认 video-analyzer）
-/tools/:slug   → ToolWorkspacePage（指定工具）
+```typescript
+function applyStyle(cell: ExcelJS.Cell, style: Record<string, any>, border = BORDER) {
 ```
 
-### 2. ToolWorkspacePage 适配（`src/pages/ToolWorkspacePage.tsx`）
+---
 
-- 去掉对 `/use` 后缀的依赖，`navigate` 改为 `/tools/${key}`
-- `useParams` 的 slug 直接作为 tab key，不再需要 `/tools/:slug/use` 格式
+## 二、Tools 工作台重设计
 
-### 3. Navbar 链接更新（`src/components/Navbar.tsx`）
+### 关于 Resources 和 Pricing 的处理
 
-- 工具项的链接从 `/tools/:slug/use` 改为 `/tools/:slug`
-- "Get Started" CTA 指向 `/tools`
+当 Tools 页面未来升级为主页时，Resources 和 Pricing 不会丢失，而是整合进工作台的导航体系中：
 
-### 4. WorkspaceSidebar 链接更新（`src/components/WorkspaceSidebar.tsx`）
+```text
+桌面端侧边栏结构：
+┌─────────────────┐
+│  Creatop Logo   │
+│  ═══════════════│
+│  TOOLS          │  ← 分组标题
+│  ● Analyze      │
+│  ○ Script       │
+│  ○ Chat         │
+│  ○ Check        │
+│  ═══════════════│
+│  RESOURCES      │  ← 分组标题
+│  ○ Blog         │
+│  ○ Guides       │
+│  ○ Templates    │
+│  ○ Compare      │
+│  ○ Examples     │
+│  ═══════════════│
+│  ○ Pricing      │  ← 底部固定项
+│  ○ Settings     │
+│  ───────────────│
+│  [User Avatar]  │
+└─────────────────┘
+```
 
-- 工具项导航路径同步改为 `/tools/${key}`
+### 具体策略
 
-### 涉及文件
+1. **Resources** — 侧边栏中作为独立分组，点击后在右侧内容区打开对应页面（通过 React Router 嵌套路由），不跳离工作台
+2. **Pricing** — 放在侧边栏底部固定位置，与 Settings 并列，点击弹出 Pricing 弹窗或在内容区展示
+3. **移动端** — Resources 和 Pricing 放入汉堡菜单的折叠分组中，核心工具仍用水平 tab 栏
+
+### 短期 vs 长期的过渡
+
+| 阶段 | 首页 | Tools 页 |
+|------|------|----------|
+| 短期（现在） | Index.tsx（营销页） | /tools — 工作台，侧边栏含 Resources/Pricing 链接（跳转到独立页面） |
+| 长期（工具完善后） | Tools 页成为首页 | Resources 在工作台内嵌套渲染；Pricing 改为弹窗 |
+
+短期实现时，Resources 和 Pricing 的侧边栏项使用 `<Link>` 跳转到现有页面，不需要重写这些页面。长期升级时只需把路由改为嵌套即可。
+
+### 实施文件
 
 | 文件 | 改动 |
 |------|------|
-| `src/App.tsx` | `/tools` 和 `/tools/:slug` 都渲染 `ToolWorkspacePage`；移除 `ToolsPage`、`ToolDetailPage` 引用 |
-| `src/pages/ToolWorkspacePage.tsx` | navigate 路径去掉 `/use` 后缀 |
-| `src/components/Navbar.tsx` | 工具链接改为 `/tools/:slug` |
-| `src/components/WorkspaceSidebar.tsx` | 工具导航路径同步 |
+| `src/services/excelExportService.ts` | `applyStyle` 参数类型拓宽 |
+| `src/pages/ToolWorkspacePage.tsx` | 引入 SidebarProvider 布局；TABS 扩展为含 category 分组（tools / resources / system）；桌面端侧边栏分组渲染；移动端汉堡菜单 + 工具 tab 栏；去掉工作台内的 Navbar/Footer |
 

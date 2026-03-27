@@ -85,8 +85,8 @@ export const Navbar = () => {
 
   return (
     <nav
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isScrolled ? "border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl" : "bg-transparent"
+      className={`fixed inset-x-0 top-0 z-50 pt-safe transition-all duration-300 ${
+        isScrolled ? "border-b border-border/60 bg-background/85 shadow-sm backdrop-blur-2xl backdrop-saturate-150" : "bg-transparent"
       }`}
     >
       <div className="container mx-auto flex h-20 items-center justify-between gap-6 px-4 lg:px-20">
@@ -210,7 +210,7 @@ export const Navbar = () => {
                 <LanguageSwitcher />
               </div>
               <Button
-                className="hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex"
+                className="btn-shine btn-press hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex"
                 onClick={handleGetStarted}
               >
                 Get started
@@ -227,12 +227,12 @@ export const Navbar = () => {
             </SheetTrigger>
             <SheetContent side="right" className="w-80 overflow-y-auto">
               <div className="mt-8 flex flex-col gap-2">
-                <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted">
+                <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px] flex items-center">
                   Home
                 </Link>
 
                 <Collapsible>
-                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted">
+                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
                     Tools
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
@@ -252,7 +252,7 @@ export const Navbar = () => {
                 </Collapsible>
 
                 <Collapsible>
-                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted">
+                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
                     Resources
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
@@ -270,7 +270,7 @@ export const Navbar = () => {
 
                 <button
                   onClick={() => { setMobileOpen(false); handleAnchorClick("pricing"); }}
-                  className="rounded-lg px-4 py-3 text-left text-sm font-medium text-foreground transition hover:bg-muted"
+                  className="rounded-lg px-4 py-3.5 text-left text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]"
                 >
                   Pricing
                 </button>

@@ -2,9 +2,16 @@ import { Link } from "react-router-dom";
 
 export const Footer = () => {
   return (
-    <footer className="border-t border-border/70 bg-secondary text-secondary-foreground">
+    <footer className="border-t border-border/70 bg-secondary text-secondary-foreground pb-safe">
       <div className="container mx-auto px-6 py-16 lg:px-20">
-        <div className="grid gap-10 lg:grid-cols-3">
+        {/* Logo */}
+        <div className="mb-10 flex items-center gap-3">
+          <img src="/logo.png" alt="Creatop.ai" className="h-9 w-9 object-contain" />
+          <span className="text-lg font-semibold text-secondary-foreground">Creatop.ai</span>
+        </div>
+
+        {/* Links grid: 1 col mobile → 2 col tablet → 3 col desktop */}
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Product</h3>

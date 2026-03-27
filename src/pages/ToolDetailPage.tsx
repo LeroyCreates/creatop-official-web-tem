@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Search, FileText, MessageCircle, ShieldAlert, ArrowLeft, Chrome, Sparkles } from "lucide-react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
@@ -81,6 +82,10 @@ const ToolDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const tool = slug ? toolData[slug] : null;
 
+  const heroReveal = useScrollReveal({ threshold: 0.1 });
+  const featuresReveal = useScrollReveal({ threshold: 0.15 });
+  const ctaReveal = useScrollReveal({ threshold: 0.2 });
+
   if (!tool) {
     return (
       <>
@@ -107,7 +112,7 @@ const ToolDetailPage = () => {
         description={tool.tagline + ". " + tool.description.slice(0, 120)}
       />
       <Navbar />
-      <main className="min-h-screen pt-20">
+      <main className="grain-overlay min-h-screen pt-20">
         {/* Breadcrumb */}
         <div className="container mx-auto px-4 pt-4 sm:pt-6">
           <Link to="/tools" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
@@ -119,7 +124,9 @@ const ToolDetailPage = () => {
         {/* Hero */}
         <section className="relative overflow-hidden px-4 py-10 sm:py-16 lg:py-24">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-          <div className="container mx-auto max-w-3xl">
+          <div className="pointer-events-none absolute -top-20 right-0 h-[350px] w-[350px] rounded-full bg-primary/8 blur-[100px]" />
+
+          <div ref={heroReveal.ref} className={`container mx-auto max-w-3xl ${heroReveal.className}`}>
             <div className="flex flex-col items-center text-center">
               <div
                 className={`mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${tool.gradient} text-primary-foreground shadow-xl`}
@@ -135,12 +142,17 @@ const ToolDetailPage = () => {
 
         {/* Features */}
         <section className="px-3 sm:px-4 pb-12 sm:pb-16">
-          <div className="container mx-auto max-w-2xl">
+          <div ref={featuresReveal.ref} className={`container mx-auto max-w-2xl ${featuresReveal.className}`}>
             <h2 className="mb-5 sm:mb-6 text-center text-lg sm:text-xl font-semibold text-foreground">What you'll get</h2>
-            <div className="grid gap-3 sm:gap-4">
+            <div className="grid gap-4 sm:gap-5">
               {tool.features.map((feature, i) => (
-                <div key={i} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4">
-                  <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                <div
+                  key={i}
+                  className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm"
+                >
+                  <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    {i + 1}
+                  </div>
                   <p className="text-sm text-muted-foreground">{feature}</p>
                 </div>
               ))}
@@ -149,19 +161,20 @@ const ToolDetailPage = () => {
         </section>
 
         {/* CTA */}
-        <section className="border-t border-border bg-muted/30 px-4 py-12 sm:py-16">
-          <div className="container mx-auto max-w-lg text-center">
+        <section className="relative overflow-hidden border-t border-border px-4 py-14 sm:py-20">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-muted/30 to-primary/[0.03]" />
+          <div ref={ctaReveal.ref} className={`relative container mx-auto max-w-lg text-center ${ctaReveal.className}`}>
             <h2 className="text-xl sm:text-2xl font-bold text-foreground">Try {tool.title} now</h2>
             <p className="mt-2 sm:mt-3 text-sm sm:text-base text-muted-foreground">
               Use {tool.title} directly in your browser — no extension needed.
             </p>
-            <div className="mt-5 sm:mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button asChild size="lg" className="w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
+            <div className="mt-6 sm:mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Button asChild size="lg" className="btn-shine btn-press w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
                 <Link to={`/tools/${slug}/use`}>
                   Get Started <Sparkles className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto rounded-full">
+              <Button asChild variant="outline" size="lg" className="btn-press w-full sm:w-auto rounded-full">
                 <Link to="/tools">View all tools</Link>
               </Button>
             </div>

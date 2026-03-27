@@ -73,7 +73,7 @@ interface SectionRow {
   customHeight?: number;
 }
 
-function applyStyle(cell: ExcelJS.Cell, style: typeof STYLES.dataValue, border = BORDER) {
+function applyStyle(cell: ExcelJS.Cell, style: Record<string, any>, border = BORDER) {
   if ('font' in style) cell.font = style.font as ExcelJS.Font;
   if ('fill' in style && (style as any).fill) cell.fill = (style as any).fill;
   if ('alignment' in style) cell.alignment = style.alignment as Partial<ExcelJS.Alignment>;

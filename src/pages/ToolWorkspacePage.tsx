@@ -20,6 +20,7 @@ import {
   CheckCircle2, Target, Users, BookOpen, BarChart3, Zap,
   Pen, Save, RotateCcw, Wand2, ChevronDown,
 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
 import { refreshVideoPlayUrl } from '@/services/aiProxyClient';
 import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
@@ -150,8 +151,8 @@ const VideoAnalyzerPanel = () => {
     }
   };
 
-  const handleExportExcel = () => {
-    if (result) exportAnalysisToExcel(result);
+  const handleExportExcel = async () => {
+    if (result) await exportAnalysisToExcel(result);
   };
 
   const handleOneClickScript = async () => {
@@ -554,12 +555,26 @@ const VideoAnalyzerPanel = () => {
                 {inlineChatMessages.map(msg => (
                   <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${msg.type === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      {msg.type === 'ai' ? (
+                        <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:my-1 [&>ul]:my-1 [&>ol]:my-1 [&>li]:my-0.5">
+                          <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        </div>
+                      ) : (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      )}
+                      <span className="block text-[9px] opacity-50 mt-1 text-right">
+                        {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
                     </div>
                   </div>
                 ))}
                 {inlineChatLoading && (
-                  <div className="flex justify-start"><div className="bg-muted rounded-xl px-3 py-2"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div></div>
+                  <div className="flex justify-start">
+                    <div className="bg-muted rounded-xl px-3 py-2 flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">AI Assistant</span>
+                    </div>
+                  </div>
                 )}
               </div>
               <div className="border-t border-border/40 p-3 space-y-2">
@@ -699,8 +714,8 @@ const ScriptGeneratorPanel = () => {
     URL.revokeObjectURL(url);
   }, [result]);
 
-  const exportExcel = useCallback(() => {
-    if (result) exportScriptToExcel(result);
+  const exportExcel = useCallback(async () => {
+    if (result) await exportScriptToExcel(result);
   }, [result]);
 
   const update = (field: keyof ProductInfo, value: string) =>

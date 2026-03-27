@@ -1,59 +1,50 @@
 
 
-# 统一导航方案：所有工具相关页面使用侧边栏布局
+# 优化方案：去除 Dark Mode + 加入多语言切换 + 修复构建错误
 
-## 问题
-当前导航不一致：
-- `/tools` (工具列表) → 顶部 Navbar
-- `/tools/:slug` (工具详情) → 顶部 Navbar
-- `/tools/:slug/use` (工作台) → 左侧 Sidebar
-- `/blog`, `/guides` 等内容页 → 顶部 Navbar
+## 一、修复构建错误（前置）
 
-用户在工具页面之间跳转时，导航一会在上面一会在左边，体验割裂。
+**文件**：`src/components/results/SceneCard.tsx`
+- `SceneCardProps` 是联合类型 `AnalysisSceneProps | ScriptSceneProps`，JSX 无法对联合类型做判别
+- 将 `videoUrl`、`startTime`、`endTime`、`sceneIndex` 作为可选属性加到 `ScriptSceneProps` 中，消除 TS2322 错误
 
-## 方案
+## 二、去除全局 Dark Mode，换成多语言切换
 
-**将 `/tools` 和 `/tools/:slug` 合并进侧边栏布局**，让所有工具相关路径共享同一个壳：
+**文件**：`src/components/Navbar.tsx`
 
-```text
-路由统一：
-/tools              → 侧边栏布局 + 默认显示第一个工具面板（video-analyzer）
-/tools/:slug        → 侧边栏布局 + 对应工具面板（不再是独立详情页）
-/tools/:slug/use    → 保持不变（或重定向到 /tools/:slug）
+### 未登录状态（桌面端）
+- 删除独立的日/夜模式圆形按钮（第 216-222 行）
+- 替换为 `<LanguageSwitcher />` 组件（已有 `src/components/LanguageSwitcher.tsx`）
+- 保留 "Get started" 按钮
 
-营销/内容页保持顶部 Navbar 不变：
-/, /blog, /guides, /templates 等 → 顶部 Navbar + Footer
-```
+### 已登录状态（桌面端头像下拉菜单）
+- 删除 Dark/Light mode 菜单项（第 202-205 行）
+- 不再需要 `useTheme`、`Moon`、`Sun` 的 import
 
-### 具体改动
+### 移动端侧边栏
+- 删除所有 Dark/Light mode 按钮（登录和未登录两处，第 316-319 行、第 326-329 行）
+- 在移动端底部加一个 `<LanguageSwitcher />` 替代
 
-**1. 修改路由 (`src/App.tsx`)**
-- `/tools` 和 `/tools/:slug` 都指向 `ToolWorkspacePage`
-- 移除 `ToolsPage` 和 `ToolDetailPage` 的路由（或将它们重定向）
-- `/tools/:slug/use` 重定向到 `/tools/:slug`
+### 清理
+- 移除 `import { useTheme } from "next-themes"`
+- 移除 `Moon`, `Sun` 图标 import
+- 移除 `toggleTheme` 函数
 
-**2. 更新 `ToolWorkspacePage.tsx`**
-- 从 URL params 的 `slug` 读取当前工具 tab，而非仅从内部 state
-- 访问 `/tools` 时默认激活 `video-analyzer`
-- 侧边栏点击工具时，`navigate('/tools/script-generator')` 更新 URL
-- 去掉未登录时的旧 Navbar 布局，统一使用侧边栏（未登录展示登录提示在内容区）
+## 三、Settings 页面优化
 
-**3. 内容页（Blog、Guides 等）保持不变**
-- 这些页面继续使用顶部 Navbar + Footer
-- 侧边栏的 Resources 链接跳转到这些独立页面（短期策略不变）
+**文件**：`src/pages/SettingsPage.tsx`
 
-### 结果
+当前设置页已经很完整（参考截图），主要做几个视觉提升：
 
-| 路径 | 布局 |
-|------|------|
-| `/` | 顶部 Navbar（营销首页） |
-| `/tools`, `/tools/:slug` | 左侧 Sidebar（工作台） |
-| `/blog`, `/guides`, `/settings` 等 | 顶部 Navbar |
+1. **移动端顶部 Tab 导航**：在 `md:hidden` 下显示一行水平滚动的 tab 按钮（Account / Billing / Preferences / Support），方便手机用户快速跳转，不用长滚动
+2. **Preferences 区块去掉多余空白**：当前 Language 下拉和 Credit Alerts 之间的间距可以更紧凑
+3. **Support 区块加圆角卡片图标**：给 Help Center、Send Feedback、Privacy Policy 每项加上统一的左侧小图标容器，和上方的 Plan 卡片风格一致
 
-### 文件改动
+## 实施范围
 
 | 文件 | 改动 |
 |------|------|
-| `src/App.tsx` | 路由合并：`/tools` 和 `/tools/:slug` → `ToolWorkspacePage`；移除 ToolsPage/ToolDetailPage 引用 |
-| `src/pages/ToolWorkspacePage.tsx` | 从 URL slug 同步 activeTab；`/tools` 默认跳 video-analyzer；未登录状态改为内容区内登录卡片（不用 Navbar） |
+| `src/components/results/SceneCard.tsx` | `ScriptSceneProps` 加 4 个可选属性，修复构建错误 |
+| `src/components/Navbar.tsx` | 删除所有 Dark Mode 相关代码；桌面端未登录和移动端加 `<LanguageSwitcher />` |
+| `src/pages/SettingsPage.tsx` | 加移动端水平 tab 导航 |
 

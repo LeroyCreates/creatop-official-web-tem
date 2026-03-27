@@ -1381,7 +1381,7 @@ const ToolWorkspacePage = () => {
     // If it's a tool tab, switch panel
     if (PANEL_MAP[key]) {
       setActiveTab(key as TabKey);
-      navigate(`/tools/${key}/use`, { replace: true });
+      navigate(`/tools/${key}`, { replace: true });
     }
     // href-based items are handled by WorkspaceSidebar directly
   }, [navigate]);

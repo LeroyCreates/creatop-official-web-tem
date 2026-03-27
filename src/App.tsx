@@ -16,8 +16,6 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
-const ToolsPage = lazy(() => import("./pages/ToolsPage"));
-const ToolDetailPage = lazy(() => import("./pages/ToolDetailPage"));
 const ToolWorkspacePage = lazy(() => import("./pages/ToolWorkspacePage"));
 const ContentArticlePage = lazy(() => import("./pages/ContentArticlePage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
@@ -57,9 +55,8 @@ const App = () => (
                     <Route path="/examples" element={<CollectionPage collection="examples" />} />
                     <Route path="/examples/:slug" element={<ContentArticlePage collection="examples" />} />
                     <Route path="/resources" element={<ResourcesPage />} />
-                    <Route path="/tools" element={<ToolsPage />} />
-                    <Route path="/tools/:slug" element={<ToolDetailPage />} />
-                    <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
+                    <Route path="/tools" element={<ToolWorkspacePage />} />
+                    <Route path="/tools/:slug" element={<ToolWorkspacePage />} />
                     <Route path="/library" element={<LibraryPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/privacy" element={<Privacy />} />

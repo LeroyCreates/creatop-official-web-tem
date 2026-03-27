@@ -1357,46 +1357,12 @@ const BannedWordsPanel = () => {
       )}
 
       {/* Violation Check History */}
-      {history.length > 0 && (
-        <Card className="p-4 space-y-2">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase">Recent Checks</h4>
-          {history.map((h, i) => (
-            <div key={i} className="flex items-center justify-between text-xs rounded-lg border border-border/40 px-3 py-2">
-              <span className="text-muted-foreground truncate max-w-[200px]">{h.input}...</span>
-              <div className="flex items-center gap-2 shrink-0">
-                <Badge className={h.score >= 80 ? 'bg-emerald-100 text-emerald-700' : h.score >= 50 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'} variant="secondary">
-                  {h.score}/100
-                </Badge>
-                <span className="text-[10px] text-muted-foreground">{new Date(h.timestamp).toLocaleTimeString()}</span>
-              </div>
-            </div>
-          ))}
-        </Card>
-      )}
-    </div>
-  );
-};
-
-/* ────────── Redirect placeholders ────────── */
-const SettingsPlaceholder = () => {
-  const navigate = useNavigate();
-  useEffect(() => { navigate('/settings', { replace: true }); }, [navigate]);
-  return null;
-};
-
-const LibraryPlaceholder = () => {
-  const navigate = useNavigate();
-  useEffect(() => { navigate('/library', { replace: true }); }, [navigate]);
-  return null;
-};
-
 /* ────────── Panel map ────────── */
 const PANEL_MAP: Record<string, React.FC> = {
   'video-analyzer': VideoAnalyzerPanel,
   'script-generator': ScriptGeneratorPanel,
+  'deep-chat': DeepChatPanel,
   'banned-words': BannedWordsPanel,
-  'library': LibraryPlaceholder,
-  'settings': SettingsPlaceholder,
 };
 
 /* ────────── Main Page ────────── */
@@ -1407,19 +1373,20 @@ const ToolWorkspacePage = () => {
 
   const initialTab = (slug && PANEL_MAP[slug] ? slug : 'video-analyzer') as TabKey;
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
-  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('creatop_onboarded'));
 
-  const handleTabChange = useCallback((tab: TabKey) => {
-    setActiveTab(tab);
-    if (tab === 'settings') { navigate('/settings', { replace: true }); return; }
-    if (tab === 'library') { navigate('/library', { replace: true }); return; }
-    navigate(`/tools/${tab}/use`, { replace: true });
+  const handleTabChange = useCallback((key: string) => {
+    // If it's a tool tab, switch panel
+    if (PANEL_MAP[key]) {
+      setActiveTab(key as TabKey);
+      navigate(`/tools/${key}/use`, { replace: true });
+    }
+    // href-based items are handled by WorkspaceSidebar directly
   }, [navigate]);
 
   // Listen for cross-panel tab change events (e.g. One-Click Script)
   useEffect(() => {
     const handler = (e: Event) => {
-      const tab = (e as CustomEvent).detail as TabKey;
+      const tab = (e as CustomEvent).detail as string;
       if (tab) handleTabChange(tab);
     };
     window.addEventListener('creatop-tab-change', handler);
@@ -1465,34 +1432,61 @@ const ToolWorkspacePage = () => {
   return (
     <>
       <SEOHead title="Creatop Tools — AI TikTok Toolkit" description="Analyze videos, generate scripts, chat with AI, and check banned words." />
-      <Navbar />
-      <main className="min-h-screen pt-20">
-        <div className="sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-          <div className="mx-auto max-w-3xl lg:max-w-6xl">
-            <div className="flex overflow-x-auto scrollbar-none">
-              {TABS.map((tab) => (
-                <button key={tab.key} onClick={() => handleTabChange(tab.key)}
-                  className={`flex-1 min-w-[70px] whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors text-center ${activeTab === tab.key ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  <span className={`inline-block rounded-full px-4 py-1.5 transition-all ${activeTab === tab.key ? 'bg-primary text-primary-foreground shadow-sm' : ''}`}>{tab.label}</span>
-                </button>
-              ))}
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full">
+          {/* Desktop sidebar — hidden on mobile */}
+          <div className="hidden md:block">
+            <WorkspaceSidebar activeTab={activeTab} onTabChange={handleTabChange} />
+          </div>
+
+          <div className="flex-1 flex flex-col min-w-0">
+            {/* Top bar */}
+            <header className="sticky top-0 z-40 h-14 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur-sm px-3 md:px-6">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger className="hidden md:flex" />
+                {/* Mobile: logo + hamburger */}
+                <div className="flex md:hidden items-center gap-2">
+                  <Link to="/" className="flex items-center gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs">C</div>
+                    <span className="text-sm font-bold text-foreground">Creatop</span>
+                  </Link>
+                </div>
+              </div>
+              {/* Right side placeholder for future credits/avatar on mobile */}
+            </header>
+
+            {/* Mobile tool tabs */}
+            <div className="md:hidden sticky top-14 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
+              <div className="flex overflow-x-auto scrollbar-none">
+                {TOOL_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      onClick={() => handleTabChange(tab.key)}
+                      className={`flex-1 min-w-[72px] flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium transition-colors ${
+                        isActive ? 'text-primary' : 'text-muted-foreground'
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 ${isActive ? 'text-primary' : ''}`} />
+                      <span className={isActive ? 'font-semibold' : ''}>{tab.label}</span>
+                      {isActive && <div className="w-6 h-0.5 rounded-full bg-primary mt-0.5" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Content */}
+            <main className="flex-1 overflow-y-auto">
+              <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
+                <PanelComponent />
+              </div>
+            </main>
           </div>
         </div>
-        <div className="mx-auto max-w-3xl lg:max-w-6xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
-          {showOnboarding && (
-            <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
-              <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
-                <X className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-              <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
-              <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the tabs above to switch between tools. Each operation costs credits shown on the buttons.</p>
-            </Card>
-          )}
-          {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}
-          <PanelComponent />
-        </div>
-      </main>
+      </SidebarProvider>
     </>
   );
 };

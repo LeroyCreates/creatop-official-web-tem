@@ -288,14 +288,14 @@ const BannedWordsBasicChecker = () => {
                     <div key={i} className={`border rounded-lg p-4 ${getSeverityColor(v.severity)}`}>
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <p className="font-semibold text-foreground">"{v.word}"</p>
+                          <p className="font-semibold text-foreground">\"<>{v.word}</>{"\""}</p>
                           <p className="text-xs text-muted-foreground mt-1">{v.category}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className={`px-2 py-1 rounded text-xs font-semibold ${getSeverityBadge(v.severity)}`}>
                             {v.severity.toUpperCase()}
                           </span>
-                          <span className="text-sm font-medium text-foreground">×{v.count}</span>
+                          <span className="text-sm font-medium text-foreground">{"×"}{v.count}</span>
                         </div>
                       </div>
                       <div className="mt-3">
@@ -350,7 +350,7 @@ const BannedWordsBasicChecker = () => {
                 <div className={`border rounded-lg p-4 ${getSeverityColor(wordSearchResult.severity)}`}>
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <p className="font-semibold text-foreground text-lg">"{wordSearchResult.word}"</p>
+                      <p className="font-semibold text-foreground text-lg">\"<>{wordSearchResult.word}</>{"\""}</p>
                       <p className="text-sm text-muted-foreground mt-1">{wordSearchResult.category}</p>
                     </div>
                     <span className={`px-3 py-1 rounded text-sm font-semibold ${getSeverityBadge(wordSearchResult.severity)}`}>
@@ -385,7 +385,7 @@ const BannedWordsBasicChecker = () => {
             Want AI-powered content safety?
           </h3>
           <p className="text-muted-foreground">
-            Try our Script Generator with built-in compliance checking →
+            Try our Script Generator with built-in compliance checking {"→"}
           </p>
         </div>
     </div>

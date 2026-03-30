@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Hash, Copy, Check } from "lucide-react";
+import { Copy, Check } from "lucide-react";
 
 const HASHTAG_DB = {
   Beauty: {
@@ -331,24 +331,8 @@ const HashtagGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-8">
-        {/* Header */}
-        <div className="text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow text-white shadow-lg">
-              <Hash className="h-7 w-7" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-            TikTok Hashtag Generator
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Get optimized hashtag combinations for your niche
-          </p>
-        </div>
-
-        {/* Niche Selector */}
+    <div className="space-y-4">
+      {/* Niche Selector */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <label className="block mb-4 text-lg font-semibold text-foreground">
             Select Your Niche
@@ -518,7 +502,6 @@ const HashtagGenerator = () => {
             Our Script Generator auto-includes optimized hashtags →
           </p>
         </div>
-      </div>
     </div>
   );
 };

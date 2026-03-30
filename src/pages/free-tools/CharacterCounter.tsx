@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Type } from "lucide-react";
 
 const CHARACTER_LIMITS = {
   caption: {
@@ -70,24 +69,8 @@ const CharacterCounter = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-8">
-        {/* Header */}
-        <div className="text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow text-white shadow-lg">
-              <Type className="h-7 w-7" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-            TikTok Character Counter
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Real-time character and word counting for TikTok
-          </p>
-        </div>
-
-        {/* Field Type Selector */}
+    <div className="space-y-4">
+      {/* Field Type Selector */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <label className="block mb-4 text-lg font-semibold text-foreground">
             What are you writing?
@@ -241,7 +224,6 @@ const CharacterCounter = () => {
             Try our Script Generator for engagement-optimized captions →
           </p>
         </div>
-      </div>
     </div>
   );
 };

@@ -85,17 +85,6 @@ const ScriptTimer = () => {
 
   return (
     <div className="space-y-4">
-      {/* Hero Section */}
-      <div className="text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-          <Clock className="h-7 w-7 text-primary" />
-        </div>
-        <h2 className="text-2xl font-bold text-foreground text-center">Script Timer</h2>
-        <p className="text-sm text-muted-foreground text-center">
-          Estimate video duration from your script - supports English and Chinese
-        </p>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left Control Panel */}
         <div className="space-y-4">

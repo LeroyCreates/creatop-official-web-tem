@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { Zap, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 interface CompressedImage {
   file: File;
@@ -140,18 +140,8 @@ const ImageCompressor = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 md:p-8">
-      <div className="max-w-6xl mx-auto space-y-4">
-        {/* Hero Section */}
-        <div className="text-center mb-6">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-            <Zap className="h-7 w-7 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground text-center">Image Compressor</h2>
-          <p className="text-sm text-muted-foreground text-center mt-2">Compress images while maintaining quality — supports batch processing</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Left Control Panel */}
           <div className="lg:col-span-1 space-y-4">
             {/* Upload Section */}

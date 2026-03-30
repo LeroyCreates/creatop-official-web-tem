@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Copy, RotateCcw, History, Link as LinkIcon } from 'lucide-react';
+import { Copy, RotateCcw, History } from 'lucide-react';
 
 interface HistoryEntry {
   url: string;
@@ -118,17 +118,6 @@ const UtmBuilder = () => {
 
   return (
     <div className="space-y-4">
-      {/* Hero Section */}
-      <div className="text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-          <LinkIcon className="h-7 w-7 text-primary" />
-        </div>
-        <h2 className="text-2xl font-bold text-foreground text-center">UTM Link Builder</h2>
-        <p className="text-sm text-muted-foreground text-center">
-          Build trackable campaign URLs with UTM parameters
-        </p>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Main Form */}
         <div className="lg:col-span-2 space-y-4">

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { Upload, Download, Image as ImageIcon } from 'lucide-react';
+import { Upload, Download } from 'lucide-react';
 
 interface TextElement {
   text: string;
@@ -139,17 +139,6 @@ const ThumbnailMaker = () => {
 
   return (
     <div className="space-y-4">
-      {/* Hero Section */}
-      <div className="text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-          <ImageIcon className="h-7 w-7 text-primary" />
-        </div>
-        <h2 className="text-2xl font-bold text-foreground text-center">Thumbnail Maker</h2>
-        <p className="text-sm text-muted-foreground text-center">
-          Create eye-catching thumbnails for TikTok, YouTube & Instagram
-        </p>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left Control Panel */}
         <div className="space-y-4">

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Clock } from "lucide-react";
 
 const TIMEZONE_MAP = {
   "UTC-8": "Pacific Time (PT)",
@@ -87,24 +86,8 @@ const BestTimeToPost = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Header */}
-        <div className="text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow text-white shadow-lg">
-              <Clock className="h-7 w-7" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-            Best Time to Post on TikTok
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Visualize when your audience is most active
-          </p>
-        </div>
-
-        {/* Controls */}
+    <div className="space-y-4">
+      {/* Controls */}
         <div className="grid gap-6 md:grid-cols-2">
           {/* Niche Selector */}
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -254,7 +237,6 @@ const BestTimeToPost = () => {
             Our Deep Chat can create a personalized content calendar →
           </p>
         </div>
-      </div>
     </div>
   );
 };

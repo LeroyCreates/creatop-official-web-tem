@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TrendingUp, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
 const EngagementCalculator = () => {
   const [followers, setFollowers] = useState<number>(10000);
@@ -87,24 +87,8 @@ const EngagementCalculator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-8">
-        {/* Header */}
-        <div className="text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow text-white shadow-lg">
-              <TrendingUp className="h-7 w-7" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-            Engagement Rate Calculator
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Measure your TikTok engagement and compare against industry benchmarks
-          </p>
-        </div>
-
-        {/* Input Card */}
+    <div className="space-y-4">
+      {/* Input Card */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
           <h2 className="mb-6 text-lg font-semibold text-foreground">Enter Your Stats</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -286,7 +270,6 @@ const EngagementCalculator = () => {
             Use our AI Video Analyzer to decode what makes viral videos work →
           </p>
         </div>
-      </div>
     </div>
   );
 };

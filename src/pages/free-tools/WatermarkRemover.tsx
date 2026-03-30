@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { Eraser, Download, RotateCcw } from 'lucide-react';
+import { Download, RotateCcw } from 'lucide-react';
 
 interface Rectangle {
   x: number;
@@ -175,18 +175,8 @@ const WatermarkRemover = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-4">
-        {/* Hero Section */}
-        <div className="text-center mb-6">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-            <Eraser className="h-7 w-7 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground text-center">Image Watermark Remover</h2>
-          <p className="text-sm text-muted-foreground text-center mt-2">Remove watermarks from images with smart pixel repair</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Left Panel */}
           <div className="lg:col-span-1 space-y-4">
             {/* Upload Section */}

@@ -268,143 +268,103 @@ const VideoAnalyzerPanel = () => {
   }, [loading]);
 
   return (
-    <div className="space-y-4">
-      {/* ── Input card ── */}
-      <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
-        <div className="p-4 sm:p-5 space-y-3.5">
+    <div className="space-y-2.5">
+      {/* ── Composer card: input + compact toolbar ── */}
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
 
-          {/* Segmented control: URL / Upload + config gear */}
-          <div className="flex items-center gap-2">
-            <div className="flex flex-1 rounded-xl bg-muted/60 p-1 gap-1">
-              <button
-                onClick={() => setInputMode('url')}
-                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-150 ${
-                  inputMode === 'url'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Search className="h-3.5 w-3.5" />
-                <span>URL</span>
-              </button>
-              <button
-                onClick={() => { setInputMode('file'); fileInputRef.current?.click(); }}
-                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-150 ${
-                  inputMode === 'file'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span>Upload</span>
-              </button>
-            </div>
-            <button
-              onClick={() => setConfigOpen(true)}
-              className="btn-press flex-none h-10 w-10 flex items-center justify-center rounded-xl border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-              title="Analysis Config"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* URL input with icon + clear */}
-          {inputMode === 'url' ? (
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 pointer-events-none" />
-              <Input
-                placeholder="Paste TikTok video URL..."
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && analyze()}
-                className="pl-10 pr-10 h-12 rounded-xl bg-muted/30 border-border/50 focus:border-primary/60 text-sm transition-all"
-              />
-              {url && (
-                <button
-                  onClick={() => setUrl('')}
-                  className="btn-press absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-full text-muted-foreground/50 hover:text-foreground hover:bg-muted transition-colors"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          ) : (
-            <div
-              className="border-2 border-dashed border-border/60 rounded-xl p-8 text-center cursor-pointer hover:border-primary/40 hover:bg-primary/[0.02] active:scale-[0.99] transition-all duration-200"
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
-              onDrop={e => {
-                e.preventDefault();
-                const file = e.dataTransfer.files[0];
-                if (file) { setUploadFile(file); setInputMode('file'); }
-              }}
-            >
-              {uploadFile ? (
-                <div className="flex items-center justify-center gap-2">
-                  <FileText className="h-5 w-5 text-primary" />
-                  <span className="text-sm font-medium">{uploadFile.name}</span>
-                  <span className="text-xs text-muted-foreground">({(uploadFile.size / 1024 / 1024).toFixed(1)}MB)</span>
-                </div>
-              ) : (
-                <>
-                  <Upload className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2.5" />
-                  <p className="text-sm font-medium text-foreground">Drop video or click to browse</p>
-                  <p className="text-xs text-muted-foreground mt-1">MP4, MOV, WebM · max 100MB</p>
-                </>
-              )}
-            </div>
-          )}
-          <input ref={fileInputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" className="hidden" onChange={handleFileChange} />
-
-          {/* Analysis depth — card selector */}
-          <div className="grid grid-cols-2 gap-2">
-            {([
-              { mode: 'standard' as const, label: 'Standard', desc: 'Quick AI breakdown', credits: CREDITS_MAP.VIDEO_ANALYSIS },
-              { mode: 'deep' as const, label: 'Deep', desc: 'Frame-by-frame deep dive', credits: CREDITS_MAP.VIDEO_ANALYSIS_DEEP },
-            ]).map(({ mode, label, desc, credits }) => {
-              const active = analysisMode === mode;
-              return (
-                <button
-                  key={mode}
-                  onClick={() => setAnalysisMode(mode)}
-                  className={`btn-press relative flex flex-col items-start gap-0.5 rounded-xl border p-3 sm:p-3.5 text-left transition-all duration-150 ${
-                    active
-                      ? 'border-primary bg-primary/8 ring-1 ring-primary/20 shadow-sm'
-                      : 'border-border/50 bg-muted/20 hover:border-primary/30 hover:bg-muted/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between w-full mb-0.5">
-                    <span className="text-sm font-semibold text-foreground">{label}</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-colors ${
-                      active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                    }`}>{credits} CR</span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground leading-tight">{desc}</span>
-                  {active && <div className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-primary" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Analyze CTA */}
-          <button
-            onClick={analyze}
-            disabled={loading || (inputMode === 'url' ? !url.trim() : !uploadFile)}
-            className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
-              loading || (inputMode === 'url' ? !url.trim() : !uploadFile)
-                ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
-                : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
-            }`}
-          >
-            {loading ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /><span>Analyzing...</span></>
-            ) : (
-              <><Search className="h-4 w-4" /><span>Analyze Video</span><span className="opacity-60 text-xs font-normal">· {analysisMode === 'deep' ? CREDITS_MAP.VIDEO_ANALYSIS_DEEP : CREDITS_MAP.VIDEO_ANALYSIS} CR</span></>
+        {/* Input area */}
+        {inputMode === 'url' ? (
+          <div className="relative px-4 pt-3.5 pb-2">
+            <input
+              placeholder="Paste any TikTok video URL..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && analyze()}
+              className="w-full bg-transparent border-0 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 pr-6"
+            />
+            {url && (
+              <button onClick={() => setUrl('')}
+                className="btn-press absolute right-4 top-3.5 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+              ><X className="h-3.5 w-3.5" /></button>
             )}
-          </button>
+          </div>
+        ) : (
+          <div
+            className="mx-3 mt-3 mb-2 border border-dashed border-border/60 rounded-xl py-4 text-center cursor-pointer hover:border-primary/40 hover:bg-muted/20 active:scale-[0.99] transition-all duration-150"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+            onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { setUploadFile(f); setInputMode('file'); } }}
+          >
+            {uploadFile ? (
+              <div className="flex items-center justify-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium">{uploadFile.name}</span>
+                <span className="text-xs text-muted-foreground/70">({(uploadFile.size / 1024 / 1024).toFixed(1)}MB)</span>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-0.5">
+                <Upload className="h-5 w-5 text-muted-foreground/40 mb-1" />
+                <p className="text-xs text-muted-foreground">Drop video or click to browse</p>
+                <p className="text-[10px] text-muted-foreground/50">MP4 · MOV · WebM · max 100MB</p>
+              </div>
+            )}
+          </div>
+        )}
+        <input ref={fileInputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" className="hidden" onChange={handleFileChange} />
 
+        {/* ── Compact toolbar ── */}
+        <div className="flex items-center gap-1.5 px-3 py-2 border-t border-border/30">
+          {/* URL / File mode */}
+          <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
+            <button onClick={() => setInputMode('url')}
+              className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputMode === 'url' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            ><Search className="h-3 w-3" />URL</button>
+            <button onClick={() => { setInputMode('file'); fileInputRef.current?.click(); }}
+              className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputMode === 'file' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            ><Upload className="h-3 w-3" />File</button>
+          </div>
+
+          <div className="h-3 w-px bg-border/60 mx-0.5" />
+
+          {/* Standard / Deep */}
+          <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
+            {([
+              { mode: 'standard' as const, label: 'Std', cr: CREDITS_MAP.VIDEO_ANALYSIS },
+              { mode: 'deep' as const, label: 'Deep', cr: CREDITS_MAP.VIDEO_ANALYSIS_DEEP },
+            ]).map(({ mode, label, cr }) => (
+              <button key={mode} onClick={() => setAnalysisMode(mode)}
+                className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${analysisMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {label}
+                <span className={`text-[9px] font-bold tabular-nums ${analysisMode === mode ? 'text-primary' : 'text-muted-foreground/50'}`}>{cr}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1" />
+
+          <button onClick={() => setConfigOpen(true)}
+            className="btn-press h-6 w-6 flex items-center justify-center rounded-md text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/60 transition-colors"
+            title="Analysis Config"
+          ><Settings className="h-3.5 w-3.5" /></button>
         </div>
       </div>
+
+      {/* ── Analyze CTA — lives outside card for visual hierarchy ── */}
+      <button
+        onClick={analyze}
+        disabled={loading || (inputMode === 'url' ? !url.trim() : !uploadFile)}
+        className={`btn-press btn-shine w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+          loading || (inputMode === 'url' ? !url.trim() : !uploadFile)
+            ? 'bg-muted/50 text-muted-foreground/50 cursor-not-allowed'
+            : 'bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:shadow-primary/35 hover:brightness-105'
+        }`}
+      >
+        {loading
+          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Analyzing...</span></>
+          : <><Search className="h-4 w-4" /><span>Analyze Video</span><span className="opacity-50 text-xs font-normal">· {analysisMode === 'deep' ? CREDITS_MAP.VIDEO_ANALYSIS_DEEP : CREDITS_MAP.VIDEO_ANALYSIS} CR</span></>
+        }
+      </button>
 
       {error && <p className="text-sm text-destructive px-1">{error}</p>}
 

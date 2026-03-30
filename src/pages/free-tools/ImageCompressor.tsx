@@ -1056,7 +1056,7 @@ const ImageCompressor = () => {
                                 <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                               </div>
                               <p className="text-xs text-muted-foreground">
-                                {img.width} × {img.height}px
+                                {img.width} {"×"} {img.height}px
                               </p>
                             </div>
                           </div>
@@ -1125,7 +1125,7 @@ const ImageCompressor = () => {
                         {/* Dimension Info */}
                         {img.compressedWidth && img.compressedHeight && (
                           <div className="px-4 py-3 border-b border-border/40 bg-muted/20 text-xs text-muted-foreground text-center">
-                            {img.width} × {img.height}px → {img.compressedWidth} × {img.compressedHeight}px
+                            {img.width} {"×"} {img.height}px {"→"} {img.compressedWidth} {"×"} {img.compressedHeight}px
                           </div>
                         )}
 

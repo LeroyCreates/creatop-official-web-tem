@@ -308,7 +308,7 @@ const VideoToGif = () => {
                   Duration: <span className="text-foreground">{(frames.length / frameRate).toFixed(2)}s</span>
                 </span>
                 <span>
-                  Size: <span className="text-foreground">{frames[0].imageData.width} × {frames[0].imageData.height}px</span>
+                  Size: <span className="text-foreground">{frames[0].imageData.width} {"×"} {frames[0].imageData.height}px</span>
                 </span>
                 <span>
                   FPS: <span className="text-foreground">{frameRate}</span>

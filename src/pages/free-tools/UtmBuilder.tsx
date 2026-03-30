@@ -87,3 +87,36 @@ const UtmBuilder = () => {
   const [qrCode, setQrCode] = useState('');
   const [showQR, setShowQR] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const parameterGuide: ParameterGuideItem[] = [
+    {
+      key: 'source',
+      name: 'Campaign Source',
+      description: 'The referrer of the traffic (e.g., search engine, website, social platform)',
+      examples: ['google', 'facebook', 'tiktok', 'instagram', 'newsletter']
+    },
+    {
+      key: 'medium',
+      name: 'Campaign Medium',
+      description: 'The marketing medium used (e.g., organic search, paid search, email, social)',
+      examples: ['cpc', 'organic', 'email', 'social', 'referral', 'display']
+    },
+    {
+      key: 'campaign',
+      name: 'Campaign Name',
+      description: 'The specific name of the campaign (required for tracking)',
+      examples: ['spring_sale', 'product_launch', 'q1_2024', 'seasonal_promo']
+    },
+    {
+      key: 'content',
+      name: 'Campaign Content',
+      description: 'Used to track different versions/variants of the same ad or call-to-action',
+      examples: ['banner_v1', 'video_ad', 'button_blue', 'copy_variant_a']
+    },
+    {
+      key: 'term',
+      name: 'Campaign Term',
+      description: 'Identifies the paid search keywords or identifiers being used',
+      examples: ['ai_tools', 'tiktok_growth', 'video_editing', 'creator_platform']
+    }
+  ];

@@ -941,189 +941,132 @@ const ScriptGeneratorPanel = () => {
   ];
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 space-y-4">
-        <div className="flex items-center gap-2">
-          <div className="rounded-lg bg-primary/10 p-1.5"><FileText className="h-4 w-4 text-primary" /></div>
-          <h3 className="font-semibold text-foreground">Script Generation</h3>
-          <Badge variant="outline" className="text-xs ml-auto">{CREDITS_MAP.SCRIPT_GENERATION} CR</Badge>
-        </div>
+    <div className="space-y-2.5">
+      {/* ── Composer card ── */}
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
 
-        {/* Script Mode Selector */}
-        <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Generation Mode</label>
-          <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
+        {/* Top toolbar: mode + quick actions */}
+        <div className="flex items-center gap-1.5 px-3 pt-3 pb-2">
+          <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px flex-1">
             {([
               { mode: 'original' as ScriptMode, label: 'Original' },
               { mode: 'reference' as ScriptMode, label: 'Reference' },
               { mode: 'custom' as ScriptMode, label: 'Custom' },
             ]).map(({ mode, label }) => (
               <button key={mode} onClick={() => setScriptMode(mode)}
-                className={`btn-press flex-1 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
-                  scriptMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`btn-press flex-1 py-1.5 text-[11px] font-medium rounded-md transition-all duration-100 ${scriptMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >{label}</button>
             ))}
           </div>
+          {scriptMode === 'original' && (
+            <button onClick={loadLastAnalysis}
+              className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+            ><RotateCcw className="h-3 w-3" />Last</button>
+          )}
+          {scriptMode === 'reference' && (
+            <button onClick={() => setScriptPickerOpen(true)}
+              className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+            ><Library className="h-3 w-3" />Script</button>
+          )}
+          <button onClick={() => setProductPickerOpen(true)}
+            className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+          ><Package className="h-3 w-3" />Library</button>
         </div>
 
-        {/* Mode-specific inputs */}
-        {scriptMode === 'original' && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">Video Analysis Reference</label>
-              <Button size="sm" variant="outline" className="text-xs h-7" onClick={loadLastAnalysis}>
-                Use Last Analysis
-              </Button>
-            </div>
-            {productInfo.videoAnalysisResult && (
-              <p className="text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-1.5 rounded">
-                Analysis loaded: {productInfo.videoAnalysisResult?.videoOverview?.title || 'Video analysis'}
-              </p>
-            )}
+        {/* Mode-specific extra input */}
+        {scriptMode === 'original' && productInfo.videoAnalysisResult && (
+          <div className="px-3 pb-2">
+            <p className="text-[11px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 py-1.5 rounded-lg">
+              ✓ Analysis loaded: {productInfo.videoAnalysisResult?.videoOverview?.title || 'Video analysis'}
+            </p>
           </div>
         )}
-
         {scriptMode === 'reference' && (
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-sm font-medium text-foreground">Reference Script</label>
-              <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setScriptPickerOpen(true)}>
-                <Library className="h-3 w-3 mr-1" /> From Library
-              </Button>
-            </div>
-            <Textarea
-              placeholder="Paste a reference script to use as a template..."
-              value={referenceScript}
-              onChange={(e) => setReferenceScript(e.target.value)}
-              className="mt-1 resize-none bg-muted/30"
-              rows={4}
-            />
+          <div className="px-3 pb-2">
+            <Textarea placeholder="Paste a reference script to use as a template..." value={referenceScript} onChange={(e) => setReferenceScript(e.target.value)}
+              className="border-border/50 resize-none bg-muted/20 text-sm" rows={3} />
           </div>
         )}
-
         {scriptMode === 'custom' && (
-          <div>
-            <label className="text-sm font-medium text-foreground">Custom Framework</label>
-            <Textarea
-              placeholder="Describe your custom script framework..."
-              value={customFramework}
-              onChange={(e) => setCustomFramework(e.target.value)}
-              className="mt-1 resize-none bg-muted/30"
-              rows={4}
-            />
+          <div className="px-3 pb-2">
+            <Textarea placeholder="Describe your custom script framework..." value={customFramework} onChange={(e) => setCustomFramework(e.target.value)}
+              className="border-border/50 resize-none bg-muted/20 text-sm" rows={3} />
           </div>
         )}
 
-        {/* Product info with library picker */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-foreground">Product Details</label>
-            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setProductPickerOpen(true)}>
-              <Package className="h-3 w-3 mr-1" /> From Library
-            </Button>
-          </div>
+        <div className="border-t border-border/30" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Form fields — compact */}
+        <div className="p-3 space-y-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Input placeholder="Product name *" value={productInfo.name} onChange={(e) => update('name', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
             <div>
-              <label className="text-sm font-medium text-foreground">Product Name *</label>
-              <Input placeholder="E.g. Glow Serum" value={productInfo.name} onChange={(e) => update('name', e.target.value)} className="mt-1" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Category</label>
-              {/* Category quick-select buttons + custom input */}
-              <div className="flex flex-wrap gap-1.5 mt-1 mb-1.5">
+              <div className="flex flex-wrap gap-1 mb-1.5">
                 {getSupportedCategories().map(cat => {
                   const isActive = matchCategoryKey(productInfo.category || '') === cat;
                   return (
-                    <button key={cat} onClick={() => {
-                      update('category', cat);
-                      const rec = getRecommendedFramework(cat);
-                      if (rec !== productInfo.frameworkType) update('frameworkType', rec);
-                    }} className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${isActive ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
-                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                    </button>
+                    <button key={cat} onClick={() => { update('category', cat); const rec = getRecommendedFramework(cat); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
+                      className={`btn-press text-[10px] px-2 py-0.5 rounded-full border transition-colors ${isActive ? 'bg-primary text-primary-foreground border-primary' : 'border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                    >{cat.charAt(0).toUpperCase() + cat.slice(1)}</button>
                   );
                 })}
               </div>
-              <Input placeholder="Or type custom category..." value={productInfo.category} onChange={(e) => {
-                update('category', e.target.value);
-                const rec = getRecommendedFramework(e.target.value);
-                if (rec !== productInfo.frameworkType) update('frameworkType', rec);
-              }} className="mt-1" />
+              <Input placeholder="Or type custom category..." value={productInfo.category} onChange={(e) => { update('category', e.target.value); const rec = getRecommendedFramework(e.target.value); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
+                className="h-9 text-sm bg-muted/20 border-border/50" />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-foreground">Framework</label>
-              <select
-                className="mt-1 flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                value={productInfo.frameworkType}
-                onChange={(e) => update('frameworkType', e.target.value)}
-              >
-                {frameworkOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Duration</label>
-              <div className="mt-1 flex rounded-xl bg-muted/60 p-1 gap-1">
-                {durationOptions.map((opt) => (
-                  <button key={opt.value} onClick={() => setDuration(opt.value)}
-                    className={`btn-press flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-150 ${
-                      duration === opt.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >{opt.label}</button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium text-foreground">Core Features</label>
-            <Textarea placeholder="What makes it special?" value={productInfo.features} onChange={(e) => update('features', e.target.value)} className="mt-1 resize-none bg-muted/30" rows={2} />
-          </div>
+          <Textarea placeholder="Key features & selling points..." value={productInfo.features} onChange={(e) => update('features', e.target.value)}
+            className="resize-none bg-muted/20 border-border/50 text-sm" rows={2} />
 
           <Collapsible>
-            <CollapsibleTrigger className="text-xs font-medium text-primary hover:underline">+ Advanced Options</CollapsibleTrigger>
-            <CollapsibleContent className="mt-3 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm font-medium text-foreground">Target Audience</label>
-                  <Input placeholder="Who is this for?" value={productInfo.audience} onChange={(e) => update('audience', e.target.value)} className="mt-1 bg-muted/30" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-foreground">Brand</label>
-                  <Input placeholder="Brand name" value={productInfo.brandName || ''} onChange={(e) => update('brandName', e.target.value)} className="mt-1 bg-muted/30" />
-                </div>
+            <CollapsibleTrigger className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors">+ More options</CollapsibleTrigger>
+            <CollapsibleContent className="mt-2 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Input placeholder="Target audience" value={productInfo.audience} onChange={(e) => update('audience', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder="Brand name" value={productInfo.brandName || ''} onChange={(e) => update('brandName', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm font-medium text-foreground">Price</label>
-                  <Input placeholder="$19.99" value={productInfo.price || ''} onChange={(e) => update('price', e.target.value)} className="mt-1 bg-muted/30" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-foreground">Notes</label>
-                  <Input placeholder="Any specific style or constraints?" value={productInfo.notes} onChange={(e) => update('notes', e.target.value)} className="mt-1 bg-muted/30" />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Input placeholder="Price (e.g. $19.99)" value={productInfo.price || ''} onChange={(e) => update('price', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder="Style / constraints" value={productInfo.notes} onChange={(e) => update('notes', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
               </div>
             </CollapsibleContent>
           </Collapsible>
-
-          <button onClick={generate} disabled={loading}
-            className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
-              loading ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
-                : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
-            }`}
-          >
-            {loading
-              ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
-              : <><Send className="h-4 w-4" /><span>Generate Script</span><span className="opacity-60 text-xs font-normal">· {CREDITS_MAP.SCRIPT_GENERATION} CR</span></>
-            }
-          </button>
-          {error && <p className="text-sm font-medium text-destructive mt-2 bg-destructive/10 p-3 rounded-lg border border-destructive/20">{error}</p>}
         </div>
-      </Card>
+
+        {/* Bottom toolbar: framework + duration */}
+        <div className="flex items-center gap-2 border-t border-border/30 px-3 py-2">
+          <select
+            className="flex-1 h-7 rounded-lg border border-border/50 bg-muted/30 px-2 text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 cursor-pointer"
+            value={productInfo.frameworkType}
+            onChange={(e) => update('frameworkType', e.target.value)}
+          >
+            {frameworkOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <div className="h-3 w-px bg-border/60" />
+          <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
+            {durationOptions.map((opt) => (
+              <button key={opt.value} onClick={() => setDuration(opt.value)}
+                className={`btn-press px-2.5 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${duration === opt.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >{opt.label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Generate CTA outside card ── */}
+      <button onClick={generate} disabled={loading}
+        className={`btn-press btn-shine w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+          loading ? 'bg-muted/50 text-muted-foreground/50 cursor-not-allowed'
+            : 'bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:shadow-primary/35 hover:brightness-105'
+        }`}
+      >
+        {loading
+          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
+          : <><Send className="h-4 w-4" /><span>Generate Script</span><span className="opacity-50 text-xs font-normal">· {CREDITS_MAP.SCRIPT_GENERATION} CR</span></>
+        }
+      </button>
+      {error && <p className="text-sm font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-lg border border-destructive/20">{error}</p>}
 
       {/* Result */}
       {result && (
@@ -1582,85 +1525,75 @@ const BannedWordsPanel = () => {
   }, {} as Record<string, typeof result.violations>) || {};
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 space-y-3">
-        {/* Input type — segmented control */}
-        <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
-          <button onClick={() => setInputType('text')}
-            className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
-              inputType === 'text' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>Text</span>
-            <span className="opacity-50 text-[10px]">· {CREDITS_MAP.VIOLATION_TEXT} CR</span>
-          </button>
-          <button onClick={() => setInputType('video')}
-            className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
-              inputType === 'video' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Video className="h-3.5 w-3.5" />
-            <span>Video URL</span>
-            <span className="opacity-50 text-[10px]">· {CREDITS_MAP.VIOLATION_VIDEO} CR</span>
-          </button>
-        </div>
-
-        {/* Platform selector with icons — Feature 11 */}
-        <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Platform Rules</label>
-          <div className="flex gap-1.5">
-            {([
-              { key: 'general' as PlatformRuleSet, label: 'General', icon: <ShieldAlert className="h-3.5 w-3.5" /> },
-              { key: 'tiktok' as PlatformRuleSet, label: 'TikTok', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg> },
-              { key: 'douyin' as PlatformRuleSet, label: 'Douyin', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.53 2.02c1.4-.02 2.8-.01 4.18-.03.12 1.6.72 3.21 1.9 4.33a7.13 7.13 0 0 0 4.39 1.63v3.95a10.7 10.7 0 0 1-4.29-1.05c-.62-.32-1.2-.72-1.76-1.13-.01 3.44.02 6.87-.05 10.3a7.52 7.52 0 0 1-2.2 4.87 7.37 7.37 0 0 1-5.88 2.1A7.4 7.4 0 0 1 2 20.14a7.44 7.44 0 0 1 5.28-8.74c.05 1.5-.02 3 .04 4.5a3.47 3.47 0 0 0-2.28 2.34 3.54 3.54 0 0 0 .72 3.32 3.44 3.44 0 0 0 4.02.78A3.44 3.44 0 0 0 12 19.02c.06-1.83.03-3.67.04-5.5V2.02h.49z"/></svg> },
-              { key: 'xiaohongshu' as PlatformRuleSet, label: 'XHS', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15H8v-2h3v2zm5-4H8V7h8v6z"/></svg> },
-            ]).map(p => (
-              <button key={p.key} onClick={() => setPlatform(p.key)}
-                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl border transition-all duration-150 ${
-                  platform === p.key
-                    ? 'border-primary bg-primary/8 text-primary ring-1 ring-primary/20'
-                    : 'border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted/40 hover:text-foreground'
-                }`}
-              >
-                {p.icon}{p.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
+    <div className="space-y-2.5">
+      {/* ── Composer card ── */}
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+        {/* Input area (hero) */}
         {inputType === 'text' ? (
           <Textarea
-            placeholder="Paste your script or caption here to check for banned words..."
+            placeholder="Paste your script or caption here..."
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}
-            className="min-h-[120px]"
+            className="w-full border-0 rounded-none shadow-none resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[120px]"
           />
         ) : (
-          <Input
-            placeholder="Paste TikTok video URL to check for violations..."
-            value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && check()}
-          />
+          <div className="relative px-4 pt-3.5 pb-2">
+            <input
+              placeholder="Paste TikTok video URL to check for violations..."
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && check()}
+              className="w-full bg-transparent border-0 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 pr-6"
+            />
+          </div>
         )}
 
-        <button
-          onClick={check}
-          disabled={loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())}
-          className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
-            loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())
-              ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
-              : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
-          }`}
-        >
-          {loading
-            ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Scanning...</span></>
-            : <><ShieldAlert className="h-4 w-4" /><span>Scan for Violations</span><span className="opacity-60 text-xs font-normal">· {creditCost} CR</span></>
-          }
-        </button>
-      </Card>
+        {/* ── Compact toolbar ── */}
+        <div className="flex items-center flex-wrap gap-1.5 px-3 py-2 border-t border-border/30">
+          {/* Text / Video toggle */}
+          <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
+            <button onClick={() => setInputType('text')}
+              className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputType === 'text' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            ><FileText className="h-3 w-3" />Text<span className={`text-[9px] font-bold ${inputType === 'text' ? 'text-primary' : 'text-muted-foreground/50'}`}>{CREDITS_MAP.VIOLATION_TEXT}</span></button>
+            <button onClick={() => setInputType('video')}
+              className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputType === 'video' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            ><Video className="h-3 w-3" />Video<span className={`text-[9px] font-bold ${inputType === 'video' ? 'text-primary' : 'text-muted-foreground/50'}`}>{CREDITS_MAP.VIOLATION_VIDEO}</span></button>
+          </div>
+
+          <div className="h-3 w-px bg-border/60" />
+
+          {/* Platform pills */}
+          {([
+            { key: 'general' as PlatformRuleSet, label: 'General', icon: <ShieldAlert className="h-3 w-3" /> },
+            { key: 'tiktok' as PlatformRuleSet, label: 'TikTok', icon: <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg> },
+            { key: 'douyin' as PlatformRuleSet, label: 'Douyin', icon: <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12.53 2.02c1.4-.02 2.8-.01 4.18-.03.12 1.6.72 3.21 1.9 4.33a7.13 7.13 0 0 0 4.39 1.63v3.95a10.7 10.7 0 0 1-4.29-1.05c-.62-.32-1.2-.72-1.76-1.13-.01 3.44.02 6.87-.05 10.3a7.52 7.52 0 0 1-2.2 4.87 7.37 7.37 0 0 1-5.88 2.1A7.4 7.4 0 0 1 2 20.14a7.44 7.44 0 0 1 5.28-8.74c.05 1.5-.02 3 .04 4.5a3.47 3.47 0 0 0-2.28 2.34 3.54 3.54 0 0 0 .72 3.32 3.44 3.44 0 0 0 4.02.78A3.44 3.44 0 0 0 12 19.02c.06-1.83.03-3.67.04-5.5V2.02h.49z"/></svg> },
+            { key: 'xiaohongshu' as PlatformRuleSet, label: 'XHS', icon: <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15H8v-2h3v2zm5-4H8V7h8v6z"/></svg> },
+          ]).map(p => (
+            <button key={p.key} onClick={() => setPlatform(p.key)}
+              className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${
+                platform === p.key ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+              }`}
+            >{p.icon}{p.label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── CTA outside card ── */}
+      <button
+        onClick={check}
+        disabled={loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())}
+        className={`btn-press btn-shine w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+          loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())
+            ? 'bg-muted/50 text-muted-foreground/50 cursor-not-allowed'
+            : 'bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:shadow-primary/35 hover:brightness-105'
+        }`}
+      >
+        {loading
+          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Scanning...</span></>
+          : <><ShieldAlert className="h-4 w-4" /><span>Scan for Violations</span><span className="opacity-50 text-xs font-normal">· {creditCost} CR</span></>
+        }
+      </button>
 
       {error && <p className="text-sm text-destructive px-1">{error}</p>}
 

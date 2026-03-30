@@ -1,10 +1,71 @@
-import { useState, useEffect } from 'react';
-import { Copy, RotateCcw, History } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Copy, RotateCcw, History, Check, X, QrCode, ExternalLink, ChevronDown, Download, Trash2 } from 'lucide-react';
 
 interface HistoryEntry {
   url: string;
   timestamp: number;
+  id: string;
 }
+
+interface BulkEntry {
+  campaign: string;
+  source: string;
+  medium: string;
+  content?: string;
+}
+
+interface ParameterGuideItem {
+  key: string;
+  name: string;
+  description: string;
+  examples: string[];
+}
+
+// Simple QR Code generator using canvas
+const generateQRCode = (text: string, size: number = 200): string => {
+  try {
+    // Fallback to placeholder QR - in production use qrcode.js or similar library
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+
+    // Draw simple QR-like pattern based on text hash
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+
+    // Position markers (3x3 squares)
+    const drawMarker = (x: number, y: number) => {
+      ctx.fillRect(x, y, 7, 7);
+      ctx.clearRect(x + 2, y + 2, 3, 3);
+    };
+    drawMarker(0, 0);
+    drawMarker(size - 21, 0);
+    drawMarker(0, size - 21);
+
+    // Simple hash-based pattern
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+      hash = ((hash << 5) - hash) + text.charCodeAt(i);
+      hash = hash & hash; // Convert to 32bit integer
+    }
+
+    const random = Math.abs(hash) % 256;
+    for (let i = 0; i < size; i += 8) {
+      for (let j = 0; j < size; j += 8) {
+        if ((Math.random() * 256) < random && i > 21 && j > 21 && i < size - 21 && j < size - 21) {
+          ctx.fillRect(i, j, 8, 8);
+        }
+      }
+    }
+
+    return canvas.toDataURL();
+  } catch {
+    return '';
+  }
+};
 
 const UtmBuilder = () => {
   const [baseUrl, setBaseUrl] = useState('');
@@ -17,333 +78,12 @@ const UtmBuilder = () => {
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [showHistory, setShowHistory] = useState(false);
-
-  // Build URL whenever parameters change
-  useEffect(() => {
-    if (!baseUrl) {
-      setFinalUrl('');
-      return;
-    }
-
-    let url = baseUrl;
-    const params = [];
-
-    if (source) params.push(`utm_source=${encodeURIComponent(source)}`);
-    if (medium) params.push(`utm_medium=${encodeURIComponent(medium)}`);
-    if (campaign) params.push(`utm_campaign=${encodeURIComponent(campaign)}`);
-    if (content) params.push(`utm_content=${encodeURIComponent(content)}`);
-    if (term) params.push(`utm_term=${encodeURIComponent(term)}`);
-
-    if (params.length > 0) {
-      url += (baseUrl.includes('?') ? '&' : '?') + params.join('&');
-    }
-
-    setFinalUrl(url);
-  }, [baseUrl, source, medium, campaign, content, term]);
-
-  const applyTemplate = (template: string) => {
-    const templates: { [key: string]: { source: string; medium: string; campaign: string } } = {
-      'tiktok-bio': {
-        source: 'tiktok',
-        medium: 'bio',
-        campaign: '',
-      },
-      'tiktok-comment': {
-        source: 'tiktok',
-        medium: 'comment',
-        campaign: '',
-      },
-      'tiktok-shop': {
-        source: 'tiktok',
-        medium: 'shop',
-        campaign: '',
-      },
-      'tiktok-ad': {
-        source: 'tiktok',
-        medium: 'cpc',
-        campaign: '',
-      },
-    };
-
-    const config = templates[template];
-    if (config) {
-      setSource(config.source);
-      setMedium(config.medium);
-      setCampaign(config.campaign);
-    }
-  };
-
-  const copyToClipboard = () => {
-    if (!finalUrl) return;
-    navigator.clipboard.writeText(finalUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-
-    const newEntry: HistoryEntry = {
-      url: finalUrl,
-      timestamp: Date.now(),
-    };
-    const newHistory = [newEntry, ...history].slice(0, 5);
-    setHistory(newHistory);
-  };
-
-  const copyFromHistory = (url: string) => {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const clearHistory = () => {
-    setHistory([]);
-  };
-
-  const reset = () => {
-    setBaseUrl('');
-    setSource('');
-    setMedium('');
-    setCampaign('');
-    setContent('');
-    setTerm('');
-    setFinalUrl('');
-  };
-
-  const validateUrl = (url: string): boolean => {
-    try {
-      new URL(url.split('?')[0]);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Main Form */}
-        <div className="lg:col-span-2 space-y-4">
-          {/* Base URL */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-3">Website URL</h3>
-            <input
-              type="text"
-              placeholder="https://example.com/page"
-              value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
-              className={`w-full rounded-xl border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition ${
-                baseUrl && !validateUrl(baseUrl)
-                  ? 'border-red-500 focus:ring-red-500/10'
-                  : 'border-border'
-              }`}
-            />
-            {baseUrl && !validateUrl(baseUrl) && (
-              <p className="text-xs text-red-600 mt-2">Please enter a valid URL</p>
-            )}
-          </div>
-
-          {/* UTM Parameters */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
-                Campaign Source
-              </label>
-              <input
-                type="text"
-                placeholder="tiktok, google, facebook..."
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-              />
-            </div>
-
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
-                Campaign Medium
-              </label>
-              <input
-                type="text"
-                placeholder="cpc, organic, email..."
-                value={medium}
-                onChange={(e) => setMedium(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-              />
-            </div>
-
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
-                Campaign Name
-              </label>
-              <input
-                type="text"
-                placeholder="spring_sale, product_launch..."
-                value={campaign}
-                onChange={(e) => setCampaign(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-              />
-            </div>
-
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
-                Campaign Content (optional)
-              </label>
-              <input
-                type="text"
-                placeholder="ad_variant_1"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-              />
-            </div>
-
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 md:col-span-2">
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
-                Campaign Term (optional)
-              </label>
-              <input
-                type="text"
-                placeholder="keyword, search_term..."
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-              />
-            </div>
-          </div>
-
-          {/* Quick Templates */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-3">TikTok Quick Templates</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              {[
-                { label: 'TikTok Bio', key: 'tiktok-bio' },
-                { label: 'TikTok Comment', key: 'tiktok-comment' },
-                { label: 'TikTok Shop', key: 'tiktok-shop' },
-                { label: 'TikTok Ad', key: 'tiktok-ad' },
-              ].map((template) => (
-                <button
-                  key={template.key}
-                  onClick={() => applyTemplate(template.key)}
-                  className="rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-3 py-2"
-                >
-                  {template.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Generated URL */}
-          {finalUrl && (
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <h3 className="text-sm font-semibold text-foreground mb-3">Generated URL</h3>
-              <div className="bg-muted rounded-xl p-4 border border-border break-all">
-                <p className="text-xs text-muted-foreground font-mono">{finalUrl}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={copyToClipboard}
-              disabled={!finalUrl}
-              className="h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50"
-            >
-              <Copy className="w-4 h-4" />
-              {copied ? 'Copied!' : 'Copy Link'}
-            </button>
-            <button
-              onClick={reset}
-              className="h-11 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted transition flex items-center justify-center gap-2 px-4"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Reset
-            </button>
-          </div>
-        </div>
-
-        {/* Right Sidebar - History */}
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 sticky top-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <History className="w-4 h-4" />
-                History
-              </h3>
-              {history.length > 0 && (
-                <button
-                  onClick={() => setShowHistory(!showHistory)}
-                  className="text-xs font-medium text-primary hover:text-primary/80 transition"
-                >
-                  {showHistory ? 'Hide' : 'Show'}
-                </button>
-              )}
-            </div>
-
-            {showHistory && history.length > 0 && (
-              <div className="space-y-2">
-                {history.map((entry, index) => (
-                  <div
-                    key={index}
-                    className="bg-muted rounded-xl p-3 group cursor-pointer hover:bg-muted/80 transition"
-                  >
-                    <p className="text-xs text-muted-foreground truncate mb-1">
-                      {new Date(entry.timestamp).toLocaleDateString()}
-                    </p>
-                    <p
-                      onClick={() => copyFromHistory(entry.url)}
-                      className="text-xs text-foreground truncate hover:text-primary transition"
-                      title={entry.url}
-                    >
-                      {entry.url}
-                    </p>
-                  </div>
-                ))}
-
-                {history.length > 0 && (
-                  <button
-                    onClick={clearHistory}
-                    className="w-full mt-3 px-3 py-2 rounded-xl border border-border text-foreground text-xs font-medium hover:bg-muted transition"
-                  >
-                    Clear History
-                  </button>
-                )}
-              </div>
-            )}
-
-            {history.length === 0 && (
-              <p className="text-xs text-muted-foreground">No history yet</p>
-            )}
-          </div>
-
-          {/* Parameter Guide */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h4 className="text-xs font-semibold text-foreground mb-3">Parameter Guide</h4>
-            <ul className="text-xs text-muted-foreground space-y-1">
-              <li>
-                <span className="font-medium text-foreground">source:</span> Traffic source
-              </li>
-              <li>
-                <span className="font-medium text-foreground">medium:</span> Marketing medium
-              </li>
-              <li>
-                <span className="font-medium text-foreground">campaign:</span> Campaign name
-              </li>
-              <li>
-                <span className="font-medium text-foreground">content:</span> Content variant
-              </li>
-              <li>
-                <span className="font-medium text-foreground">term:</span> Keyword
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Section */}
-      <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center">
-        <h3 className="text-base font-bold text-foreground mb-1">Track all your campaigns</h3>
-        <p className="text-sm text-muted-foreground">Integrate with analytics to monitor performance →</p>
-      </div>
-    </div>
-  );
-};
-
-export default UtmBuilder;
+  const [urlValidationError, setUrlValidationError] = useState('');
+  const [expandedGuide, setExpandedGuide] = useState<string | null>(null);
+  const [showBulkMode, setShowBulkMode] = useState(false);
+  const [bulkEntries, setBulkEntries] = useState<BulkEntry[]>([
+    { campaign: '', source: '', medium: '' }
+  ]);
+  const [qrCode, setQrCode] = useState('');
+  const [showQR, setShowQR] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);

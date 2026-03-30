@@ -269,75 +269,142 @@ const VideoAnalyzerPanel = () => {
 
   return (
     <div className="space-y-4">
-      <Card className="p-4">
-        {/* Input Mode Toggle */}
-        <div className="flex gap-2 mb-3">
-          <Button variant={inputMode === 'url' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => setInputMode('url')}>
-            <Search className="h-3.5 w-3.5 mr-1.5" />URL
-          </Button>
-          <Button variant={inputMode === 'file' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => { setInputMode('file'); fileInputRef.current?.click(); }}>
-            <Upload className="h-3.5 w-3.5 mr-1.5" />Upload
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)} title="Analysis Config">
-            <Settings className="h-4 w-4" />
-          </Button>
-        </div>
+      {/* ── Input card ── */}
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
+        <div className="p-4 sm:p-5 space-y-3.5">
 
-        {inputMode === 'url' ? (
-          <Input
-            placeholder="Paste TikTok video URL..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && analyze()}
-            className="mb-3"
-          />
-        ) : (
-          <div
-            className="mb-3 border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition"
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
-            onDrop={e => {
-              e.preventDefault();
-              const file = e.dataTransfer.files[0];
-              if (file) { setUploadFile(file); setInputMode('file'); }
-            }}
-          >
-            {uploadFile ? (
-              <div className="flex items-center justify-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                <span className="text-sm font-medium text-foreground">{uploadFile.name}</span>
-                <span className="text-xs text-muted-foreground">({(uploadFile.size / 1024 / 1024).toFixed(1)}MB)</span>
-              </div>
-            ) : (
-              <div>
-                <Upload className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">Drop video here or click to upload</p>
-                <p className="text-xs text-muted-foreground/70 mt-1">MP4, MOV, WebM up to 100MB</p>
-              </div>
-            )}
+          {/* Segmented control: URL / Upload + config gear */}
+          <div className="flex items-center gap-2">
+            <div className="flex flex-1 rounded-xl bg-muted/60 p-1 gap-1">
+              <button
+                onClick={() => setInputMode('url')}
+                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-150 ${
+                  inputMode === 'url'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>URL</span>
+              </button>
+              <button
+                onClick={() => { setInputMode('file'); fileInputRef.current?.click(); }}
+                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-150 ${
+                  inputMode === 'file'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>Upload</span>
+              </button>
+            </div>
+            <button
+              onClick={() => setConfigOpen(true)}
+              className="btn-press flex-none h-10 w-10 flex items-center justify-center rounded-xl border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="Analysis Config"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
           </div>
-        )}
-        <input ref={fileInputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" className="hidden" onChange={handleFileChange} />
 
-        {/* Analysis Mode Toggle */}
-        <div className="flex gap-2 mb-3">
-          <Button variant={analysisMode === 'standard' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => setAnalysisMode('standard')}>
-            Standard ({CREDITS_MAP.VIDEO_ANALYSIS} CR)
-          </Button>
-          <Button variant={analysisMode === 'deep' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => setAnalysisMode('deep')}>
-            Deep ({CREDITS_MAP.VIDEO_ANALYSIS_DEEP} CR)
-          </Button>
+          {/* URL input with icon + clear */}
+          {inputMode === 'url' ? (
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 pointer-events-none" />
+              <Input
+                placeholder="Paste TikTok video URL..."
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && analyze()}
+                className="pl-10 pr-10 h-12 rounded-xl bg-muted/30 border-border/50 focus:border-primary/60 text-sm transition-all"
+              />
+              {url && (
+                <button
+                  onClick={() => setUrl('')}
+                  className="btn-press absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-full text-muted-foreground/50 hover:text-foreground hover:bg-muted transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div
+              className="border-2 border-dashed border-border/60 rounded-xl p-8 text-center cursor-pointer hover:border-primary/40 hover:bg-primary/[0.02] active:scale-[0.99] transition-all duration-200"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+              onDrop={e => {
+                e.preventDefault();
+                const file = e.dataTransfer.files[0];
+                if (file) { setUploadFile(file); setInputMode('file'); }
+              }}
+            >
+              {uploadFile ? (
+                <div className="flex items-center justify-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  <span className="text-sm font-medium">{uploadFile.name}</span>
+                  <span className="text-xs text-muted-foreground">({(uploadFile.size / 1024 / 1024).toFixed(1)}MB)</span>
+                </div>
+              ) : (
+                <>
+                  <Upload className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2.5" />
+                  <p className="text-sm font-medium text-foreground">Drop video or click to browse</p>
+                  <p className="text-xs text-muted-foreground mt-1">MP4, MOV, WebM · max 100MB</p>
+                </>
+              )}
+            </div>
+          )}
+          <input ref={fileInputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" className="hidden" onChange={handleFileChange} />
+
+          {/* Analysis depth — card selector */}
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { mode: 'standard' as const, label: 'Standard', desc: 'Quick AI breakdown', credits: CREDITS_MAP.VIDEO_ANALYSIS },
+              { mode: 'deep' as const, label: 'Deep', desc: 'Frame-by-frame deep dive', credits: CREDITS_MAP.VIDEO_ANALYSIS_DEEP },
+            ]).map(({ mode, label, desc, credits }) => {
+              const active = analysisMode === mode;
+              return (
+                <button
+                  key={mode}
+                  onClick={() => setAnalysisMode(mode)}
+                  className={`btn-press relative flex flex-col items-start gap-0.5 rounded-xl border p-3 sm:p-3.5 text-left transition-all duration-150 ${
+                    active
+                      ? 'border-primary bg-primary/8 ring-1 ring-primary/20 shadow-sm'
+                      : 'border-border/50 bg-muted/20 hover:border-primary/30 hover:bg-muted/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full mb-0.5">
+                    <span className="text-sm font-semibold text-foreground">{label}</span>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-colors ${
+                      active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                    }`}>{credits} CR</span>
+                  </div>
+                  <span className="text-[11px] text-muted-foreground leading-tight">{desc}</span>
+                  {active && <div className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-primary" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Analyze CTA */}
+          <button
+            onClick={analyze}
+            disabled={loading || (inputMode === 'url' ? !url.trim() : !uploadFile)}
+            className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+              loading || (inputMode === 'url' ? !url.trim() : !uploadFile)
+                ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
+                : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
+            }`}
+          >
+            {loading ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /><span>Analyzing...</span></>
+            ) : (
+              <><Search className="h-4 w-4" /><span>Analyze Video</span><span className="opacity-60 text-xs font-normal">· {analysisMode === 'deep' ? CREDITS_MAP.VIDEO_ANALYSIS_DEEP : CREDITS_MAP.VIDEO_ANALYSIS} CR</span></>
+            )}
+          </button>
+
         </div>
-
-        <Button
-          onClick={analyze}
-          disabled={loading || (inputMode === 'url' ? !url.trim() : !uploadFile)}
-          className="w-full rounded-full bg-primary"
-        >
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-          {loading ? 'Analyzing...' : `Analyze (${analysisMode === 'deep' ? CREDITS_MAP.VIDEO_ANALYSIS_DEEP : CREDITS_MAP.VIDEO_ANALYSIS} CR)`}
-        </Button>
-      </Card>
+      </div>
 
       {error && <p className="text-sm text-destructive px-1">{error}</p>}
 
@@ -924,16 +991,18 @@ const ScriptGeneratorPanel = () => {
 
         {/* Script Mode Selector */}
         <div>
-          <label className="text-sm font-medium text-foreground mb-1 block">Generation Mode</label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
+          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Generation Mode</label>
+          <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
+            {([
               { mode: 'original' as ScriptMode, label: 'Original' },
               { mode: 'reference' as ScriptMode, label: 'Reference' },
               { mode: 'custom' as ScriptMode, label: 'Custom' },
-            ].map(({ mode, label }) => (
-              <Button key={mode} variant={scriptMode === mode ? 'default' : 'outline'} size="sm" onClick={() => setScriptMode(mode)}>
-                {label}
-              </Button>
+            ]).map(({ mode, label }) => (
+              <button key={mode} onClick={() => setScriptMode(mode)}
+                className={`btn-press flex-1 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
+                  scriptMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >{label}</button>
             ))}
           </div>
         </div>
@@ -1038,11 +1107,13 @@ const ScriptGeneratorPanel = () => {
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Duration</label>
-              <div className="mt-1 grid grid-cols-3 gap-2">
+              <div className="mt-1 flex rounded-xl bg-muted/60 p-1 gap-1">
                 {durationOptions.map((opt) => (
-                  <Button key={opt.value} variant={duration === opt.value ? 'default' : 'outline'} size="sm" className="w-full text-xs" onClick={() => setDuration(opt.value)}>
-                    {opt.label}
-                  </Button>
+                  <button key={opt.value} onClick={() => setDuration(opt.value)}
+                    className={`btn-press flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-150 ${
+                      duration === opt.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >{opt.label}</button>
                 ))}
               </div>
             </div>
@@ -1079,9 +1150,17 @@ const ScriptGeneratorPanel = () => {
             </CollapsibleContent>
           </Collapsible>
 
-          <Button onClick={generate} disabled={loading} className="w-full h-11 text-base rounded-xl font-semibold shadow-lg shadow-primary/20">
-            {loading ? (<><Loader2 className="mr-2 h-5 w-5 animate-spin" />Generating...</>) : (<><Send className="mr-2 h-5 w-5" />Generate Script ({CREDITS_MAP.SCRIPT_GENERATION} CR)</>)}
-          </Button>
+          <button onClick={generate} disabled={loading}
+            className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+              loading ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
+                : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
+            }`}
+          >
+            {loading
+              ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
+              : <><Send className="h-4 w-4" /><span>Generate Script</span><span className="opacity-60 text-xs font-normal">· {CREDITS_MAP.SCRIPT_GENERATION} CR</span></>
+            }
+          </button>
           {error && <p className="text-sm font-medium text-destructive mt-2 bg-destructive/10 p-3 rounded-lg border border-destructive/20">{error}</p>}
         </div>
       </Card>
@@ -1446,8 +1525,16 @@ const DeepChatPanel = () => {
 
         <div className="border-t border-border p-3 space-y-2 bg-background">
           <div className="flex gap-2">
-            <Input placeholder="Please enter your question..." value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()} className="flex-1" />
-            <Button onClick={send} disabled={loading || !input.trim()} className="rounded-full px-5 shrink-0">Send</Button>
+            <Input placeholder="Ask anything about TikTok strategy..." value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()} className="flex-1 h-11 rounded-xl bg-muted/30 border-border/50 focus:border-primary/60 text-sm" />
+            <button onClick={send} disabled={loading || !input.trim()}
+              className={`btn-press shrink-0 h-11 w-11 flex items-center justify-center rounded-xl transition-all duration-150 ${
+                loading || !input.trim()
+                  ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-50'
+                  : 'bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:brightness-105'
+              }`}
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            </button>
           </div>
           {messages.length === 0 && (
             <div className="space-y-1.5">
@@ -1537,19 +1624,31 @@ const BannedWordsPanel = () => {
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        {/* Input type toggle */}
-        <div className="flex gap-2">
-          <Button variant={inputType === 'text' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => setInputType('text')}>
-            Text Check ({CREDITS_MAP.VIOLATION_TEXT} CR)
-          </Button>
-          <Button variant={inputType === 'video' ? 'default' : 'outline'} size="sm" className="flex-1" onClick={() => setInputType('video')}>
-            Video Check ({CREDITS_MAP.VIOLATION_VIDEO} CR)
-          </Button>
+        {/* Input type — segmented control */}
+        <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
+          <button onClick={() => setInputType('text')}
+            className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
+              inputType === 'text' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            <span>Text</span>
+            <span className="opacity-50 text-[10px]">· {CREDITS_MAP.VIOLATION_TEXT} CR</span>
+          </button>
+          <button onClick={() => setInputType('video')}
+            className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
+              inputType === 'video' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Video className="h-3.5 w-3.5" />
+            <span>Video URL</span>
+            <span className="opacity-50 text-[10px]">· {CREDITS_MAP.VIOLATION_VIDEO} CR</span>
+          </button>
         </div>
 
         {/* Platform selector with icons — Feature 11 */}
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Platform Rules</label>
+          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Platform Rules</label>
           <div className="flex gap-1.5">
             {([
               { key: 'general' as PlatformRuleSet, label: 'General', icon: <ShieldAlert className="h-3.5 w-3.5" /> },
@@ -1557,9 +1656,15 @@ const BannedWordsPanel = () => {
               { key: 'douyin' as PlatformRuleSet, label: 'Douyin', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.53 2.02c1.4-.02 2.8-.01 4.18-.03.12 1.6.72 3.21 1.9 4.33a7.13 7.13 0 0 0 4.39 1.63v3.95a10.7 10.7 0 0 1-4.29-1.05c-.62-.32-1.2-.72-1.76-1.13-.01 3.44.02 6.87-.05 10.3a7.52 7.52 0 0 1-2.2 4.87 7.37 7.37 0 0 1-5.88 2.1A7.4 7.4 0 0 1 2 20.14a7.44 7.44 0 0 1 5.28-8.74c.05 1.5-.02 3 .04 4.5a3.47 3.47 0 0 0-2.28 2.34 3.54 3.54 0 0 0 .72 3.32 3.44 3.44 0 0 0 4.02.78A3.44 3.44 0 0 0 12 19.02c.06-1.83.03-3.67.04-5.5V2.02h.49z"/></svg> },
               { key: 'xiaohongshu' as PlatformRuleSet, label: 'XHS', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15H8v-2h3v2zm5-4H8V7h8v6z"/></svg> },
             ]).map(p => (
-              <Button key={p.key} variant={platform === p.key ? 'default' : 'outline'} size="sm" className="text-xs flex-1 gap-1.5" onClick={() => setPlatform(p.key)}>
+              <button key={p.key} onClick={() => setPlatform(p.key)}
+                className={`btn-press flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl border transition-all duration-150 ${
+                  platform === p.key
+                    ? 'border-primary bg-primary/8 text-primary ring-1 ring-primary/20'
+                    : 'border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted/40 hover:text-foreground'
+                }`}
+              >
                 {p.icon}{p.label}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
@@ -1581,14 +1686,20 @@ const BannedWordsPanel = () => {
           />
         )}
 
-        <Button
+        <button
           onClick={check}
           disabled={loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())}
-          className="w-full rounded-full bg-primary text-primary-foreground py-5"
+          className={`btn-press btn-shine w-full h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
+            loading || (inputType === 'text' ? !text.trim() : !videoUrl.trim())
+              ? 'bg-muted/60 text-muted-foreground cursor-not-allowed opacity-60'
+              : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:brightness-105'
+          }`}
         >
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldAlert className="mr-2 h-4 w-4" />}
-          {loading ? 'Scanning...' : `Scan (${creditCost} CR)`}
-        </Button>
+          {loading
+            ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Scanning...</span></>
+            : <><ShieldAlert className="h-4 w-4" /><span>Scan for Violations</span><span className="opacity-60 text-xs font-normal">· {creditCost} CR</span></>
+          }
+        </button>
       </Card>
 
       {error && <p className="text-sm text-destructive px-1">{error}</p>}

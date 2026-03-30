@@ -313,7 +313,6 @@ const WatermarkRemover = () => {
           </div>
         </div>
       </div>
-    </div>
   );
 };
 

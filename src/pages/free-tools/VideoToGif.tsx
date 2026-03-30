@@ -307,7 +307,6 @@ const VideoToGif = () => {
           </div>
         )}
       </div>
-    </div>
   );
 };
 

@@ -302,7 +302,6 @@ const ImageCompressor = () => {
           </div>
         )}
       </div>
-    </div>
   );
 };
 

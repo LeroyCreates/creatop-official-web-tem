@@ -336,7 +336,6 @@ const VideoAnalyzerPanel = () => {
                 className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${analysisMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {label}
-                <span className={`text-[9px] font-bold tabular-nums ${analysisMode === mode ? 'text-primary' : 'text-muted-foreground/50'}`}>{cr}</span>
               </button>
             ))}
           </div>
@@ -362,7 +361,7 @@ const VideoAnalyzerPanel = () => {
       >
         {loading
           ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Analyzing...</span></>
-          : <><Search className="h-4 w-4" /><span>Analyze Video</span><span className="opacity-50 text-xs font-normal">· {analysisMode === 'deep' ? CREDITS_MAP.VIDEO_ANALYSIS_DEEP : CREDITS_MAP.VIDEO_ANALYSIS} CR</span></>
+          : <><Search className="h-4 w-4" /><span>Analyze Video</span></>
         }
       </button>
 
@@ -983,8 +982,21 @@ const ScriptGeneratorPanel = () => {
         )}
         {scriptMode === 'reference' && (
           <div className="px-3 pb-2">
-            <Textarea placeholder="Paste a reference script to use as a template..." value={referenceScript} onChange={(e) => setReferenceScript(e.target.value)}
-              className="border-border/50 resize-none bg-muted/20 text-sm" rows={3} />
+            {referenceScript ? (
+              <div className="relative rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
+                <p className="text-xs text-foreground/70 line-clamp-3 pr-6 whitespace-pre-line">{referenceScript}</p>
+                <button onClick={() => setReferenceScript('')}
+                  className="btn-press absolute top-2 right-2 h-5 w-5 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                ><X className="h-3 w-3" /></button>
+              </div>
+            ) : (
+              <button onClick={() => setScriptPickerOpen(true)}
+                className="btn-press w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/60 py-5 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/[0.02] transition-all duration-150"
+              >
+                <Library className="h-5 w-5" />
+                <span className="text-xs font-medium">Pick a script from Library</span>
+              </button>
+            )}
           </div>
         )}
         {scriptMode === 'custom' && (
@@ -1000,20 +1012,19 @@ const ScriptGeneratorPanel = () => {
         <div className="p-3 space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <Input placeholder="Product name *" value={productInfo.name} onChange={(e) => update('name', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
-            <div>
-              <div className="flex flex-wrap gap-1 mb-1.5">
-                {getSupportedCategories().map(cat => {
-                  const isActive = matchCategoryKey(productInfo.category || '') === cat;
-                  return (
-                    <button key={cat} onClick={() => { update('category', cat); const rec = getRecommendedFramework(cat); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
-                      className={`btn-press text-[10px] px-2 py-0.5 rounded-full border transition-colors ${isActive ? 'bg-primary text-primary-foreground border-primary' : 'border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground'}`}
-                    >{cat.charAt(0).toUpperCase() + cat.slice(1)}</button>
-                  );
-                })}
-              </div>
-              <Input placeholder="Or type custom category..." value={productInfo.category} onChange={(e) => { update('category', e.target.value); const rec = getRecommendedFramework(e.target.value); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
-                className="h-9 text-sm bg-muted/20 border-border/50" />
-            </div>
+            <Input placeholder="Category (e.g. Beauty, Tech...)" value={productInfo.category} onChange={(e) => { update('category', e.target.value); const rec = getRecommendedFramework(e.target.value); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
+              className="h-9 text-sm bg-muted/20 border-border/50" />
+          </div>
+          {/* Category quick-select — single scrollable row */}
+          <div className="flex gap-1 overflow-x-auto pb-0.5 scrollbar-none -mx-0.5 px-0.5">
+            {getSupportedCategories().map(cat => {
+              const isActive = matchCategoryKey(productInfo.category || '') === cat;
+              return (
+                <button key={cat} onClick={() => { update('category', cat); const rec = getRecommendedFramework(cat); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
+                  className={`btn-press shrink-0 text-[10px] px-2 py-0.5 rounded-full border transition-colors ${isActive ? 'bg-primary text-primary-foreground border-primary' : 'border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                >{cat.charAt(0).toUpperCase() + cat.slice(1)}</button>
+              );
+            })}
           </div>
 
           <Textarea placeholder="Key features & selling points..." value={productInfo.features} onChange={(e) => update('features', e.target.value)}
@@ -1063,7 +1074,7 @@ const ScriptGeneratorPanel = () => {
       >
         {loading
           ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
-          : <><Send className="h-4 w-4" /><span>Generate Script</span><span className="opacity-50 text-xs font-normal">· {CREDITS_MAP.SCRIPT_GENERATION} CR</span></>
+          : <><Send className="h-4 w-4" /><span>Generate Script</span></>
         }
       </button>
       {error && <p className="text-sm font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-lg border border-destructive/20">{error}</p>}
@@ -1555,10 +1566,10 @@ const BannedWordsPanel = () => {
           <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
             <button onClick={() => setInputType('text')}
               className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputType === 'text' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-            ><FileText className="h-3 w-3" />Text<span className={`text-[9px] font-bold ${inputType === 'text' ? 'text-primary' : 'text-muted-foreground/50'}`}>{CREDITS_MAP.VIOLATION_TEXT}</span></button>
+            ><FileText className="h-3 w-3" />Text</button>
             <button onClick={() => setInputType('video')}
               className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputType === 'video' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-            ><Video className="h-3 w-3" />Video<span className={`text-[9px] font-bold ${inputType === 'video' ? 'text-primary' : 'text-muted-foreground/50'}`}>{CREDITS_MAP.VIOLATION_VIDEO}</span></button>
+            ><Video className="h-3 w-3" />Video URL</button>
           </div>
 
           <div className="h-3 w-px bg-border/60" />
@@ -1591,7 +1602,7 @@ const BannedWordsPanel = () => {
       >
         {loading
           ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Scanning...</span></>
-          : <><ShieldAlert className="h-4 w-4" /><span>Scan for Violations</span><span className="opacity-50 text-xs font-normal">· {creditCost} CR</span></>
+          : <><ShieldAlert className="h-4 w-4" /><span>Scan for Violations</span></>
         }
       </button>
 
@@ -1855,7 +1866,7 @@ const ToolWorkspacePage = () => {
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
                 <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
-                <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the sidebar to switch between tools. Each operation costs credits shown on the buttons.</p>
+                <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the sidebar to switch between tools. <span className="text-foreground/70">Credit costs: Analysis 20 CR (Standard) · 40 CR (Deep) &nbsp;·&nbsp; Scripts 20 CR &nbsp;·&nbsp; Checks 8 CR &nbsp;·&nbsp; Chat 5 CR</span></p>
               </Card>
             )}
             {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}

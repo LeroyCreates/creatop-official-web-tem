@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const CHARACTER_LIMITS = {
   caption: {
@@ -28,6 +28,13 @@ type FieldType = keyof typeof CHARACTER_LIMITS;
 const CharacterCounter = () => {
   const [text, setText] = useState("");
   const [fieldType, setFieldType] = useState<FieldType>("caption");
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [text]);
 
   const currentLimit = CHARACTER_LIMITS[fieldType];
   const charCount = text.length;
@@ -117,14 +124,10 @@ const CharacterCounter = () => {
             </button>
 
             <button
-              onClick={() => {
-                navigator.clipboard.writeText(text);
-                // Simple feedback
-                alert("Text copied to clipboard!");
-              }}
+              onClick={handleCopy}
               className="px-4 py-2 rounded-lg border border-input hover:bg-muted text-foreground font-medium transition"
             >
-              Copy Text
+              {copied ? "✓ Copied!" : "Copy Text"}
             </button>
           </div>
         </div>

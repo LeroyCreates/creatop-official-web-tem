@@ -12,6 +12,17 @@ import {
 } from './aiProxyClient';
 import { billingService } from '@/services/billingService';
 import { resourceLibraryService, type ProductResource, type ScriptResource } from '@/services/resourceLibraryService';
+import {
+  createScriptRewritePrompt,
+  createExclusiveScriptPrompt,
+  calculateMasterQualityScore,
+  validateScriptScenes,
+  SCRIPT_GENERATION_CONFIG,
+  CATEGORY_STRATEGIES,
+  matchCategoryKey,
+  getSupportedCategories,
+  getCategoryStrategy,
+} from '@/constants/scriptRewritePrompts';
 
 export type ScriptMode = 'original' | 'reference' | 'custom';
 
@@ -473,33 +484,43 @@ export async function generateScript(
   }
 
   const mode = productInfo.scriptMode || 'original';
+  const framework = productInfo.frameworkType || 'Hook-Body-CTA';
 
-  // Build prompt based on mode
+  // Build prompt using master prompt system (from Extension)
+  const productData = {
+    name: productInfo.name,
+    category: productInfo.category,
+    features: productInfo.features,
+    uniqueValue: productInfo.productAdvantage,
+    price: productInfo.price,
+  };
+
   let prompt: string;
   switch (mode) {
     case 'original':
-      if (productInfo.videoAnalysisResult) {
-        prompt = createOriginalModePrompt(productInfo, productInfo.videoAnalysisResult, duration, locale);
-      } else {
-        prompt = createDefaultPrompt(productInfo, duration, locale);
-      }
+      prompt = createScriptRewritePrompt(
+        productData, duration, locale, framework,
+        productInfo.videoAnalysisResult, undefined,
+      );
       break;
     case 'reference':
-      if (productInfo.referenceScript) {
-        prompt = createReferenceModePrompt(productInfo, productInfo.referenceScript, duration, locale);
-      } else {
-        prompt = createDefaultPrompt(productInfo, duration, locale);
-      }
+      prompt = createScriptRewritePrompt(
+        productData, duration, locale, framework,
+        productInfo.videoAnalysisResult, productInfo.referenceScript,
+      );
       break;
     case 'custom':
       if (productInfo.customFramework) {
-        prompt = createCustomModePrompt(productInfo, productInfo.customFramework, duration, locale);
+        prompt = createExclusiveScriptPrompt(
+          productData, productInfo.customFramework, duration, locale,
+          productInfo.videoAnalysisResult,
+        );
       } else {
-        prompt = createDefaultPrompt(productInfo, duration, locale);
+        prompt = createScriptRewritePrompt(productData, duration, locale, framework);
       }
       break;
     default:
-      prompt = createDefaultPrompt(productInfo, duration, locale);
+      prompt = createScriptRewritePrompt(productData, duration, locale, framework);
   }
 
   const request: GenerateContentRequest = {
@@ -510,9 +531,7 @@ export async function generateScript(
       }],
     },
     generationConfig: {
-      temperature: 0.6,
-      topK: 40,
-      topP: 0.8,
+      ...SCRIPT_GENERATION_CONFIG,
       maxOutputTokens: 8192,
     },
   };
@@ -527,17 +546,18 @@ export async function generateScript(
 
       const parsed = JSON.parse(cleanJsonResponse(text)) as ScriptGenerationResult;
 
-      // Scene validation
-      if (!validateScenes(parsed.scriptContent?.scenes, duration)) {
-        console.warn('[ScriptGenerator] Scene validation failed, attempt', attempt);
+      // Scene validation — use master validation from Extension prompts
+      const sceneValidation = validateScriptScenes(parsed.scriptContent?.scenes, duration);
+      if (!sceneValidation.valid) {
+        console.warn('[ScriptGenerator] Scene validation failed:', sceneValidation.issues, 'attempt', attempt);
         if (attempt < MAX_RETRIES) {
           await new Promise(r => setTimeout(r, RETRY_DELAYS[attempt]));
           continue;
         }
       }
 
-      // Calculate and attach quality score
-      parsed.scriptContent.metadata.qualityScore = calculateQualityScore(parsed);
+      // Calculate quality score using master scoring (Extension-grade)
+      parsed.scriptContent.metadata.qualityScore = calculateMasterQualityScore(parsed);
 
       // Charge credits
       await billingService.charge('SCRIPT_GENERATION');
@@ -576,6 +596,9 @@ export async function generateScript(
 /**
  * Format script result as plain text for download/copy
  */
+/** Re-export category utilities from master prompt system */
+export { CATEGORY_STRATEGIES, getSupportedCategories, getCategoryStrategy, matchCategoryKey } from '@/constants/scriptRewritePrompts';
+
 export function formatScriptAsText(result: ScriptGenerationResult): string {
   const lines = [
     `# ${result.scriptContent.metadata.title}`,

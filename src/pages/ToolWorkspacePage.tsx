@@ -18,13 +18,13 @@ import {
   Settings, Download, Library, Upload, FileDown, Package, RefreshCw, Replace,
   Play, Trash, X, Eye, Heart, Share2, Video, Lightbulb, TrendingUp,
   CheckCircle2, Target, Users, BookOpen, BarChart3, Zap,
-  Pen, Save, RotateCcw, Wand2, ChevronDown, Compass, LayoutTemplate,
+  Pen, Save, RotateCcw, Wand2, ChevronDown, Compass, LayoutTemplate, Music, Volume2,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { analyzeVideoByUrl, analyzeVideoByFile, type VideoAnalysisResult, type AnalysisMode, type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
-import { refreshVideoPlayUrl } from '@/services/aiProxyClient';
-import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
+import { refreshVideoPlayUrl, fetchEnhancedVideoData } from '@/services/aiProxyClient';
+import { generateScript, formatScriptAsText, productResourceToInfo, getRecommendedFramework, getSupportedCategories, CATEGORY_STRATEGIES, matchCategoryKey, type ProductInfo, type ScriptGenerationResult, type ScriptMode } from '@/services/scriptGeneratorService';
 import { sendDeepChat, type ChatMessage, type DeepChatContext } from '@/services/deepChatService';
 import { checkBannedWords, checkVideoViolation, applyReplacements, type BannedWordsResult, type ViolationInputType } from '@/services/bannedWordsService';
 import { type PlatformRuleSet } from '@/constants/violationPrompts';
@@ -35,12 +35,17 @@ import { ProductPickerDialog } from '@/components/ProductPickerDialog';
 import { ScriptPickerDialog } from '@/components/ScriptPickerDialog';
 import { AnalysisConfigDialog, loadSavedAnalysisConfig } from '@/components/AnalysisConfigDialog';
 import { ScoreRing, StatCard, InsightBlock, SceneCard } from '@/components/results';
+import { audioExtractor } from '@/services/audioExtractorService';
+import { TikTokPreview } from '@/components/TikTokPreview';
+import { analytics } from '@/services/analyticsService';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /* ────────── Operation hints per tool ────────── */
 const TOOL_HINTS: Record<string, string> = {
   'video-analyzer': 'Paste a TikTok video URL or upload a video file to get started',
   'script-generator': 'Fill in your product details or pick from library and generate a script',
   'deep-chat': 'Ask any content strategy question below',
+  'video-downloader': 'Paste a TikTok video URL to download the video or extract audio',
   'banned-words': 'Paste your text or video URL to scan for restricted content',
 };
 
@@ -48,6 +53,7 @@ const TOOL_HINTS: Record<string, string> = {
 const TABS = [
   { key: 'video-analyzer', label: 'Analysis', icon: Search },
   { key: 'script-generator', label: 'Scripts', icon: FileText },
+  { key: 'video-downloader', label: 'Download', icon: Download },
   { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
   { key: 'library', label: 'Library', icon: Library },
   { key: 'settings', label: 'Settings', icon: Settings },
@@ -68,6 +74,7 @@ const VideoAnalyzerPanel = () => {
   const [inputMode, setInputMode] = useState<'url' | 'file'>('url');
   const { toast } = useToast();
   const { ensureCredits, refreshBalance } = useBilling();
+  const { isAuthenticated, setShowLoginModal } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [notes, setNotes] = useState('');
@@ -166,6 +173,7 @@ const VideoAnalyzerPanel = () => {
   };
 
   const analyze = useCallback(async () => {
+    if (!isAuthenticated) { setShowLoginModal(true); return; }
     const event: CreditEvent = analysisMode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
     if (!ensureCredits(event )) return;
 
@@ -185,6 +193,7 @@ const VideoAnalyzerPanel = () => {
       }
       await refreshBalance(true);
       setResult(data);
+      analytics.analysisComplete(data.videoDuration || 0, analysisMode, inputMode === 'url' ? 'url' : 'file');
       try {
         localStorage.setItem('creatop_last_analysis', JSON.stringify({ shareUrl: url.trim(), result: data }));
       } catch (e) { console.warn("Could not save analysis to local storage", e); }
@@ -333,17 +342,83 @@ const VideoAnalyzerPanel = () => {
       {error && <p className="text-sm text-destructive px-1">{error}</p>}
 
       {loading && (
-        <Card className="flex flex-col items-center justify-center py-16 px-4 space-y-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="font-semibold text-foreground text-lg">Analyzing in background...</p>
-          <p className="text-sm text-muted-foreground">
-            {analysisMode === 'deep' ? 'Deep analysis in progress... Estimated 3-5 minutes' : 'Connecting to AI analysis service... Estimated 2-3 minutes'}
-          </p>
-          <div className="w-full max-w-xs">
-            <Progress value={analysisProgress} className="h-2" />
+        <div className="space-y-5">
+          {/* Step feedback card — redesigned */}
+          <div className="rounded-2xl bg-gradient-to-br from-primary/8 via-primary/5 to-transparent border border-primary/20 p-5 space-y-4">
+            {/* Header */}
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-foreground text-sm leading-snug">
+                  {analysisProgress < 15 ? 'Scanning your video link...' :
+                   analysisProgress < 30 ? 'AI is watching every frame...' :
+                   analysisProgress < 55 ? 'AI is spotting patterns & hooks...' :
+                   analysisProgress < 75 ? 'AI is thinking deeply...' :
+                   analysisProgress < 90 ? 'Writing your report...' : 'Almost there...'}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {analysisProgress < 15 ? 'Fetching video metadata' :
+                   analysisProgress < 30 ? 'Processing video content' :
+                   analysisProgress < 55 ? 'Analyzing engagement triggers' :
+                   analysisProgress < 75 ? 'Extracting deep insights' :
+                   analysisProgress < 90 ? 'Structuring your report' : (analysisMode === 'deep' ? 'Deep mode · almost done' : 'Standard mode · almost done')}
+                </p>
+              </div>
+              <span className="text-sm font-bold text-primary shrink-0">{Math.round(analysisProgress)}%</span>
+            </div>
+            {/* Gradient progress bar */}
+            <div className="h-2 w-full rounded-full bg-primary/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-700 ease-out"
+                style={{ width: `${analysisProgress}%` }}
+              />
+            </div>
+            {/* Step dots */}
+            <div className="flex items-center justify-between px-1">
+              {[
+                { label: 'Scan', threshold: 0 },
+                { label: 'Watch', threshold: 15 },
+                { label: 'Patterns', threshold: 30 },
+                { label: 'Insights', threshold: 55 },
+                { label: 'Report', threshold: 75 },
+              ].map((step, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <div className={`h-1.5 w-1.5 rounded-full transition-all duration-500 ${analysisProgress > step.threshold ? 'bg-primary scale-125' : 'bg-primary/20'}`} />
+                  <span className={`text-[9px] font-medium hidden sm:block transition-colors ${analysisProgress > step.threshold ? 'text-primary' : 'text-muted-foreground/50'}`}>{step.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground">Analysis will be saved to library after completion</p>
-        </Card>
+
+          {/* Skeleton preview */}
+          <div className="space-y-4 animate-pulse">
+            <div className="rounded-2xl border border-border/40 bg-card p-6 space-y-4">
+              <div className="h-6 bg-muted rounded-lg w-2/3" />
+              <div className="grid grid-cols-2 gap-2.5">
+                {[1,2,3,4].map(i => <div key={i} className="h-14 bg-muted rounded-xl" />)}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="h-12 bg-muted rounded-xl" />
+                <div className="h-12 bg-muted rounded-xl" />
+              </div>
+              <div className="h-20 bg-muted rounded-xl" />
+              <div className="h-20 bg-muted rounded-xl" />
+              <div className="h-20 bg-muted rounded-xl" />
+            </div>
+            <div className="rounded-2xl border border-border/40 bg-card p-6 space-y-3">
+              <div className="h-4 bg-muted rounded w-1/4" />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {[1,2,3].map(i => <div key={i} className="h-24 bg-muted rounded-xl" />)}
+              </div>
+            </div>
+            <div className="h-4 bg-muted rounded w-1/5" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              {[1,2,3].map(i => <div key={i} className="h-36 bg-muted rounded-xl" />)}
+            </div>
+          </div>
+        </div>
       )}
 
       {result && result.videoOverview && (
@@ -366,25 +441,27 @@ const VideoAnalyzerPanel = () => {
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 lg:p-8 space-y-5">
             <h3 className="text-xl font-bold text-foreground">{result.videoOverview?.title || 'Video Analysis'}</h3>
 
-            {/* Performance Metrics — horizontal row */}
+            {/* Performance Metrics — 2×2 grid */}
             {result.videoOverview.performance && (
-              <div className="rounded-xl border border-border/40 bg-muted/20 px-5 py-3.5 flex flex-wrap items-center gap-3">
-                <span className="text-sm font-bold text-foreground mr-2">Data Performance</span>
-                <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/20 px-3 py-1.5 text-center">
-                  <span className="text-sm font-bold text-blue-600">{result.videoOverview.performance.views}</span>
-                  <span className="text-[10px] text-blue-500/70 ml-1">views</span>
-                </div>
-                <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/20 px-3 py-1.5 text-center">
-                  <span className="text-sm font-bold text-red-500">{result.videoOverview.performance.likes}</span>
-                  <span className="text-[10px] text-red-400/70 ml-1">likes</span>
-                </div>
-                <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-1.5 text-center">
-                  <span className="text-sm font-bold text-emerald-600">{result.videoOverview.performance.comments}</span>
-                  <span className="text-[10px] text-emerald-500/70 ml-1">comments</span>
-                </div>
-                <div className="rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/20 px-3 py-1.5 text-center">
-                  <span className="text-sm font-bold text-purple-600">{result.videoOverview.performance.shares}</span>
-                  <span className="text-[10px] text-purple-500/70 ml-1">shares</span>
+              <div className="rounded-xl border border-border/40 bg-muted/20 px-4 py-3">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-2">Data Performance</span>
+                <div className="grid grid-cols-4 gap-2">
+                  <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/20 px-2 py-1.5 text-center">
+                    <div className="text-sm font-bold text-blue-600 truncate">{result.videoOverview.performance.views}</div>
+                    <div className="text-[9px] text-blue-500/70 mt-0.5">Views</div>
+                  </div>
+                  <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/20 px-2 py-1.5 text-center">
+                    <div className="text-sm font-bold text-red-500 truncate">{result.videoOverview.performance.likes}</div>
+                    <div className="text-[9px] text-red-400/70 mt-0.5">Likes</div>
+                  </div>
+                  <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 px-2 py-1.5 text-center">
+                    <div className="text-sm font-bold text-emerald-600 truncate">{result.videoOverview.performance.comments}</div>
+                    <div className="text-[9px] text-emerald-500/70 mt-0.5">Comments</div>
+                  </div>
+                  <div className="rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/20 px-2 py-1.5 text-center">
+                    <div className="text-sm font-bold text-purple-600 truncate">{result.videoOverview.performance.shares}</div>
+                    <div className="text-[9px] text-purple-500/70 mt-0.5">Shares</div>
+                  </div>
                 </div>
               </div>
             )}
@@ -429,8 +506,16 @@ const VideoAnalyzerPanel = () => {
               <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.popularFactors}</p>
             </div>
 
-            {/* Content Summary */}
-            <p className="text-sm text-muted-foreground leading-relaxed">{result.videoOverview.contentSummary}</p>
+            {/* Hook Analysis */}
+            {result.videoOverview.hookAnalysis && (
+              <div className="rounded-xl bg-teal-50/40 dark:bg-teal-950/10 border border-teal-200/30 dark:border-teal-800/20 p-5">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Zap className="h-3.5 w-3.5 text-teal-600" />
+                  <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wider">Hook Analysis</span>
+                </div>
+                <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.hookAnalysis}</p>
+              </div>
+            )}
           </div>
 
           {/* ===== FULL-WIDTH SECTIONS BELOW ===== */}
@@ -570,7 +655,7 @@ const VideoAnalyzerPanel = () => {
           </div>
 
           {/* Bottom Action Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <Button onClick={handleOneClickScript} className="rounded-xl h-10 bg-gradient-to-r from-purple-600 to-primary text-white font-semibold shadow-md">
               <Wand2 className="h-4 w-4 mr-1.5" />One-Click Script
             </Button>
@@ -580,6 +665,39 @@ const VideoAnalyzerPanel = () => {
             <Button variant="outline" className="rounded-xl h-10" onClick={handleExportExcel}>
               <FileDown className="h-4 w-4 mr-1.5" />Export Excel
             </Button>
+            {/* Video Download — Feature 7 */}
+            {result.videoPlayUrl && (
+              <Button variant="outline" className="rounded-xl h-10" onClick={() => {
+                const a = document.createElement('a');
+                a.href = result.videoPlayUrl!;
+                a.download = `${result.videoOverview?.title || 'video'}.mp4`;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.click();
+                analytics.videoDownload('analyzer', 'video');
+                toast({ title: 'Download started' });
+              }}>
+                <Download className="h-4 w-4 mr-1.5" />Video
+              </Button>
+            )}
+            {/* Audio Extract — Feature 5 */}
+            {result.videoPlayUrl && (
+              <Button variant="outline" className="rounded-xl h-10" onClick={async () => {
+                toast({ title: 'Extracting audio...' });
+                const audioResult = await audioExtractor.extractAudioFromVideoUrl(
+                  result.videoPlayUrl!, `${result.videoOverview?.title || 'audio'}_${Date.now()}.wav`
+                );
+                if (audioResult.success && audioResult.audioBlob) {
+                  audioExtractor.downloadAudioBlob(audioResult.audioBlob, audioResult.fileName!);
+                  analytics.videoDownload('analyzer', 'audio');
+                  toast({ title: 'Audio downloaded' });
+                } else {
+                  toast({ title: 'Audio extraction failed', description: audioResult.error, variant: 'destructive' });
+                }
+              }}>
+                <Music className="h-4 w-4 mr-1.5" />Audio
+              </Button>
+            )}
             <Button variant="outline" className="rounded-xl h-10" onClick={handleReanalyze}>
               <RotateCcw className="h-4 w-4 mr-1.5" />Re-analyze
             </Button>
@@ -681,6 +799,7 @@ const ScriptGeneratorPanel = () => {
   const [scriptPickerOpen, setScriptPickerOpen] = useState(false);
   const { toast } = useToast();
   const { ensureCredits, refreshBalance } = useBilling();
+  const { isAuthenticated, setShowLoginModal } = useAuth();
 
   // Auto-load analysis data from One-Click Script flow
   useEffect(() => {
@@ -724,6 +843,7 @@ const ScriptGeneratorPanel = () => {
   };
 
   const generate = useCallback(async () => {
+    if (!isAuthenticated) { setShowLoginModal(true); return; }
     if (!productInfo.name.trim()) {
       toast({ title: 'Please enter product name', variant: 'destructive' });
       return;
@@ -744,6 +864,7 @@ const ScriptGeneratorPanel = () => {
       const data = await generateScript(fullInfo, duration);
       await refreshBalance(true);
       setResult(data);
+      analytics.scriptGenerated(productInfo.category || 'unknown', productInfo.frameworkType || 'problem-solution', scriptMode, duration);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Generation failed';
       setError(msg);
@@ -881,7 +1002,22 @@ const ScriptGeneratorPanel = () => {
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Category</label>
-              <Input placeholder="E.g. Beauty / Skincare" value={productInfo.category} onChange={(e) => {
+              {/* Category quick-select buttons + custom input */}
+              <div className="flex flex-wrap gap-1.5 mt-1 mb-1.5">
+                {getSupportedCategories().map(cat => {
+                  const isActive = matchCategoryKey(productInfo.category || '') === cat;
+                  return (
+                    <button key={cat} onClick={() => {
+                      update('category', cat);
+                      const rec = getRecommendedFramework(cat);
+                      if (rec !== productInfo.frameworkType) update('frameworkType', rec);
+                    }} className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${isActive ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    </button>
+                  );
+                })}
+              </div>
+              <Input placeholder="Or type custom category..." value={productInfo.category} onChange={(e) => {
                 update('category', e.target.value);
                 const rec = getRecommendedFramework(e.target.value);
                 if (rec !== productInfo.frameworkType) update('frameworkType', rec);
@@ -984,6 +1120,11 @@ const ScriptGeneratorPanel = () => {
             )}
           </div>
 
+          {/* TikTok Preview — Feature 6+10 */}
+          <div className="flex justify-center">
+            <TikTokPreview script={result} />
+          </div>
+
           {/* Script scenes — using SceneCard component */}
           <div className="space-y-3">
             {result.scriptContent.scenes.map((scene, i) => (
@@ -1053,9 +1194,144 @@ const ScriptGeneratorPanel = () => {
   );
 };
 
+/* ────────── Video Downloader — Feature 7 (standalone entry) ────────── */
+const VideoDownloaderPanel = () => {
+  const [shareUrl, setShareUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [videoData, setVideoData] = useState<{
+    title?: string; videoPlayUrl?: string; duration?: number;
+    author?: { uniqueId?: string; nickname?: string; avatar?: string };
+    music?: { title?: string; author?: string };
+    stats?: { views: number; likes: number; comments: number; shares: number };
+  } | null>(null);
+  const [error, setError] = useState('');
+  const [audioExtracting, setAudioExtracting] = useState(false);
+  const { toast } = useToast();
+
+  const fetchVideo = useCallback(async () => {
+    const url = shareUrl.trim();
+    if (!url || loading) return;
+    setLoading(true); setError(''); setVideoData(null);
+    try {
+      const data = await fetchEnhancedVideoData(url);
+      if (!data.videoPlayUrl) throw new Error('Could not retrieve video URL. Please check the link.');
+      setVideoData(data as any);
+      analytics.toolUse('video-downloader');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch video');
+    } finally { setLoading(false); }
+  }, [shareUrl, loading]);
+
+  const handleDownloadVideo = () => {
+    if (!videoData?.videoPlayUrl) return;
+    const a = document.createElement('a');
+    a.href = videoData.videoPlayUrl;
+    a.download = `${videoData.title || 'tiktok_video'}.mp4`;
+    a.target = '_blank'; a.rel = 'noopener'; a.click();
+    analytics.videoDownload('downloader', 'video');
+    toast({ title: 'Download started' });
+  };
+
+  const handleExtractAudio = async () => {
+    if (!videoData?.videoPlayUrl) return;
+    setAudioExtracting(true);
+    toast({ title: 'Extracting audio...' });
+    try {
+      const result = await audioExtractor.extractAudioFromVideoUrl(
+        videoData.videoPlayUrl, `${videoData.title || 'audio'}_${Date.now()}.wav`
+      );
+      if (result.success && result.audioBlob) {
+        audioExtractor.downloadAudioBlob(result.audioBlob, result.fileName!);
+        analytics.videoDownload('downloader', 'audio');
+        toast({ title: 'Audio downloaded' });
+      } else {
+        toast({ title: 'Audio extraction failed', description: result.error, variant: 'destructive' });
+      }
+    } finally { setAudioExtracting(false); }
+  };
+
+  const fmt = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : `${n}`;
+
+  return (
+    <div className="space-y-4">
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center gap-2 mb-1">
+          <Download className="h-5 w-5 text-primary" />
+          <span className="font-semibold text-foreground">Video Downloader</span>
+          <Badge variant="outline" className="text-[10px]">Free</Badge>
+        </div>
+        <Input
+          placeholder="Paste TikTok video URL..."
+          value={shareUrl}
+          onChange={e => setShareUrl(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && fetchVideo()}
+        />
+        <Button onClick={fetchVideo} disabled={loading || !shareUrl.trim()} className="w-full rounded-full">
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+          {loading ? 'Fetching...' : 'Fetch Video'}
+        </Button>
+      </Card>
+
+      {error && <p className="text-sm text-destructive px-1">{error}</p>}
+
+      {videoData && (
+        <Card className="p-5 space-y-4">
+          {/* Video info */}
+          <div className="flex gap-3">
+            {videoData.author?.avatar && (
+              <img src={videoData.author.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground line-clamp-2">{videoData.title || 'Untitled'}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                @{videoData.author?.uniqueId || 'unknown'} {videoData.duration ? `· ${videoData.duration}s` : ''}
+              </p>
+            </div>
+          </div>
+
+          {/* Stats */}
+          {videoData.stats && (
+            <div className="flex gap-3 flex-wrap">
+              <span className="text-xs text-muted-foreground"><Eye className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.views)}</span>
+              <span className="text-xs text-muted-foreground"><Heart className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.likes)}</span>
+              <span className="text-xs text-muted-foreground"><MessageCircle className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.comments)}</span>
+              <span className="text-xs text-muted-foreground"><Share2 className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.shares)}</span>
+            </div>
+          )}
+
+          {/* Music */}
+          {videoData.music?.title && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-lg">
+              <Music className="h-3 w-3 shrink-0" />
+              <span className="truncate">{videoData.music.title} — {videoData.music.author}</span>
+            </div>
+          )}
+
+          {/* Download buttons */}
+          <div className="grid grid-cols-2 gap-3">
+            <Button onClick={handleDownloadVideo} className="rounded-xl h-11">
+              <Download className="h-4 w-4 mr-1.5" />Download Video
+            </Button>
+            <Button variant="outline" onClick={handleExtractAudio} disabled={audioExtracting} className="rounded-xl h-11">
+              {audioExtracting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Volume2 className="h-4 w-4 mr-1.5" />}
+              Extract Audio
+            </Button>
+          </div>
+
+          {/* Video preview */}
+          {videoData.videoPlayUrl && (
+            <video src={videoData.videoPlayUrl} controls className="w-full max-h-[400px] rounded-xl bg-black" />
+          )}
+        </Card>
+      )}
+    </div>
+  );
+};
+
 /* ────────── Deep Chat ────────── */
 const DeepChatPanel = () => {
   const { ensureCredits, refreshBalance } = useBilling();
+  const { isAuthenticated, setShowLoginModal } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -1079,6 +1355,7 @@ const DeepChatPanel = () => {
   const send = useCallback(async () => {
     const q = input.trim();
     if (!q || loading) return;
+    if (!isAuthenticated) { setShowLoginModal(true); return; }
     if (!ensureCredits('DEEP_CHAT')) return;
 
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, type: 'user', content: q, timestamp: Date.now() };
@@ -1089,6 +1366,7 @@ const DeepChatPanel = () => {
     try {
       const reply = await sendDeepChat(q, [...messages, userMsg], context);
       await refreshBalance(true);
+      analytics.deepChatMessage(!!context?.videoTitle);
       setMessages((prev) => [...prev, { id: `a-${Date.now()}`, type: 'ai', content: reply, timestamp: Date.now() }]);
     } catch (err) {
       setMessages((prev) => [...prev, { id: `e-${Date.now()}`, type: 'ai', content: `Error: ${err instanceof Error ? err.message : 'Failed'}`, timestamp: Date.now() }]);
@@ -1190,6 +1468,7 @@ const DeepChatPanel = () => {
 /* ────────── Banned Words Checker (Upgraded with 8-category system) ────────── */
 const BannedWordsPanel = () => {
   const { ensureCredits, refreshBalance } = useBilling();
+  const { isAuthenticated, setShowLoginModal } = useAuth();
   const [inputType, setInputType] = useState<ViolationInputType>('text');
   const [text, setText] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
@@ -1217,6 +1496,7 @@ const BannedWordsPanel = () => {
     if (inputType === 'text' && !text.trim()) return;
     if (inputType === 'video' && !videoUrl.trim()) return;
     if (loading) return;
+    if (!isAuthenticated) { setShowLoginModal(true); return; }
     if (!ensureCredits(creditEvent )) return;
 
     setLoading(true);
@@ -1229,6 +1509,7 @@ const BannedWordsPanel = () => {
         : await checkVideoViolation(videoUrl.trim(), 'en-US', platform);
       await refreshBalance(true);
       setResult(data);
+      analytics.violationCheck(inputType, platform, data.summary.totalViolations, data.summary.complianceScore);
       saveToHistory(data, inputType === 'text' ? text.trim() : videoUrl.trim());
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Check failed';
@@ -1266,13 +1547,18 @@ const BannedWordsPanel = () => {
           </Button>
         </div>
 
-        {/* Platform selector */}
+        {/* Platform selector with icons — Feature 11 */}
         <div>
           <label className="text-xs font-medium text-muted-foreground mb-1 block">Platform Rules</label>
           <div className="flex gap-1.5">
-            {(['general', 'tiktok', 'douyin', 'xiaohongshu'] as PlatformRuleSet[]).map(p => (
-              <Button key={p} variant={platform === p ? 'default' : 'outline'} size="sm" className="text-xs flex-1 capitalize" onClick={() => setPlatform(p)}>
-                {p === 'general' ? 'General' : p === 'xiaohongshu' ? 'XHS' : p.charAt(0).toUpperCase() + p.slice(1)}
+            {([
+              { key: 'general' as PlatformRuleSet, label: 'General', icon: <ShieldAlert className="h-3.5 w-3.5" /> },
+              { key: 'tiktok' as PlatformRuleSet, label: 'TikTok', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg> },
+              { key: 'douyin' as PlatformRuleSet, label: 'Douyin', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.53 2.02c1.4-.02 2.8-.01 4.18-.03.12 1.6.72 3.21 1.9 4.33a7.13 7.13 0 0 0 4.39 1.63v3.95a10.7 10.7 0 0 1-4.29-1.05c-.62-.32-1.2-.72-1.76-1.13-.01 3.44.02 6.87-.05 10.3a7.52 7.52 0 0 1-2.2 4.87 7.37 7.37 0 0 1-5.88 2.1A7.4 7.4 0 0 1 2 20.14a7.44 7.44 0 0 1 5.28-8.74c.05 1.5-.02 3 .04 4.5a3.47 3.47 0 0 0-2.28 2.34 3.54 3.54 0 0 0 .72 3.32 3.44 3.44 0 0 0 4.02.78A3.44 3.44 0 0 0 12 19.02c.06-1.83.03-3.67.04-5.5V2.02h.49z"/></svg> },
+              { key: 'xiaohongshu' as PlatformRuleSet, label: 'XHS', icon: <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15H8v-2h3v2zm5-4H8V7h8v6z"/></svg> },
+            ]).map(p => (
+              <Button key={p.key} variant={platform === p.key ? 'default' : 'outline'} size="sm" className="text-xs flex-1 gap-1.5" onClick={() => setPlatform(p.key)}>
+                {p.icon}{p.label}
               </Button>
             ))}
           </div>
@@ -1466,6 +1752,7 @@ const LibraryPlaceholder = () => {
 const PANEL_MAP: Record<string, React.FC> = {
   'video-analyzer': VideoAnalyzerPanel,
   'script-generator': ScriptGeneratorPanel,
+  'video-downloader': VideoDownloaderPanel,
   'banned-words': BannedWordsPanel,
   'library': LibraryPlaceholder,
   'settings': SettingsPlaceholder,
@@ -1483,6 +1770,7 @@ const ToolWorkspacePage = () => {
 
   const handleTabChange = useCallback((tab: TabKey) => {
     setActiveTab(tab);
+    analytics.toolUse(tab);
     if (tab === 'settings') { navigate('/settings', { replace: true }); return; }
     if (tab === 'library') { navigate('/library', { replace: true }); return; }
     navigate(`/tools/${tab}/use`, { replace: true });
@@ -1497,40 +1785,6 @@ const ToolWorkspacePage = () => {
     window.addEventListener('creatop-tab-change', handler);
     return () => window.removeEventListener('creatop-tab-change', handler);
   }, [handleTabChange]);
-
-  if (!isAuthenticated) {
-    return (
-      <>
-        <Navbar />
-        <main className="flex min-h-screen items-center justify-center px-4 pt-20 pb-20">
-          <Card className="mx-auto w-full max-w-sm overflow-hidden border-border/50 shadow-xl shadow-primary/5">
-            <div className="relative h-28 bg-gradient-to-br from-primary/80 via-primary to-primary/60 flex items-end justify-center pb-0">
-              <div className="absolute -bottom-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-background shadow-lg border border-border/50">
-                <span className="text-xl font-bold text-primary">C</span>
-              </div>
-            </div>
-            <div className="flex flex-col items-center gap-1 px-6 pt-10 pb-2 text-center">
-              <h2 className="text-lg font-semibold text-foreground">Sign in to continue</h2>
-              <p className="text-sm text-muted-foreground">Unlock all AI-powered creator tools</p>
-            </div>
-            <div className="px-6 pb-6 pt-3">
-              <Button onClick={() => setShowLoginModal(true)} variant="outline" className="h-12 w-full gap-3 rounded-xl text-sm font-medium border-border hover:bg-muted/60">
-                <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.43 3.44 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                </svg>
-                Continue with Google
-              </Button>
-              <p className="mt-4 text-center text-[11px] text-muted-foreground/70">By continuing you agree to our Terms of Service</p>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </>
-    );
-  }
 
   const PanelComponent = PANEL_MAP[activeTab] || VideoAnalyzerPanel;
   const location = useLocation();
@@ -1577,19 +1831,20 @@ const ToolWorkspacePage = () => {
         {/* ── Main content ── */}
         <main className="flex-1 min-w-0 lg:ml-52">
 
-          {/* Mobile tab bar (hidden on desktop) */}
-          <div className="lg:hidden sticky top-20 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-            <div className="flex overflow-x-auto scrollbar-none">
-              {TABS.map((tab) => (
+          {/* Mobile bottom tab bar — Feature 12 (fixed to bottom on mobile) */}
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur-md safe-area-bottom">
+            <div className="flex items-stretch">
+              {TABS.filter(t => t.key !== 'settings').map((tab) => (
                 <button key={tab.key} onClick={() => handleTabChange(tab.key)}
-                  className={`flex-1 min-w-[70px] whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors text-center ${activeTab === tab.key ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  <span className={`inline-block rounded-full px-4 py-1.5 transition-all ${activeTab === tab.key ? 'bg-primary text-primary-foreground shadow-sm' : ''}`}>{tab.label}</span>
+                  className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`}>
+                  <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-primary' : ''}`} />
+                  <span className="text-[10px] font-medium">{tab.label}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8">
+          <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8 pb-20 lg:pb-6">
             {showOnboarding && (
               <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
                 <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">

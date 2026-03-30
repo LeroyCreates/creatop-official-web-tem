@@ -209,6 +209,57 @@ export async function refreshVideoPlayUrl(shareUrl: string): Promise<string> {
   }
 }
 
+/**
+ * Enhanced TikTok video data — extracts additional fields from TikHub response
+ * (creator info, music, hashtags, extended stats)
+ */
+export interface EnhancedVideoData {
+  title?: string;
+  videoPlayUrl?: string;
+  thumbnailUrl?: string;
+  duration?: number;
+  author?: { uniqueId?: string; nickname?: string; avatar?: string; followerCount?: number };
+  music?: { title?: string; author?: string; duration?: number };
+  hashtags?: string[];
+  stats?: { views: number; likes: number; comments: number; shares: number; saves?: number };
+}
+
+export async function fetchEnhancedVideoData(shareUrl: string): Promise<EnhancedVideoData> {
+  const raw = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
+  const meta = raw?.data || raw;
+  const detail = meta?.aweme_detail;
+
+  if (!detail) return {};
+
+  return {
+    title: detail.desc || '',
+    videoPlayUrl: detail.video?.play_addr?.url_list?.[0] || '',
+    thumbnailUrl: detail.video?.origin_cover?.url_list?.[0] || detail.video?.cover?.url_list?.[0] || '',
+    duration: Math.round((detail.video?.duration || 0) / 1000),
+    author: {
+      uniqueId: detail.author?.unique_id,
+      nickname: detail.author?.nickname,
+      avatar: detail.author?.avatar_medium?.url_list?.[0],
+      followerCount: detail.author?.follower_count,
+    },
+    music: {
+      title: detail.music?.title,
+      author: detail.music?.author,
+      duration: Math.round((detail.music?.duration || 0)),
+    },
+    hashtags: (detail.text_extra || [])
+      .filter((t: any) => t.hashtag_name)
+      .map((t: any) => `#${t.hashtag_name}`),
+    stats: {
+      views: detail.statistics?.play_count || 0,
+      likes: detail.statistics?.digg_count || 0,
+      comments: detail.statistics?.comment_count || 0,
+      shares: detail.statistics?.share_count || 0,
+      saves: detail.statistics?.collect_count || 0,
+    },
+  };
+}
+
 export function extractGeminiText(response: GenerateContentResponse): string {
   return response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
 }

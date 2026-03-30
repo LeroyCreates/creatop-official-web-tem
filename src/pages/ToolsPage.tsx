@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -108,6 +108,7 @@ const tools = [
 const ToolsPage = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selected = tools[selectedIndex];
+  const navigate = useNavigate();
 
   const heroReveal = useScrollReveal({ threshold: 0.1 });
   const cardReveal = useScrollReveal({ threshold: 0.1 });
@@ -158,7 +159,7 @@ const ToolsPage = () => {
                     return (
                       <button
                         key={tool.slug}
-                        onClick={() => setSelectedIndex(i)}
+                        onClick={() => { setSelectedIndex(i); navigate(`/tools/${tool.slug}/use`); }}
                         className={cn(
                           "btn-press group flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl px-3 py-3 sm:px-6 sm:py-3 transition-all duration-200",
                           isActive

@@ -54,6 +54,7 @@ export interface VideoAnalysisResult {
     narrativeFramework?: string;
     coreHotspots: string;
     popularFactors: string;
+    hookAnalysis?: string;
     performance?: {
       views: string;
       likes: string;
@@ -161,8 +162,9 @@ function createAnalysisPrompt(
     "contentSummary": "内容概述，60-80字简述",
     "contentFormat": "内容形式（如：产品测评、教程、Vlog、剧情、搞笑等，2-4个字）",
     "narrativeFramework": "叙事框架（如：顺序叙事、问题-解决、对比展示、悬念反转等，2-6个字）",
-    "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，一针见血地识别视频最关键的吸引力要素。要求：专业术语精准表达，直击核心价值，100字内完成深度分析。禁止使用【】等符号开头。",
-    "popularFactors": "运用传播学理论分析用户心理触发机制，解构底层传播方法论。重点剖析：社会认同、情感共振、算法机制适配性。要求：理论支撑、逻辑严密，100字内揭示传播密码。禁止使用【】等符号开头。"
+    "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，识别视频最关键吸引力要素。专业术语，直击核心，60字内完成。禁止使用【】等符号开头。",
+    "popularFactors": "运用传播学理论分析社会认同、情感共振与算法适配性。理论支撑，逻辑严密，60字内完成。禁止使用【】等符号开头。",
+    "hookAnalysis": "分析视频前3-5秒所用的Hook类型（如疑问钩、视觉冲击、悬念缺口、挑战型等），解释为何这个Hook能让人继续看下去。具体、简洁，60字内完成。禁止使用【】等符号开头。"
   },`
     : `You are a professional TikTok video analyst. Analyze the video content carefully and output detailed analysis in JSON format. ${durationInfo}\n\n{
   "videoOverview": {
@@ -171,22 +173,23 @@ function createAnalysisPrompt(
     "contentSummary": "Content summary (60-80 words)",
     "contentFormat": "Content format (e.g. Product Review, Tutorial, Vlog, Comedy Skit, etc. 2-4 words)",
     "narrativeFramework": "Narrative framework (e.g. Sequential storytelling, Problem-Solution, Before-After, Suspense-Reveal, etc. 2-6 words)",
-    "coreHotspots": "Analyze based on pain points, wow moments, relatability, or scarcity. Don't just describe what happened; explain WHY it hooks users. Provide a sharp, professional interpretation (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. ",
-    "popularFactors": "Analyze the underlying logic from communication studies and algorithm perspectives. Focus on: social proof, emotional resonance, algorithm fit. Provide theory-backed, logical analysis (approx. 3 sentences, within 100 words). Do NOT use any Chinese brackets or prefixes like 【】. "
+    "coreHotspots": "Identify the core appeal based on pain points, wow moments, relatability, or scarcity. Explain WHY it hooks users — professional and sharp (within 60 words). No 【】 symbols.",
+    "popularFactors": "Analyze social proof, emotional resonance, and algorithm fit using communication theory. Theory-backed and concise (within 60 words). No 【】 symbols.",
+    "hookAnalysis": "Identify the hook type used in the first 3-5 seconds (e.g. question hook, shock hook, curiosity gap, visual surprise, challenge hook). Explain specifically why this hook compels viewers to keep watching (within 60 words). No 【】 symbols."
   },`;
 
   // Deep mode: enhanced analysis sections
   const deepInsightsSection = mode === 'deep'
     ? `
   "deepInsights": {
-    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写一份500-800字的深度洞察报告。要求：1) 整合所有数据维度；2) 从传播学角度解析受众心理；3) 提供系统性优化策略；4) 分析平台趋势和竞争格局；5) 提供可执行的增长方案。' : 'Write a 500-800 word comprehensive analysis integrating all dimensions above. Include: 1) Narrative structure and visual language analysis; 2) Audience psychology from communication studies perspective; 3) Systematic optimization strategies; 4) Platform trends and competitive landscape; 5) Actionable growth roadmap.'}",
-    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，200-300字。覆盖：同赛道头部账号对比、内容差异化程度、模仿难度评估。' : 'Analyze competitive advantages and differentiation among similar content, 200-300 words. Cover: comparison with top accounts in the niche, content differentiation level, imitation difficulty assessment.'}",
-    "audiencePsychology": "${isChinese ? '深度分析目标受众的心理需求、行为动机和决策路径，200-300字。运用马斯洛需求理论和AISAS消费者行为模型。' : 'Deep analysis of target audience psychology, behavioral motivations, and decision paths, 200-300 words. Apply Maslow\'s hierarchy of needs and AISAS consumer behavior model.'}",
-    "creativeMethodology": "${isChinese ? '提炼可复用的创作方法论和内容生产SOP，200-300字。包含：选题公式、脚本结构模板、拍摄要点清单、发布策略框架。' : 'Extract reusable creative methodology and content production SOP, 200-300 words. Include: topic formula, script structure template, shooting checklist, publishing strategy framework.'}"
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写一份250-400字的深度洞察报告。整合数据维度、受众心理、优化策略与可执行增长方案。' : 'Write a 250-400 word comprehensive analysis integrating all dimensions above. Cover narrative structure, audience psychology, optimization strategies, and an actionable growth roadmap.'}",
+    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，100-150字。' : 'Analyze competitive advantages and differentiation among similar content, 100-150 words.'}",
+    "audiencePsychology": "${isChinese ? '分析目标受众心理需求与行为动机，100-150字。' : 'Analyze target audience psychology and behavioral motivations, 100-150 words.'}",
+    "creativeMethodology": "${isChinese ? '提炼可复用创作方法论与内容SOP，100-150字。' : 'Extract reusable creative methodology and content SOP, 100-150 words.'}"
   }`
     : `
   "deepInsights": {
-    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份300-400字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 300-400 word in-depth insight report.'}"
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份150-200字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 150-200 word in-depth insight report.'}"
   }`;
 
   const sceneFieldsTemplate = buildSceneFields(config, isChinese);
@@ -314,6 +317,7 @@ export async function analyzeVideoByUrl(
   let videoDuration = 0;
   let viewCount = 0, likeCount = 0, commentCount = 0, shareCount = 0, authorName = 'Unknown', authorFollowers = 0;
   let videoPlayUrl = '';
+  let thumbnailUrl = '';
 
   try {
     const tikHubResponse = (await proxyTikHubVideo({ share_url: shareUrl })) as any;
@@ -330,6 +334,7 @@ export async function analyzeVideoByUrl(
       authorName = videoMeta.aweme_detail.author?.nickname || 'Unknown';
       authorFollowers = videoMeta.aweme_detail.author?.follower_count || 0;
       videoPlayUrl = videoMeta.aweme_detail.video?.play_addr?.url_list?.[0] || '';
+      thumbnailUrl = videoMeta.aweme_detail.video?.origin_cover?.url_list?.[0] || videoMeta.aweme_detail.video?.cover?.url_list?.[0] || '';
     }
     console.log('[VideoAnalyzer] TikHub data received, duration:', videoDuration, 'playUrl:', videoPlayUrl ? videoPlayUrl.slice(0, 80) + '...' : '(empty)', 'keys:', videoMeta?.aweme_detail ? Object.keys(videoMeta.aweme_detail.video || {}).join(',') : 'no detail', 'raw keys:', Object.keys(tikHubResponse || {}));
   } catch (err) {
@@ -444,6 +449,7 @@ export async function analyzeVideoByUrl(
           likeCount,
           commentCount,
           shareCount,
+          thumbnailUrl,
         },
         contentSummary: parsed.videoOverview?.contentSummary,
         coreExplosivePoint: parsed.videoOverview?.coreHotspots,

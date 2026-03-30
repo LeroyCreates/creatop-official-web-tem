@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library } from "lucide-react";
+import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library, Download, Volume2, TrendingUp, Hash, Clock, User, Type, Wand2, Eraser, Zap, Film, Image, Palette, Link as LinkIcon, Timer, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
@@ -13,6 +13,25 @@ const toolItems = [
   { label: "Script Generator", description: "Turn insights into shoot-ready scripts in seconds", icon: FileText, slug: "script-generator" },
   { label: "Resource Library", description: "Manage your videos, scripts, and products", icon: Library, slug: "library", href: "/library" },
   { label: "Banned Words Checker", description: "Keep your content safe from shadow bans", icon: ShieldAlert, slug: "banned-words" },
+];
+
+const freeToolItems = [
+  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, slug: "video-download" },
+  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, slug: "audio-extract" },
+  { label: "Engagement Calculator", description: "Calculate TikTok engagement rate with industry benchmarks", icon: TrendingUp, slug: "engagement-calculator" },
+  { label: "Banned Words Checker", description: "Quick check if words are restricted on TikTok", icon: ShieldAlert, slug: "banned-words-basic" },
+  { label: "Hashtag Generator", description: "Get optimized hashtag combos for your niche", icon: Hash, slug: "hashtag-generator" },
+  { label: "Best Time to Post", description: "Find optimal TikTok posting times by niche", icon: BarChart3, slug: "best-time-to-post" },
+  { label: "Username Generator", description: "Generate creative TikTok username ideas", icon: User, slug: "username-generator" },
+  { label: "Character Counter", description: "Count chars for captions, bios & comments", icon: Type, slug: "character-counter" },
+  { label: "Background Remover", description: "Remove image backgrounds for product photos", icon: Wand2, slug: "background-remover" },
+  { label: "Watermark Remover", description: "Remove watermarks from images", icon: Eraser, slug: "watermark-remover" },
+  { label: "Image Compressor", description: "Compress images while keeping quality", icon: Zap, slug: "image-compressor" },
+  { label: "Video to GIF", description: "Extract frames from video clips", icon: Film, slug: "video-to-gif" },
+  { label: "Thumbnail Maker", description: "Create eye-catching video thumbnails", icon: Image, slug: "thumbnail-maker" },
+  { label: "Color Palette", description: "Extract & generate color palettes", icon: Palette, slug: "color-palette" },
+  { label: "UTM Builder", description: "Build trackable campaign URLs", icon: LinkIcon, slug: "utm-builder" },
+  { label: "Script Timer", description: "Estimate video duration from scripts", icon: Timer, slug: "script-timer" },
 ];
 
 const resourceItems = [
@@ -102,28 +121,86 @@ export const Navbar = () => {
             Home
           </Link>
 
-          {/* Tools dropdown */}
+          {/* Free Tool dropdown */}
+          <div className="relative" data-navbar-dropdown>
+            <button
+              onClick={() => toggleDropdown("free")}
+              className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              Free Tool
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "free" ? "rotate-180" : ""}`} />
+            </button>
+            {openDropdown === "free" && (
+              <div className="absolute left-0 top-full mt-2 w-[340px] animate-fade-in rounded-2xl border border-border bg-popover p-2 shadow-xl max-h-[70vh] overflow-y-auto">
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">TikTok Tools</p>
+                <div className="flex flex-col gap-0.5">
+                  {freeToolItems.slice(0, 8).map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={`/tools/${item.slug}/use`}
+                      className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
+                    >
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                        <item.icon className="h-3.5 w-3.5" />
+                      </div>
+                      <div>
+                        <div className="text-[13px] font-semibold text-foreground leading-snug">{item.label}</div>
+                        <div className="text-[10px] leading-tight text-muted-foreground">{item.description}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <div className="my-1.5 border-t border-border" />
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Creator Tools</p>
+                <div className="flex flex-col gap-0.5">
+                  {freeToolItems.slice(8).map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={`/tools/${item.slug}/use`}
+                      className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
+                    >
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                        <item.icon className="h-3.5 w-3.5" />
+                      </div>
+                      <div>
+                        <div className="text-[13px] font-semibold text-foreground leading-snug">{item.label}</div>
+                        <div className="text-[10px] leading-tight text-muted-foreground">{item.description}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Featured Tool dropdown */}
           <div className="relative" data-navbar-dropdown>
             <button
               onClick={() => toggleDropdown("tools")}
               className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              Tools
+              Featured Tool
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "tools" ? "rotate-180" : ""}`} />
             </button>
             {openDropdown === "tools" && (
-              <div className="absolute left-0 top-full mt-2 w-72 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
-                {toolItems.map((item) => (
-                  <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}/use`} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <item.icon className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-foreground">{item.label}</div>
-                      <div className="text-xs text-muted-foreground">{item.description}</div>
-                    </div>
-                  </Link>
-                ))}
+              <div className="absolute left-0 top-full mt-2 w-72 animate-fade-in rounded-2xl border border-border bg-popover p-2 shadow-xl">
+                <div className="flex flex-col gap-1">
+                  {toolItems.map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={(item as any).href || `/tools/${item.slug}/use`}
+                      className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-all hover:border-border/60 hover:bg-muted"
+                    >
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                        <item.icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-foreground leading-snug">{item.label}</div>
+                        <div className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{item.description}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
                 <div className="mt-1 border-t border-border pt-1">
                   <Link to="/tools" className="block rounded-lg px-3 py-2 text-center text-xs font-medium text-primary transition hover:bg-primary/5">
                     View all tools →
@@ -233,7 +310,24 @@ export const Navbar = () => {
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
-                    Tools
+                    Free Tool
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
+                      {freeToolItems.map((item) => (
+                        <Link key={item.slug} to={`/tools/${item.slug}/use`} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                          <item.icon className="h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+
+                <Collapsible>
+                  <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
+                    Featured Tool
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>

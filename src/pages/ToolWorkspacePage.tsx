@@ -39,27 +39,73 @@ import { audioExtractor } from '@/services/audioExtractorService';
 import { TikTokPreview } from '@/components/TikTokPreview';
 import { analytics } from '@/services/analyticsService';
 import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  EngagementCalculator, BannedWordsBasicChecker, HashtagGenerator,
+  BestTimeToPost, UsernameGenerator, CharacterCounter,
+  BackgroundRemover, WatermarkRemover, ImageCompressor,
+  VideoToGif, ThumbnailMaker, ColorPaletteGenerator,
+  UtmBuilder, ScriptTimer,
+} from '@/pages/free-tools';
 
 /* ────────── Operation hints per tool ────────── */
 const TOOL_HINTS: Record<string, string> = {
   'video-analyzer': 'Paste a TikTok video URL or upload a video file to get started',
   'script-generator': 'Fill in your product details or pick from library and generate a script',
   'deep-chat': 'Ask any content strategy question below',
-  'video-downloader': 'Paste a TikTok video URL to download the video or extract audio',
+  'video-download': 'Save TikTok videos without watermark — up to 5 videos per day, completely free',
+  'audio-extract': 'Extract audio from any TikTok video as a WAV file — unlimited and always free',
   'banned-words': 'Paste your text or video URL to scan for restricted content',
+  'engagement-calculator': 'Calculate your TikTok engagement rate and compare with industry benchmarks',
+  'banned-words-basic': 'Quick check if a word or phrase is restricted on TikTok',
+  'hashtag-generator': 'Get optimized hashtag combinations for your TikTok niche',
+  'best-time-to-post': 'Find the best times to post on TikTok based on your niche',
+  'username-generator': 'Generate creative and available TikTok username ideas',
+  'character-counter': 'Count characters for TikTok captions, bios, and comments',
+  'background-remover': 'Remove image backgrounds — perfect for TikTok Shop product photos',
+  'watermark-remover': 'Remove watermarks from images using smart pixel interpolation',
+  'image-compressor': 'Compress images while maintaining quality — supports batch processing',
+  'video-to-gif': 'Extract frames from video clips to create animated previews',
+  'thumbnail-maker': 'Create eye-catching thumbnails for TikTok, YouTube, and Instagram',
+  'color-palette': 'Extract color palettes from images and generate harmonious color schemes',
+  'utm-builder': 'Build trackable URLs with UTM parameters for TikTok campaigns',
+  'script-timer': 'Estimate video duration from your script — supports English and Chinese',
 };
 
 /* ────────── Tab config ────────── */
-const TABS = [
+/* Featured Tool sidebar tabs — 4 buttons, no gap */
+const FEATURED_TABS = [
   { key: 'video-analyzer', label: 'Analysis', icon: Search },
   { key: 'script-generator', label: 'Scripts', icon: FileText },
-  { key: 'video-downloader', label: 'Download', icon: Download },
   { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
   { key: 'library', label: 'Library', icon: Library },
-  { key: 'settings', label: 'Settings', icon: Settings },
 ] as const;
 
+/* Free Tool sidebar tabs */
+const FREE_TABS = [
+  { key: 'video-download', label: 'Video Download', icon: Download },
+  { key: 'audio-extract', label: 'Audio Extract', icon: Volume2 },
+  { key: 'engagement-calculator', label: 'Engagement Calc', icon: TrendingUp },
+  { key: 'banned-words-basic', label: 'Word Checker', icon: ShieldAlert },
+  { key: 'hashtag-generator', label: 'Hashtag Gen', icon: Compass },
+  { key: 'best-time-to-post', label: 'Best Time', icon: BarChart3 },
+  { key: 'username-generator', label: 'Username Gen', icon: Users },
+  { key: 'character-counter', label: 'Char Counter', icon: FileText },
+  { key: 'background-remover', label: 'BG Remover', icon: Wand2 },
+  { key: 'watermark-remover', label: 'Watermark', icon: Trash },
+  { key: 'image-compressor', label: 'Compressor', icon: Zap },
+  { key: 'video-to-gif', label: 'Video→GIF', icon: Play },
+  { key: 'thumbnail-maker', label: 'Thumbnail', icon: Eye },
+  { key: 'color-palette', label: 'Colors', icon: Lightbulb },
+  { key: 'utm-builder', label: 'UTM Builder', icon: Target },
+  { key: 'script-timer', label: 'Script Timer', icon: Pen },
+] as const;
+
+/* All tabs combined for type inference and panel mapping */
+const TABS = [...FEATURED_TABS, ...FREE_TABS, { key: 'settings', label: 'Settings', icon: Settings }] as const;
+
 type TabKey = (typeof TABS)[number]['key'];
+
+const FREE_TOOL_KEYS = new Set(FREE_TABS.map(t => t.key));
 
 /* ────────── Video Analyzer ────────── */
 const VideoAnalyzerPanel = () => {
@@ -1187,19 +1233,25 @@ const ScriptGeneratorPanel = () => {
   );
 };
 
-/* ────────── Video Downloader — Feature 7 (standalone entry) ────────── */
-const VideoDownloaderPanel = () => {
+/* ────────── Free Tools (Video Download + Audio Extract — 2 sub-pages) ────────── */
+const FREE_DL_KEY = () => `creatop_free_dl_${new Date().toISOString().slice(0, 10)}`;
+const FREE_DL_LIMIT = 5;
+
+type FreeVideoData = {
+  title?: string; videoPlayUrl?: string; duration?: number;
+  author?: { uniqueId?: string; nickname?: string; avatar?: string };
+  music?: { title?: string; author?: string };
+  stats?: { views: number; likes: number; comments: number; shares: number };
+};
+
+const fmtNum = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : `${n}`;
+
+/** Shared fetch + video card — used by both sub-pages */
+const useFreeVideoFetch = () => {
   const [shareUrl, setShareUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [videoData, setVideoData] = useState<{
-    title?: string; videoPlayUrl?: string; duration?: number;
-    author?: { uniqueId?: string; nickname?: string; avatar?: string };
-    music?: { title?: string; author?: string };
-    stats?: { views: number; likes: number; comments: number; shares: number };
-  } | null>(null);
+  const [videoData, setVideoData] = useState<FreeVideoData | null>(null);
   const [error, setError] = useState('');
-  const [audioExtracting, setAudioExtracting] = useState(false);
-  const { toast } = useToast();
 
   const fetchVideo = useCallback(async () => {
     const url = shareUrl.trim();
@@ -1208,115 +1260,237 @@ const VideoDownloaderPanel = () => {
     try {
       const data = await fetchEnhancedVideoData(url);
       if (!data.videoPlayUrl) throw new Error('Could not retrieve video URL. Please check the link.');
-      setVideoData(data as any);
-      analytics.toolUse('video-downloader');
+      setVideoData(data as FreeVideoData);
+      analytics.toolUse('free-tools');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch video');
     } finally { setLoading(false); }
   }, [shareUrl, loading]);
 
-  const handleDownloadVideo = () => {
-    if (!videoData?.videoPlayUrl) return;
-    const a = document.createElement('a');
-    a.href = videoData.videoPlayUrl;
-    a.download = `${videoData.title || 'tiktok_video'}.mp4`;
-    a.target = '_blank'; a.rel = 'noopener'; a.click();
-    analytics.videoDownload('downloader', 'video');
-    toast({ title: 'Download started' });
-  };
+  return { shareUrl, setShareUrl, loading, videoData, error, fetchVideo };
+};
 
-  const handleExtractAudio = async () => {
-    if (!videoData?.videoPlayUrl) return;
-    setAudioExtracting(true);
-    toast({ title: 'Extracting audio...' });
+const VideoInfoCard = ({ videoData }: { videoData: FreeVideoData }) => (
+  <div className="space-y-3">
+    <div className="flex gap-3">
+      {videoData.author?.avatar && (
+        <img src={videoData.author.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground line-clamp-2">{videoData.title || 'Untitled'}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">@{videoData.author?.uniqueId || 'unknown'}{videoData.duration ? ` · ${videoData.duration}s` : ''}</p>
+      </div>
+    </div>
+    {videoData.stats && (
+      <div className="flex gap-3 flex-wrap">
+        <span className="text-xs text-muted-foreground"><Eye className="h-3 w-3 inline mr-0.5" />{fmtNum(videoData.stats.views)}</span>
+        <span className="text-xs text-muted-foreground"><Heart className="h-3 w-3 inline mr-0.5" />{fmtNum(videoData.stats.likes)}</span>
+        <span className="text-xs text-muted-foreground"><MessageCircle className="h-3 w-3 inline mr-0.5" />{fmtNum(videoData.stats.comments)}</span>
+        <span className="text-xs text-muted-foreground"><Share2 className="h-3 w-3 inline mr-0.5" />{fmtNum(videoData.stats.shares)}</span>
+      </div>
+    )}
+    {videoData.music?.title && (
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-lg">
+        <Music className="h-3 w-3 shrink-0" />
+        <span className="truncate">{videoData.music.title} — {videoData.music.author}</span>
+      </div>
+    )}
+    {videoData.videoPlayUrl && (
+      <video src={videoData.videoPlayUrl} controls className="w-full max-h-[360px] rounded-xl bg-black" />
+    )}
+  </div>
+);
+
+/* ── Sub-page 1: Video Download — auto-download on fetch ── */
+const VideoDownloadPage = () => {
+  const [shareUrl, setShareUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [downloadedInfo, setDownloadedInfo] = useState<{ title?: string; author?: string; duration?: number } | null>(null);
+  const { toast } = useToast();
+  const getDailyCount = () => parseInt(localStorage.getItem(FREE_DL_KEY()) || '0', 10);
+  const [dailyCount, setDailyCount] = useState(getDailyCount);
+  const dailyRemaining = FREE_DL_LIMIT - dailyCount;
+
+  const handleDownload = useCallback(async () => {
+    const url = shareUrl.trim();
+    if (!url || loading) return;
+    const count = getDailyCount();
+    if (count >= FREE_DL_LIMIT) {
+      toast({ title: 'Daily limit reached', description: 'Up to 5 free downloads per day. Try again tomorrow.', variant: 'destructive' });
+      return;
+    }
+    setLoading(true); setError(''); setDownloadedInfo(null);
     try {
-      const result = await audioExtractor.extractAudioFromVideoUrl(
-        videoData.videoPlayUrl, `${videoData.title || 'audio'}_${Date.now()}.wav`
-      );
-      if (result.success && result.audioBlob) {
-        audioExtractor.downloadAudioBlob(result.audioBlob, result.fileName!);
-        analytics.videoDownload('downloader', 'audio');
-        toast({ title: 'Audio downloaded' });
-      } else {
-        toast({ title: 'Audio extraction failed', description: result.error, variant: 'destructive' });
-      }
-    } finally { setAudioExtracting(false); }
-  };
-
-  const fmt = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : `${n}`;
+      const data = await fetchEnhancedVideoData(url);
+      if (!data.videoPlayUrl) throw new Error('Could not retrieve video URL. Please check the link.');
+      // Auto-trigger download immediately
+      const a = document.createElement('a');
+      a.href = data.videoPlayUrl;
+      a.download = `${data.title || 'tiktok_video'}.mp4`;
+      a.target = '_blank'; a.rel = 'noopener'; a.click();
+      localStorage.setItem(FREE_DL_KEY(), String(count + 1));
+      setDailyCount(count + 1);
+      setDownloadedInfo({ title: data.title, author: data.author?.uniqueId, duration: data.duration });
+      analytics.videoDownload('free-tools', 'video');
+      analytics.toolUse('video-download');
+      const left = FREE_DL_LIMIT - count - 1;
+      toast({ title: 'Download started', description: left > 0 ? `${left} free downloads remaining today` : 'No more free downloads today' });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch video');
+    } finally { setLoading(false); }
+  }, [shareUrl, loading, toast]);
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 space-y-3">
-        <div className="flex items-center gap-2 mb-1">
-          <Download className="h-5 w-5 text-primary" />
-          <span className="font-semibold text-foreground">Video Downloader</span>
-          <Badge variant="outline" className="text-[10px]">Free</Badge>
-        </div>
-        <Input
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+        <input
+          className="w-full bg-transparent border-0 outline-none text-sm px-4 pt-4 pb-3 placeholder:text-muted-foreground/50"
           placeholder="Paste TikTok video URL..."
           value={shareUrl}
-          onChange={e => setShareUrl(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && fetchVideo()}
+          onChange={e => { setShareUrl(e.target.value); setDownloadedInfo(null); setError(''); }}
+          onKeyDown={e => e.key === 'Enter' && handleDownload()}
         />
-        <Button onClick={fetchVideo} disabled={loading || !shareUrl.trim()} className="w-full rounded-full">
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-          {loading ? 'Fetching...' : 'Fetch Video'}
-        </Button>
-      </Card>
-
+        <div className="flex items-center gap-2 px-3 py-2 border-t border-border/30">
+          <span className="text-[10px] text-muted-foreground">
+            {dailyRemaining > 0 ? `${dailyRemaining} of ${FREE_DL_LIMIT} free downloads left today` : 'Daily limit reached — resets at midnight'}
+          </span>
+        </div>
+      </div>
+      <button
+        onClick={handleDownload}
+        disabled={loading || !shareUrl.trim() || dailyRemaining <= 0}
+        className="btn-press btn-shine w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+        {loading ? 'Downloading...' : dailyRemaining <= 0 ? 'Daily limit reached' : 'Download Video'}
+      </button>
       {error && <p className="text-sm text-destructive px-1">{error}</p>}
-
-      {videoData && (
-        <Card className="p-5 space-y-4">
-          {/* Video info */}
-          <div className="flex gap-3">
-            {videoData.author?.avatar && (
-              <img src={videoData.author.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground line-clamp-2">{videoData.title || 'Untitled'}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                @{videoData.author?.uniqueId || 'unknown'} {videoData.duration ? `· ${videoData.duration}s` : ''}
-              </p>
-            </div>
+      {downloadedInfo && (
+        <Card className="p-4 space-y-2">
+          <div className="flex items-center gap-2 text-emerald-600 text-sm font-medium">
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> Download started successfully
           </div>
-
-          {/* Stats */}
-          {videoData.stats && (
-            <div className="flex gap-3 flex-wrap">
-              <span className="text-xs text-muted-foreground"><Eye className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.views)}</span>
-              <span className="text-xs text-muted-foreground"><Heart className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.likes)}</span>
-              <span className="text-xs text-muted-foreground"><MessageCircle className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.comments)}</span>
-              <span className="text-xs text-muted-foreground"><Share2 className="h-3 w-3 inline mr-0.5" />{fmt(videoData.stats.shares)}</span>
-            </div>
+          {downloadedInfo.title && (
+            <p className="text-xs text-muted-foreground line-clamp-2">{downloadedInfo.title}</p>
           )}
-
-          {/* Music */}
-          {videoData.music?.title && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-lg">
-              <Music className="h-3 w-3 shrink-0" />
-              <span className="truncate">{videoData.music.title} — {videoData.music.author}</span>
-            </div>
-          )}
-
-          {/* Download buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            <Button onClick={handleDownloadVideo} className="rounded-xl h-11">
-              <Download className="h-4 w-4 mr-1.5" />Download Video
-            </Button>
-            <Button variant="outline" onClick={handleExtractAudio} disabled={audioExtracting} className="rounded-xl h-11">
-              {audioExtracting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Volume2 className="h-4 w-4 mr-1.5" />}
-              Extract Audio
-            </Button>
-          </div>
-
-          {/* Video preview */}
-          {videoData.videoPlayUrl && (
-            <video src={videoData.videoPlayUrl} controls className="w-full max-h-[400px] rounded-xl bg-black" />
+          {downloadedInfo.author && (
+            <p className="text-xs text-muted-foreground">@{downloadedInfo.author}{downloadedInfo.duration ? ` · ${downloadedInfo.duration}s` : ''}</p>
           )}
         </Card>
       )}
+    </div>
+  );
+};
+
+/* ── Sub-page 2: Audio Extract — single-step, no video preview ── */
+const AudioExtractPage = () => {
+  const [shareUrl, setShareUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const { toast } = useToast();
+
+  const handleExtract = useCallback(async () => {
+    const url = shareUrl.trim();
+    if (!url || loading) return;
+    setLoading(true); setError(''); setDone(false);
+    try {
+      const data = await fetchEnhancedVideoData(url);
+      if (!data.videoPlayUrl) throw new Error('Could not retrieve video URL. Please check the link.');
+      const result = await audioExtractor.extractAudioFromVideoUrl(
+        data.videoPlayUrl, `${data.title || 'audio'}_${Date.now()}.wav`
+      );
+      if (result.success && result.audioBlob) {
+        audioExtractor.downloadAudioBlob(result.audioBlob, result.fileName!);
+        analytics.videoDownload('free-tools', 'audio');
+        analytics.toolUse('audio-extract');
+        setDone(true);
+        toast({ title: 'Audio downloaded', description: 'Your WAV file has been saved.' });
+      } else {
+        throw new Error(result.error || 'Audio extraction failed');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to extract audio');
+    } finally { setLoading(false); }
+  }, [shareUrl, loading, toast]);
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+        <input
+          className="w-full bg-transparent border-0 outline-none text-sm px-4 pt-4 pb-3 placeholder:text-muted-foreground/50"
+          placeholder="Paste TikTok video URL..."
+          value={shareUrl}
+          onChange={e => { setShareUrl(e.target.value); setDone(false); setError(''); }}
+          onKeyDown={e => e.key === 'Enter' && handleExtract()}
+        />
+        <div className="flex items-center gap-2 px-3 py-2 border-t border-border/30">
+          <span className="text-[10px] text-muted-foreground">Unlimited · no credits needed · saves as WAV</span>
+        </div>
+      </div>
+      <button
+        onClick={handleExtract}
+        disabled={loading || !shareUrl.trim()}
+        className="btn-press btn-shine w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+        {loading ? 'Extracting...' : 'Extract Audio'}
+      </button>
+      {error && <p className="text-sm text-destructive px-1">{error}</p>}
+      {done && (
+        <div className="flex items-center gap-2 text-emerald-600 text-sm font-medium px-1">
+          <CheckCircle2 className="h-4 w-4 shrink-0" /> Audio file saved to your device
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ── FreeToolsPanel: sub-nav wrapper ── */
+const FreeToolsPanel = () => {
+  const [subPage, setSubPage] = useState<'video' | 'audio'>('video');
+
+  return (
+    <div className="space-y-4">
+      {/* Sub-page selector */}
+      <div className="flex gap-3">
+        <button
+          onClick={() => setSubPage('video')}
+          className={`btn-press flex-1 flex flex-col items-center gap-2 rounded-2xl border p-4 text-left transition-all ${
+            subPage === 'video'
+              ? 'border-primary/40 bg-primary/5 shadow-sm'
+              : 'border-border/50 bg-card hover:border-border hover:bg-muted/30'
+          }`}
+        >
+          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${subPage === 'video' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
+            <Download className="h-5 w-5" />
+          </div>
+          <div>
+            <p className={`text-sm font-semibold ${subPage === 'video' ? 'text-primary' : 'text-foreground'}`}>Video Download</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Up to 5 videos free per day</p>
+          </div>
+        </button>
+        <button
+          onClick={() => setSubPage('audio')}
+          className={`btn-press flex-1 flex flex-col items-center gap-2 rounded-2xl border p-4 text-left transition-all ${
+            subPage === 'audio'
+              ? 'border-primary/40 bg-primary/5 shadow-sm'
+              : 'border-border/50 bg-card hover:border-border hover:bg-muted/30'
+          }`}
+        >
+          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${subPage === 'audio' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
+            <Volume2 className="h-5 w-5" />
+          </div>
+          <div>
+            <p className={`text-sm font-semibold ${subPage === 'audio' ? 'text-primary' : 'text-foreground'}`}>Audio Extract</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Unlimited · always free</p>
+          </div>
+        </button>
+      </div>
+
+      {/* Sub-page content */}
+      {subPage === 'video' ? <VideoDownloadPage /> : <AudioExtractPage />}
     </div>
   );
 };
@@ -1767,10 +1941,25 @@ const LibraryPlaceholder = () => {
 const PANEL_MAP: Record<string, React.FC> = {
   'video-analyzer': VideoAnalyzerPanel,
   'script-generator': ScriptGeneratorPanel,
-  'video-downloader': VideoDownloaderPanel,
+  'video-download': VideoDownloadPage,
+  'audio-extract': AudioExtractPage,
   'banned-words': BannedWordsPanel,
   'library': LibraryPlaceholder,
   'settings': SettingsPlaceholder,
+  'engagement-calculator': EngagementCalculator,
+  'banned-words-basic': BannedWordsBasicChecker,
+  'hashtag-generator': HashtagGenerator,
+  'best-time-to-post': BestTimeToPost,
+  'username-generator': UsernameGenerator,
+  'character-counter': CharacterCounter,
+  'background-remover': BackgroundRemover,
+  'watermark-remover': WatermarkRemover,
+  'image-compressor': ImageCompressor,
+  'video-to-gif': VideoToGif,
+  'thumbnail-maker': ThumbnailMaker,
+  'color-palette': ColorPaletteGenerator,
+  'utm-builder': UtmBuilder,
+  'script-timer': ScriptTimer,
 };
 
 /* ────────── Main Page ────────── */
@@ -1803,13 +1992,11 @@ const ToolWorkspacePage = () => {
 
   const PanelComponent = PANEL_MAP[activeTab] || VideoAnalyzerPanel;
   const location = useLocation();
+  const isFreeTab = FREE_TOOL_KEYS.has(activeTab);
 
-  const sidebarTools = TABS.filter(t => t.key !== 'library' && t.key !== 'settings');
-  const sidebarAccountItems = TABS.filter(t => t.key === 'library' || t.key === 'settings');
-
-  const SidebarButton = ({ tab }: { tab: typeof TABS[number] }) => (
+  const SidebarButton = ({ tab }: { tab: { key: string; label: string; icon: React.FC<React.SVGProps<SVGSVGElement>> } }) => (
     <button
-      onClick={() => handleTabChange(tab.key)}
+      onClick={() => handleTabChange(tab.key as TabKey)}
       className={`flex items-center gap-2.5 w-full rounded-lg px-3 py-2.5 text-sm font-medium transition-colors text-left ${
         activeTab === tab.key
           ? 'bg-primary/10 text-primary'
@@ -1829,28 +2016,34 @@ const ToolWorkspacePage = () => {
 
         {/* ── Left Sidebar (desktop only) ── */}
         <aside className="hidden lg:flex flex-col fixed left-0 top-20 bottom-0 w-52 border-r border-border bg-background z-30 overflow-y-auto">
-          <div className="flex flex-col gap-1 px-3 py-5">
-
-            {/* TOOLS */}
-            <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Tools</p>
-            {sidebarTools.map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
-
-            {/* ACCOUNT */}
-            <div className="mt-5 border-t border-border pt-4 flex flex-col gap-1">
-              {sidebarAccountItems.map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
-            </div>
-
+          <div className="flex flex-col px-3 py-5">
+            {isFreeTab ? (
+              /* Free Tools sidebar */
+              <>
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Media Tools</p>
+                {FREE_TABS.slice(0, 2).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
+                <div className="my-2 border-t border-border/40" />
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">TikTok Tools</p>
+                {FREE_TABS.slice(2, 8).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
+                <div className="my-2 border-t border-border/40" />
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Creator Tools</p>
+                {FREE_TABS.slice(8).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
+              </>
+            ) : (
+              /* Featured Tools sidebar — 4 buttons, no gap */
+              FEATURED_TABS.map((tab) => <SidebarButton key={tab.key} tab={tab} />)
+            )}
           </div>
         </aside>
 
         {/* ── Main content ── */}
         <main className="flex-1 min-w-0 lg:ml-52">
 
-          {/* Mobile bottom tab bar — Feature 12 (fixed to bottom on mobile) */}
+          {/* Mobile bottom tab bar */}
           <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur-md safe-area-bottom">
             <div className="flex items-stretch">
-              {TABS.filter(t => t.key !== 'settings').map((tab) => (
-                <button key={tab.key} onClick={() => handleTabChange(tab.key)}
+              {(isFreeTab ? FREE_TABS : FEATURED_TABS).map((tab) => (
+                <button key={tab.key} onClick={() => handleTabChange(tab.key as TabKey)}
                   className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`}>
                   <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-primary' : ''}`} />
                   <span className="text-[10px] font-medium">{tab.label}</span>
@@ -1860,15 +2053,31 @@ const ToolWorkspacePage = () => {
           </div>
 
           <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8 pb-20 lg:pb-6">
-            {showOnboarding && (
-              <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
-                <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
-                  <X className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-                <h4 className="font-semibold text-foreground text-sm mb-1">Welcome to Creatop Tools</h4>
-                <p className="text-xs text-muted-foreground">Paste a TikTok URL to analyze videos, generate scripts, check for banned words, and chat with AI. Use the sidebar to switch between tools. <span className="text-foreground/70">Credit costs: Analysis 20 CR (Standard) · 40 CR (Deep) &nbsp;·&nbsp; Scripts 20 CR &nbsp;·&nbsp; Checks 8 CR &nbsp;·&nbsp; Chat 5 CR</span></p>
-              </Card>
-            )}
+            {showOnboarding && (() => {
+              const bannerMap: Record<string, { title: string; body: string }> = {
+                'video-download': {
+                  title: 'Video Download — Free & Watermark-Free',
+                  body: 'Paste any TikTok video URL and your download starts immediately. Up to 5 videos per day, completely free — no account or credits required.',
+                },
+                'audio-extract': {
+                  title: 'Audio Extract — Unlimited & Always Free',
+                  body: 'Paste a TikTok video URL and we\'ll extract the background audio as a WAV file in one step. No daily limit, no credits needed — just paste and extract.',
+                },
+              };
+              const banner = bannerMap[activeTab] ?? {
+                title: 'Welcome to Creatop Tools',
+                body: 'Analyze TikTok videos, generate scripts, check for banned words, and chat with AI — all in one place. AI tools use a small number of credits per use: a standard video analysis uses 20 credits, deep analysis 40, script generation 20, content checks 8, and AI chat 5 per message. Video downloads and audio extraction are always free.',
+              };
+              return (
+                <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">
+                  <button onClick={() => { setShowOnboarding(false); localStorage.setItem('creatop_onboarded', '1'); }} className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-muted flex items-center justify-center">
+                    <X className="h-3.5 w-3.5 text-muted-foreground" />
+                  </button>
+                  <h4 className="font-semibold text-foreground text-sm mb-1">{banner.title}</h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{banner.body}</p>
+                </Card>
+              );
+            })()}
             {TOOL_HINTS[activeTab] && <p className="mb-4 text-sm text-muted-foreground text-center">{TOOL_HINTS[activeTab]}</p>}
             <PanelComponent />
           </div>

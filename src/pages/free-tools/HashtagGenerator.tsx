@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, Search } from "lucide-react";
+import { Copy, Check, Search, Zap, TrendingUp, Target } from "lucide-react";
 
 interface HashtagEntry {
   tag: string;
@@ -579,6 +579,24 @@ const OPTIMAL_MIX = {
   total: 20,
 };
 
+const NICHE_ICONS: Record<string, string> = {
+  Fitness: "💪",
+  Beauty: "💄",
+  Food: "🍔",
+  Travel: "✈️",
+  Gaming: "🎮",
+  Fashion: "👗",
+  Tech: "⚡",
+  Education: "📚",
+  Music: "🎵",
+  Pets: "🐾",
+  Business: "💼",
+  Comedy: "😂",
+  "Health/Wellness": "🧘",
+  Photography: "📸",
+  "DIY/Craft": "🎨",
+};
+
 const HashtagGenerator = () => {
   const [selectedNiche, setSelectedNiche] = useState<keyof typeof HASHTAG_DB>("Fitness");
   const [keywordInput, setKeywordInput] = useState("");
@@ -590,12 +608,6 @@ const HashtagGenerator = () => {
     ...niche.trending.slice(0, OPTIMAL_MIX.trending),
     ...niche.growing.slice(0, OPTIMAL_MIX.growing),
     ...niche.longtail.slice(0, OPTIMAL_MIX.longtail),
-  ];
-
-  const allHashtags = [
-    ...niche.trending,
-    ...niche.growing,
-    ...niche.longtail,
   ];
 
   const copyToClipboard = (text: string, itemId: string) => {
@@ -613,222 +625,320 @@ const HashtagGenerator = () => {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Keyword Input + Niche Selector */}
-      <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
-        <label className="block mb-4 text-lg font-semibold text-foreground">
-          Step 1: Add Your Keywords
-        </label>
-        <div className="relative mb-6">
-          <Search className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-          <input
-            type="text"
-            value={keywordInput}
-            onChange={(e) => setKeywordInput(e.target.value)}
-            placeholder="e.g., fitness motivation, workout tips, gym life..."
-            className="w-full pl-10 pr-4 py-3 rounded-lg border border-border/60 bg-muted text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition"
-          />
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-background via-background to-primary/5 p-4 sm:p-8">
+      <style>{`
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 70% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 500px; } }
+        @keyframes copyFlash { 0% { background-color: transparent; } 50% { background-color: hsl(var(--primary) / 0.15); } 100% { background-color: transparent; } }
+        @keyframes shimmer { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes slideInFromRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        .animate-scale-in { animation: scaleIn 0.4s ease-out forwards; }
+        .animate-pop-in { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
+        .animate-slide-in-right { animation: slideInFromRight 0.4s ease-out forwards; }
+        .copy-flash { animation: copyFlash 0.6s ease-out; }
+        .niche-pill { animation: fadeInUp 0.5s ease-out forwards; }
+        .hashtag-chip { animation: popIn 0.3s ease-out forwards; }
+        .stagger-1 { animation-delay: 0.05s; }
+        .stagger-2 { animation-delay: 0.1s; }
+        .stagger-3 { animation-delay: 0.15s; }
+        .stagger-4 { animation-delay: 0.2s; }
+        .stagger-5 { animation-delay: 0.25s; }
+        .group:hover .group-hover\:opacity-100 { opacity: 1 !important; }
+      `}</style>
 
-        <label className="block mb-3 text-lg font-semibold text-foreground">
-          Step 2: Select Your Niche
-        </label>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {Object.keys(HASHTAG_DB).map((niche) => (
-            <button
-              key={niche}
-              onClick={() => setSelectedNiche(niche as keyof typeof HASHTAG_DB)}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                selectedNiche === niche
-                  ? "bg-gradient-to-r from-primary to-primary-glow text-white shadow-lg"
-                  : "bg-muted hover:bg-muted/80 text-foreground border border-border/60"
-              }`}
-            >
-              {niche}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Optimal Mix Panel */}
-      <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-primary-glow/5 p-6 shadow-sm">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h3 className="text-lg font-semibold text-foreground mb-1">
-              Recommended Mix for {selectedNiche}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {OPTIMAL_MIX.trending} trending + {OPTIMAL_MIX.growing} growing + {OPTIMAL_MIX.longtail} long-tail = {OPTIMAL_MIX.total} optimal hashtags
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Header Section */}
+        <div className="animate-fade-in-up mb-8">
+          <div className="text-center space-y-3">
+            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
+              Hashtag Generator
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+              Generate optimal hashtag mixes to maximize your content reach on social media
             </p>
           </div>
-          <button
-            onClick={copyOptimalMix}
-            className={`px-4 py-2 rounded-lg font-semibold transition flex items-center gap-2 whitespace-nowrap ${
-              copiedState === "optimal"
-                ? "bg-green-500/20 text-green-700"
-                : "bg-primary text-white hover:bg-primary-glow"
-            }`}
-          >
-            {copiedState === "optimal" ? (
-              <>
-                <Check className="h-4 w-4" />
-                Copied {OPTIMAL_MIX.total}
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                Copy Mix
-              </>
-            )}
-          </button>
         </div>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-2xl">🔥</span>
-            <span className="text-foreground font-medium">{OPTIMAL_MIX.trending} Trending</span>
-            <span className="text-xs text-muted-foreground ml-auto">Max reach, high competition</span>
+
+        {/* Keyword Input + Niche Selector */}
+        <div className="animate-fade-in-up stagger-1 rounded-2xl border border-border/40 bg-card/60 backdrop-blur-sm p-6 sm:p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <label className="block mb-5 text-lg font-semibold text-foreground flex items-center gap-2">
+            <span className="text-2xl">🔍</span>
+            Step 1: Add Your Keywords
+          </label>
+          <div className="relative mb-8">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={keywordInput}
+              onChange={(e) => setKeywordInput(e.target.value)}
+              placeholder="e.g., fitness motivation, workout tips, gym life..."
+              className="w-full pl-12 pr-4 py-3 rounded-xl h-12 border border-border/40 bg-background/50 text-base text-foreground placeholder-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 shadow-sm transition-all duration-200 hover:border-border/60"
+            />
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-2xl">📈</span>
-            <span className="text-foreground font-medium">{OPTIMAL_MIX.growing} Growing</span>
-            <span className="text-xs text-muted-foreground ml-auto">Balanced reach & engagement</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
+
+          <label className="block mb-4 text-lg font-semibold text-foreground flex items-center gap-2">
             <span className="text-2xl">🎯</span>
-            <span className="text-foreground font-medium">{OPTIMAL_MIX.longtail} Long-tail</span>
-            <span className="text-xs text-muted-foreground ml-auto">Targeted, lower competition</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Hashtags by Tier */}
-      <div className="space-y-6">
-        {/* Trending Hashtags */}
-        <div className="rounded-2xl border border-red-200/40 bg-card p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                🔥 Trending Hashtags
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">High reach, high competition</p>
-            </div>
-            <button
-              onClick={() => copyToClipboard(niche.trending, "trending-all")}
-              className="px-3 py-1 rounded-lg bg-muted hover:bg-muted/80 text-foreground text-sm font-medium transition flex items-center gap-2"
-            >
-              <Copy className="h-4 w-4" />
-              Copy All
-            </button>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {niche.trending.map((item, i) => (
-              <div
-                key={i}
-                onClick={() => copyToClipboard(item.tag, `trending-${i}`)}
-                className="group cursor-pointer rounded-lg border border-red-200/60 bg-red-50/40 p-3 transition hover:border-red-400 hover:bg-red-100/50"
+            Step 2: Select Your Niche
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {Object.keys(HASHTAG_DB).map((nicheKey, idx) => (
+              <button
+                key={nicheKey}
+                onClick={() => setSelectedNiche(nicheKey as keyof typeof HASHTAG_DB)}
+                className={`niche-pill rounded-xl px-4 py-2.5 font-medium transition-all duration-200 text-sm sm:text-base border flex items-center justify-center gap-2 whitespace-nowrap ${
+                  selectedNiche === nicheKey
+                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/30 scale-[1.02] border-primary"
+                    : "border-border/40 bg-background/40 hover:bg-primary/5 hover:border-primary/40 hover:shadow-md"
+                }`}
+                style={{ animationDelay: `${idx * 0.05}s` }}
               >
-                <p className="text-sm font-medium text-red-900 truncate">{item.tag}</p>
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-red-700/70">High reach</span>
-                  {copiedState === `trending-${i}` && <Check className="h-3 w-3 text-green-600" />}
-                </div>
-              </div>
+                <span className="text-base">{NICHE_ICONS[nicheKey] || "•"}</span>
+                <span className="hidden sm:inline">{nicheKey}</span>
+                <span className="sm:hidden text-xs">{nicheKey.substring(0, 3)}</span>
+              </button>
             ))}
           </div>
         </div>
 
-        {/* Growing Hashtags */}
-        <div className="rounded-2xl border border-blue-200/40 bg-card p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                📈 Growing Hashtags
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">Balanced reach and engagement</p>
-            </div>
-            <button
-              onClick={() => copyToClipboard(niche.growing, "growing-all")}
-              className="px-3 py-1 rounded-lg bg-muted hover:bg-muted/80 text-foreground text-sm font-medium transition flex items-center gap-2"
-            >
-              <Copy className="h-4 w-4" />
-              Copy All
-            </button>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {niche.growing.map((item, i) => (
-              <div
-                key={i}
-                onClick={() => copyToClipboard(item.tag, `growing-${i}`)}
-                className="group cursor-pointer rounded-lg border border-blue-200/60 bg-blue-50/40 p-3 transition hover:border-blue-400 hover:bg-blue-100/50"
+        {/* Optimal Mix Card - Premium */}
+        <div className="animate-fade-in-up stagger-2 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/8 via-primary/5 to-primary/8 backdrop-blur-sm p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative z-10">
+            <div className="flex items-start justify-between mb-6 flex-col sm:flex-row gap-4">
+              <div className="space-y-2">
+                <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3">
+                  <Zap className="h-6 w-6 text-primary animate-pulse" />
+                  Optimal Mix for {selectedNiche}
+                </h3>
+                <p className="text-sm text-muted-foreground/80">
+                  Perfectly balanced hashtag strategy: {OPTIMAL_MIX.trending} trending + {OPTIMAL_MIX.growing} growing + {OPTIMAL_MIX.longtail} long-tail
+                </p>
+              </div>
+              <button
+                onClick={copyOptimalMix}
+                className={`px-5 py-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-sm sm:text-base ${
+                  copiedState === "optimal"
+                    ? "bg-emerald-500/20 text-emerald-700 border border-emerald-400/30"
+                    : "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground hover:shadow-lg hover:shadow-primary/30 border border-primary/50 active:scale-95"
+                }`}
               >
-                <p className="text-sm font-medium text-blue-900 truncate">{item.tag}</p>
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-blue-700/70">Medium reach</span>
-                  {copiedState === `growing-${i}` && <Check className="h-3 w-3 text-green-600" />}
+                {copiedState === "optimal" ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Copied {OPTIMAL_MIX.total}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    Copy Mix
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Visual Mix Bar */}
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-3 rounded-full bg-border/20 overflow-hidden">
+                  <div className="flex h-full">
+                    <div className="h-full bg-rose-400" style={{ width: `${(OPTIMAL_MIX.trending / OPTIMAL_MIX.total) * 100}%` }} />
+                    <div className="h-full bg-blue-400" style={{ width: `${(OPTIMAL_MIX.growing / OPTIMAL_MIX.total) * 100}%` }} />
+                    <div className="h-full bg-emerald-400" style={{ width: `${(OPTIMAL_MIX.longtail / OPTIMAL_MIX.total) * 100}%` }} />
+                  </div>
                 </div>
               </div>
-            ))}
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-lg bg-rose-500/10 border border-rose-400/30 p-3 text-center">
+                  <div className="text-2xl font-bold text-rose-600">{OPTIMAL_MIX.trending}</div>
+                  <div className="text-xs text-rose-600/70 mt-1">Trending</div>
+                </div>
+                <div className="rounded-lg bg-blue-500/10 border border-blue-400/30 p-3 text-center">
+                  <div className="text-2xl font-bold text-blue-600">{OPTIMAL_MIX.growing}</div>
+                  <div className="text-xs text-blue-600/70 mt-1">Growing</div>
+                </div>
+                <div className="rounded-lg bg-emerald-500/10 border border-emerald-400/30 p-3 text-center">
+                  <div className="text-2xl font-bold text-emerald-600">{OPTIMAL_MIX.longtail}</div>
+                  <div className="text-xs text-emerald-600/70 mt-1">Long-tail</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Long-tail Hashtags */}
-        <div className="rounded-2xl border border-green-200/40 bg-card p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                🎯 Long-tail Hashtags
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">Targeted audience, lower competition</p>
-            </div>
-            <button
-              onClick={() => copyToClipboard(niche.longtail, "longtail-all")}
-              className="px-3 py-1 rounded-lg bg-muted hover:bg-muted/80 text-foreground text-sm font-medium transition flex items-center gap-2"
-            >
-              <Copy className="h-4 w-4" />
-              Copy All
-            </button>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {niche.longtail.map((item, i) => (
-              <div
-                key={i}
-                onClick={() => copyToClipboard(item.tag, `longtail-${i}`)}
-                className="group cursor-pointer rounded-lg border border-green-200/60 bg-green-50/40 p-3 transition hover:border-green-400 hover:bg-green-100/50"
-              >
-                <p className="text-sm font-medium text-green-900 truncate">{item.tag}</p>
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-green-700/70">Low competition</span>
-                  {copiedState === `longtail-${i}` && <Check className="h-3 w-3 text-green-600" />}
+        {/* Hashtags by Tier */}
+        <div className="space-y-5">
+          {/* Trending Hashtags */}
+          <div className="animate-fade-in-up stagger-3 rounded-2xl border border-rose-400/30 bg-card/60 backdrop-blur-sm overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <div className="border-l-4 border-l-rose-400 p-6 sm:p-8 bg-gradient-to-r from-rose-500/5 to-transparent">
+              <div className="flex items-center justify-between mb-6 flex-col sm:flex-row gap-4">
+                <div className="w-full">
+                  <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3 mb-1">
+                    <span className="text-2xl animate-pulse">🔥</span>
+                    Trending Hashtags
+                    <span className="ml-auto text-sm font-normal text-muted-foreground bg-rose-500/10 px-3 py-1 rounded-full">
+                      {niche.trending.length} tags
+                    </span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground/70">High reach, high competition - perfect for discovery</p>
                 </div>
+                <button
+                  onClick={() => copyToClipboard(niche.trending, "trending-all")}
+                  className="px-4 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap border border-rose-400/30 hover:border-rose-400/50"
+                >
+                  <Copy className="h-4 w-4" />
+                  Copy All
+                </button>
               </div>
-            ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {niche.trending.map((item, i) => (
+                  <div
+                    key={i}
+                    onClick={() => copyToClipboard(item.tag, `trending-${i}`)}
+                    className="hashtag-chip group cursor-pointer rounded-lg px-3 py-2 border border-rose-400/40 bg-rose-50/30 hover:bg-rose-100/40 hover:border-rose-400/60 transition-all duration-200 hover:shadow-md hover:scale-105 active:scale-95"
+                    style={{ animationDelay: `${i * 0.03}s` }}
+                  >
+                    <p className="text-xs sm:text-sm font-medium text-rose-900 truncate">{item.tag}</p>
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-xs text-rose-700/60">High reach</span>
+                      {copiedState === `trending-${i}` && (
+                        <Check className="h-3 w-3 text-emerald-600 animate-pop-in" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Growing Hashtags */}
+          <div className="animate-fade-in-up stagger-4 rounded-2xl border border-blue-400/30 bg-card/60 backdrop-blur-sm overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <div className="border-l-4 border-l-blue-400 p-6 sm:p-8 bg-gradient-to-r from-blue-500/5 to-transparent">
+              <div className="flex items-center justify-between mb-6 flex-col sm:flex-row gap-4">
+                <div className="w-full">
+                  <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3 mb-1">
+                    <TrendingUp className="h-6 w-6 text-blue-600" />
+                    Growing Hashtags
+                    <span className="ml-auto text-sm font-normal text-muted-foreground bg-blue-500/10 px-3 py-1 rounded-full">
+                      {niche.growing.length} tags
+                    </span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground/70">Sweet spot - balanced reach and engagement</p>
+                </div>
+                <button
+                  onClick={() => copyToClipboard(niche.growing, "growing-all")}
+                  className="px-4 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap border border-blue-400/30 hover:border-blue-400/50"
+                >
+                  <Copy className="h-4 w-4" />
+                  Copy All
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {niche.growing.map((item, i) => (
+                  <div
+                    key={i}
+                    onClick={() => copyToClipboard(item.tag, `growing-${i}`)}
+                    className="hashtag-chip group cursor-pointer rounded-lg px-3 py-2 border border-blue-400/40 bg-blue-50/30 hover:bg-blue-100/40 hover:border-blue-400/60 transition-all duration-200 hover:shadow-md hover:scale-105 active:scale-95"
+                    style={{ animationDelay: `${i * 0.03}s` }}
+                  >
+                    <p className="text-xs sm:text-sm font-medium text-blue-900 truncate">{item.tag}</p>
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-xs text-blue-700/60">Medium reach</span>
+                      {copiedState === `growing-${i}` && (
+                        <Check className="h-3 w-3 text-emerald-600 animate-pop-in" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Long-tail Hashtags */}
+          <div className="animate-fade-in-up stagger-5 rounded-2xl border border-emerald-400/30 bg-card/60 backdrop-blur-sm overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <div className="border-l-4 border-l-emerald-400 p-6 sm:p-8 bg-gradient-to-r from-emerald-500/5 to-transparent">
+              <div className="flex items-center justify-between mb-6 flex-col sm:flex-row gap-4">
+                <div className="w-full">
+                  <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3 mb-1">
+                    <Target className="h-6 w-6 text-emerald-600" />
+                    Long-tail Hashtags
+                    <span className="ml-auto text-sm font-normal text-muted-foreground bg-emerald-500/10 px-3 py-1 rounded-full">
+                      {niche.longtail.length} tags
+                    </span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground/70">Niche targeting - lower competition, highly relevant audience</p>
+                </div>
+                <button
+                  onClick={() => copyToClipboard(niche.longtail, "longtail-all")}
+                  className="px-4 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap border border-emerald-400/30 hover:border-emerald-400/50"
+                >
+                  <Copy className="h-4 w-4" />
+                  Copy All
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {niche.longtail.map((item, i) => (
+                  <div
+                    key={i}
+                    onClick={() => copyToClipboard(item.tag, `longtail-${i}`)}
+                    className="hashtag-chip group cursor-pointer rounded-lg px-3 py-2 border border-emerald-400/40 bg-emerald-50/30 hover:bg-emerald-100/40 hover:border-emerald-400/60 transition-all duration-200 hover:shadow-md hover:scale-105 active:scale-95"
+                    style={{ animationDelay: `${i * 0.03}s` }}
+                  >
+                    <p className="text-xs sm:text-sm font-medium text-emerald-900 truncate">{item.tag}</p>
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-xs text-emerald-700/60">Low competition</span>
+                      {copiedState === `longtail-${i}` && (
+                        <Check className="h-3 w-3 text-emerald-600 animate-pop-in" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Strategy Tips */}
-      <div className="rounded-2xl border border-border/60 bg-card p-6">
-        <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-          <span>💡</span> Pro Tips for {selectedNiche}
-        </h3>
-        <ul className="space-y-2 text-sm text-muted-foreground">
-          {niche.tips.map((tip, i) => (
-            <li key={i} className="flex gap-2">
-              <span className="text-primary font-bold flex-shrink-0">✓</span>
-              <span>{tip}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+        {/* Pro Tips Section */}
+        <div className="animate-slide-in-right rounded-2xl border border-amber-400/30 bg-gradient-to-r from-amber-50/40 to-transparent backdrop-blur-sm p-6 sm:p-8 shadow-lg">
+          <h3 className="font-bold text-lg sm:text-xl text-foreground mb-4 flex items-center gap-3">
+            <span className="text-2xl">💡</span>
+            Pro Tips for {selectedNiche}
+          </h3>
+          <ul className="space-y-3">
+            {niche.tips.map((tip, i) => (
+              <li
+                key={i}
+                className="flex gap-3 text-sm sm:text-base text-muted-foreground/80 animate-fade-in-up"
+                style={{ animationDelay: `${i * 0.1}s` }}
+              >
+                <span className="text-primary font-bold text-lg flex-shrink-0 mt-0.5">✨</span>
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      {/* CTA Footer */}
-      <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-primary/5 to-primary-glow/5 p-6 sm:p-8 text-center">
-        <h3 className="text-lg font-semibold text-foreground mb-2">
-          Ready to create content?
-        </h3>
-        <p className="text-muted-foreground text-sm">
-          Copy these hashtags and paste them into your video caption for maximum reach
-        </p>
+        {/* CTA Footer */}
+        <div className="animate-fade-in-up rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 backdrop-blur-sm p-6 sm:p-10 text-center shadow-lg hover:shadow-xl transition-all duration-300">
+          <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
+            Ready to amplify your content?
+          </h3>
+          <p className="text-muted-foreground/80 text-sm sm:text-base max-w-xl mx-auto">
+            Copy your hashtag mix above and paste it into your video caption for maximum reach, engagement, and discovery
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              onClick={copyOptimalMix}
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-semibold transition-all duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-95"
+            >
+              Copy Optimal Mix
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

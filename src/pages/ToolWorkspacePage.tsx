@@ -2077,6 +2077,62 @@ const ToolWorkspacePage = () => {
                   title: 'Audio Extract — Unlimited & Always Free',
                   body: 'Paste a TikTok video URL and we\'ll extract the background audio as a WAV file in one step. No daily limit, no credits needed — just paste and extract.',
                 },
+                'engagement-calculator': {
+                  title: 'Engagement Rate Calculator',
+                  body: 'Enter your video stats to calculate engagement rate, compare against TikTok benchmarks, and estimate TikTok Shop earnings potential.',
+                },
+                'banned-words-basic': {
+                  title: 'Banned Word Checker',
+                  body: 'Scan your captions and scripts for words that may trigger TikTok\'s content filter. Catch risky phrases before you post.',
+                },
+                'hashtag-generator': {
+                  title: 'Hashtag Generator',
+                  body: 'Get optimized hashtag sets for your niche — grouped by trending, growing, and long-tail categories to maximize discoverability.',
+                },
+                'best-time-to-post': {
+                  title: 'Best Time to Post',
+                  body: 'See a heatmap of peak engagement hours by niche and timezone. Find the optimal posting windows for your audience.',
+                },
+                'username-generator': {
+                  title: 'Username Generator',
+                  body: 'Generate creative, available-style usernames from your keywords. Choose Professional, Creative, Fun, or Minimal styles.',
+                },
+                'character-counter': {
+                  title: 'Character Counter',
+                  body: 'Real-time character, word, and reading time stats for TikTok captions, bios, comments, and usernames — with platform limit warnings.',
+                },
+                'background-remover': {
+                  title: 'Background Remover',
+                  body: 'Remove image backgrounds with one click — perfect for TikTok Shop product photos. Upload an image and click the color you want to remove.',
+                },
+                'watermark-remover': {
+                  title: 'Watermark Remover',
+                  body: 'Draw a rectangle over any watermark to remove it using pixel interpolation. Works best on simple, uniform backgrounds.',
+                },
+                'image-compressor': {
+                  title: 'Image Compressor',
+                  body: 'Batch compress up to 10 images at once. Choose quality level and output format (JPEG, PNG, or WebP) to reduce file size.',
+                },
+                'video-to-gif': {
+                  title: 'Video to GIF / Frames',
+                  body: 'Extract frames from any video file. Set start/end time, frame rate, and width to create GIF-ready image sequences.',
+                },
+                'thumbnail-maker': {
+                  title: 'Thumbnail Maker',
+                  body: 'Create eye-catching thumbnails for TikTok, YouTube, and Instagram. Choose a template, upload a background, and add text overlays.',
+                },
+                'color-palette': {
+                  title: 'Color Palette Generator',
+                  body: 'Extract dominant colors from any image or generate random harmonious palettes. Copy HEX, RGB, or HSL values instantly.',
+                },
+                'utm-builder': {
+                  title: 'UTM Link Builder',
+                  body: 'Build trackable campaign URLs with UTM parameters. Use TikTok quick-fill templates for bio, comment, shop, and ad links.',
+                },
+                'script-timer': {
+                  title: 'Script Timer',
+                  body: 'Paste your script to estimate video duration at different speaking speeds. See which TikTok format (15s / 60s / 3min / 10min) it fits.',
+                },
               };
               const banner = bannerMap[activeTab] ?? {
                 title: 'Welcome to Creatop Tools',
@@ -2102,4 +2158,3 @@ const ToolWorkspacePage = () => {
 };
 
 export default ToolWorkspacePage;
-/* hmr-refresh */

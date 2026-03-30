@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Upload, Download } from 'lucide-react';
 
 interface TextElement {
@@ -111,9 +111,9 @@ const ThumbnailMaker = () => {
     );
   }, [template, textElement, backgroundImage, colorTheme]);
 
-  useState(() => {
+  useEffect(() => {
     drawThumbnail();
-  });
+  }, [drawThumbnail]);
 
   const downloadThumbnail = () => {
     if (!canvasRef.current) return;

@@ -273,7 +273,7 @@ const BackgroundRemover = () => {
             )}
           </div>
         </div>
-      </div>
+    </div>
   );
 };
 

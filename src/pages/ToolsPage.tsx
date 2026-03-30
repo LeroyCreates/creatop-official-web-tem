@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { analytics } from "@/services/analyticsService";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -159,7 +160,7 @@ const ToolsPage = () => {
                     return (
                       <button
                         key={tool.slug}
-                        onClick={() => { setSelectedIndex(i); navigate(`/tools/${tool.slug}/use`); }}
+                        onClick={() => { setSelectedIndex(i); analytics.toolCardClick(tool.slug, i); navigate(`/tools/${tool.slug}/use`); }}
                         className={cn(
                           "btn-press group flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl px-3 py-3 sm:px-6 sm:py-3 transition-all duration-200",
                           isActive
@@ -202,7 +203,7 @@ const ToolsPage = () => {
                   </p>
                   <div className="mt-4 sm:mt-6">
                     <Button asChild className="btn-shine btn-press w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
-                      <Link to={`/tools/${selected.slug}/use`}>
+                      <Link to={`/tools/${selected.slug}/use`} onClick={() => analytics.toolUseClick(selected.slug)}>
                         Try Now <Sparkles className="ml-1 h-4 w-4" />
                       </Link>
                     </Button>

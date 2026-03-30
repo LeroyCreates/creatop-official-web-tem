@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { analytics } from "@/services/analyticsService";
 
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
@@ -30,7 +31,7 @@ export const FinalCTA = () => {
           className="btn-shine btn-press bg-white text-primary hover:bg-white/90 text-lg px-8 py-5 sm:text-xl sm:px-12 sm:py-8 shadow-2xl hover-lift"
           asChild
         >
-          <Link to="/tools">
+          <Link to="/tools" onClick={() => analytics.ctaClick('explore_tools', 'final_cta', '/tools')}>
             <span className="font-bold">Explore tools</span>
           </Link>
         </Button>
@@ -42,6 +43,7 @@ export const FinalCTA = () => {
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 transition hover:text-white"
+            onClick={() => analytics.ctaClick('chrome_extension', 'final_cta', 'chrome_store')}
           >
             Get it on Chrome Web Store →
           </a>

@@ -1,4 +1,6 @@
 import { useParams, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { analytics } from "@/services/analyticsService";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -81,6 +83,10 @@ const toolData: Record<
 const ToolDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const tool = slug ? toolData[slug] : null;
+
+  useEffect(() => {
+    if (slug) analytics.toolDetailView(slug);
+  }, [slug]);
 
   const heroReveal = useScrollReveal({ threshold: 0.1 });
   const featuresReveal = useScrollReveal({ threshold: 0.15 });
@@ -170,7 +176,7 @@ const ToolDetailPage = () => {
             </p>
             <div className="mt-6 sm:mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Button asChild size="lg" className="btn-shine btn-press w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
-                <Link to={`/tools/${slug}/use`}>
+                <Link to={`/tools/${slug}/use`} onClick={() => slug && analytics.toolUseClick(slug)}>
                   Get Started <Sparkles className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

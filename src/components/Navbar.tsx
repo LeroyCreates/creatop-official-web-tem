@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library, Download, Volume2, TrendingUp, Hash, Clock, User, Type, Wand2, Eraser, Zap, Film, Image, Palette, Link as LinkIcon, Timer, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { analytics } from "@/services/analyticsService";
 
 const toolItems = [
   { label: "Video Analyzer", description: "Decode winning patterns from any TikTok video", icon: Search, slug: "video-analyzer" },
@@ -81,7 +82,16 @@ export const Navbar = () => {
   };
 
   const toggleDropdown = (name: string) => {
-    setOpenDropdown((prev) => (prev === name ? null : name));
+    setOpenDropdown((prev) => {
+      if (prev !== name) {
+        // Track dropdown open
+        const nameMap: Record<string, 'free_tool' | 'featured_tool' | 'resources'> = {
+          free: 'free_tool', tools: 'featured_tool', resources: 'resources',
+        };
+        if (nameMap[name]) analytics.navDropdownOpen(nameMap[name]);
+      }
+      return prev === name ? null : name;
+    });
   };
 
   useEffect(() => {
@@ -138,6 +148,7 @@ export const Navbar = () => {
                     <Link
                       key={item.slug}
                       to={`/tools/${item.slug}/use`}
+                      onClick={() => analytics.navLinkClick(item.label, `/tools/${item.slug}/use`, 'free_tool')}
                       className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
                     >
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
@@ -157,6 +168,7 @@ export const Navbar = () => {
                     <Link
                       key={item.slug}
                       to={`/tools/${item.slug}/use`}
+                      onClick={() => analytics.navLinkClick(item.label, `/tools/${item.slug}/use`, 'free_tool')}
                       className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
                     >
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
@@ -189,6 +201,7 @@ export const Navbar = () => {
                     <Link
                       key={item.slug}
                       to={(item as any).href || `/tools/${item.slug}/use`}
+                      onClick={() => analytics.navLinkClick(item.label, (item as any).href || `/tools/${item.slug}/use`, 'featured_tool')}
                       className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-all hover:border-border/60 hover:bg-muted"
                     >
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
@@ -222,7 +235,7 @@ export const Navbar = () => {
             {openDropdown === "resources" && (
               <div className="absolute left-0 top-full mt-2 w-64 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
                 {resourceItems.map((item) => (
-                  <Link key={item.to} to={item.to} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
+                  <Link key={item.to} to={item.to} onClick={() => analytics.navLinkClick(item.label, item.to, 'resources')} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                       <item.icon className="h-4 w-4" />
                     </div>

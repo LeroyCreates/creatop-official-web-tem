@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import heroAnimation from "@/assets/hero-animation.png";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { analytics } from "@/services/analyticsService";
 
 export const Hero = () => {
   const { t } = useLanguage();
@@ -30,7 +31,12 @@ export const Hero = () => {
                 className="text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all"
                 asChild
               >
-                <a href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => analytics.ctaClick('chrome_extension', 'hero', 'chrome_store')}
+                >
                   <Download className="mr-2 h-5 w-5" />
                   {t.hero.cta}
                 </a>

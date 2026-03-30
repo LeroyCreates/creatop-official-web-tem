@@ -9,6 +9,8 @@ import type { ContentCollection } from "@/content/types";
 import { format } from "date-fns";
 import { ArrowRight, CalendarDays, Clock3, ExternalLink, Link2 } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { analytics } from "@/services/analyticsService";
 
 interface ContentArticlePageProps {
   collection: ContentCollection;
@@ -99,6 +101,29 @@ const authoritySources = [
 export default function ContentArticlePage({ collection }: ContentArticlePageProps) {
   const { slug } = useParams();
   const item = slug ? getContentBySlug(collection, slug) : undefined;
+
+  // Track article view on mount + scroll depth milestones
+  const firedDepths = useRef(new Set<number>());
+  useEffect(() => {
+    if (!item) return;
+    const readTime = parseInt(item.readTime || '0', 10) || 0;
+    analytics.articleView(item.slug, item.collection, item.title, readTime);
+    firedDepths.current = new Set();
+
+    const handleScroll = () => {
+      const scrolled = window.scrollY + window.innerHeight;
+      const total = document.documentElement.scrollHeight;
+      const pct = Math.round((scrolled / total) * 100);
+      ([25, 50, 75, 100] as const).forEach(milestone => {
+        if (pct >= milestone && !firedDepths.current.has(milestone)) {
+          firedDepths.current.add(milestone);
+          analytics.articleScrollDepth(item.slug, item.collection, milestone);
+        }
+      });
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [item?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!item) {
     return <Navigate to={`/${collection}`} replace />;
@@ -232,7 +257,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
                 </ul>
                 <div className="mt-6">
                   <Button asChild variant="outline">
-                    <Link to={playbook.ctaHref}>{playbook.ctaLabel}</Link>
+                    <Link to={playbook.ctaHref} onClick={() => analytics.articleCtaClick(item.slug, item.collection, playbook.ctaLabel)}>{playbook.ctaLabel}</Link>
                   </Button>
                 </div>
               </Card>

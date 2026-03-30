@@ -772,7 +772,7 @@ const BackgroundRemover = () => {
           {image && (
             <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center mt-4">
               <h3 className="text-base font-bold text-foreground mb-1">Need batch processing?</h3>
-              <p className="text-sm text-muted-foreground">Try our AI Video Analyzer for more →</p>
+              <p className="text-sm text-muted-foreground">Try our AI Video Analyzer for more {"→"}</p>
             </div>
           )}
         </div>

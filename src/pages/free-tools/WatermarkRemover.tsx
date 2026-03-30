@@ -361,7 +361,7 @@ const WatermarkRemover = () => {
                     className="border border-border rounded-xl"
                   />
                   <p className="text-sm text-muted-foreground text-center">
-                    {rect ? 'Selection defined — click "Remove Watermark"' : 'Drag to draw a rectangle over the watermark'}
+                    {rect ? 'Selection defined {"→"} click "Remove Watermark"' : 'Drag to draw a rectangle over the watermark'}
                   </p>
                 </div>
               )}
@@ -371,7 +371,7 @@ const WatermarkRemover = () => {
             {image && (
               <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center mt-4">
                 <h3 className="text-base font-bold text-foreground mb-1">Need advanced tools?</h3>
-                <p className="text-sm text-muted-foreground">Explore our premium features →</p>
+                <p className="text-sm text-muted-foreground">Explore our premium features {"→"}</p>
               </div>
             )}
           </div>

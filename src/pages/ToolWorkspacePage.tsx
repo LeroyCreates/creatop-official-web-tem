@@ -2041,15 +2041,29 @@ const ToolWorkspacePage = () => {
 
           {/* Mobile bottom tab bar */}
           <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur-md safe-area-bottom">
-            <div className="flex items-stretch">
-              {(isFreeTab ? FREE_TABS : FEATURED_TABS).map((tab) => (
-                <button key={tab.key} onClick={() => handleTabChange(tab.key as TabKey)}
-                  className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`}>
-                  <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-primary' : ''}`} />
-                  <span className="text-[10px] font-medium">{tab.label}</span>
-                </button>
-              ))}
-            </div>
+            {isFreeTab ? (
+              /* Free tools: scrollable, each button fixed width so ~4.5 visible */
+              <div className="flex overflow-x-auto scrollbar-none">
+                {FREE_TABS.map((tab) => (
+                  <button key={tab.key} onClick={() => handleTabChange(tab.key as TabKey)}
+                    className={`flex-none w-[22vw] flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`}>
+                    <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-primary' : ''}`} />
+                    <span className="text-[10px] font-medium leading-tight text-center px-1">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              /* Featured tools: 4 fixed tabs, equal width */
+              <div className="flex items-stretch">
+                {FEATURED_TABS.map((tab) => (
+                  <button key={tab.key} onClick={() => handleTabChange(tab.key as TabKey)}
+                    className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`}>
+                    <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-primary' : ''}`} />
+                    <span className="text-[10px] font-medium">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8 pb-20 lg:pb-6">

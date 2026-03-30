@@ -646,7 +646,7 @@ const BestTimeToPost = () => {
         </p>
         <button className="inline-flex items-center rounded-lg bg-gradient-to-r from-primary to-primary/80 text-white px-8 py-3 font-bold hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5 transition-all duration-300 group">
           Start Deep Chat
-          <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
+          <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">{"→"}</span>
         </button>
       </div>
     </div>

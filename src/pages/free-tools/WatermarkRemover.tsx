@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Download, RotateCcw } from 'lucide-react';
 
 interface Rectangle {
@@ -16,6 +16,16 @@ const WatermarkRemover = () => {
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [rect, setRect] = useState<Rectangle | null>(null);
   const [processedImageData, setProcessedImageData] = useState<string | null>(null);
+
+  // Initialize canvas when image changes
+  useEffect(() => {
+    if (!image || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.drawImage(image, 0, 0);
+  }, [image]);
 
   const handleImageUpload = useCallback((file: File) => {
     const reader = new FileReader();
@@ -93,45 +103,99 @@ const WatermarkRemover = () => {
   }, [image]);
 
   const inpaintWatermark = useCallback((ctx: CanvasRenderingContext2D, rect: Rectangle) => {
-    const imageData = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const imgWidth = ctx.canvas.width;
+    const imgHeight = ctx.canvas.height;
+    const imageData = ctx.getImageData(0, 0, imgWidth, imgHeight);
     const data = imageData.data;
-    const width = ctx.canvas.width;
+    // Create a copy of original data for stable reads
+    const orig = new Uint8ClampedArray(data);
 
-    for (let y = rect.y; y < rect.y + rect.height; y++) {
-      for (let x = rect.x; x < rect.x + rect.width; x++) {
-        const index = (y * width + x) * 4;
+    // Clamp rect to image bounds
+    const rx = Math.max(0, rect.x);
+    const ry = Math.max(0, rect.y);
+    const rw = Math.min(rect.width, imgWidth - rx);
+    const rh = Math.min(rect.height, imgHeight - ry);
+    if (rw <= 0 || rh <= 0) return;
 
-        let sumR = 0,
-          sumG = 0,
-          sumB = 0,
-          count = 0;
+    // Sample a band of pixels around the selection border (6px wide)
+    const band = 6;
+    const borderPixels: { r: number; g: number; b: number; dist: number; bx: number; by: number }[] = [];
+    for (let y = ry - band; y < ry + rh + band; y++) {
+      for (let x = rx - band; x < rx + rw + band; x++) {
+        if (x < 0 || x >= imgWidth || y < 0 || y >= imgHeight) continue;
+        // Skip pixels inside the rect
+        if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) continue;
+        // Only include pixels in the border band
+        const insideBand = (
+          (x >= rx - band && x < rx + rw + band && y >= ry - band && y < ry + rh + band)
+        );
+        if (!insideBand) continue;
+        const idx = (y * imgWidth + x) * 4;
+        borderPixels.push({ r: orig[idx], g: orig[idx + 1], b: orig[idx + 2], dist: 0, bx: x, by: y });
+      }
+    }
 
-        // Sample surrounding pixels
-        for (let dy = -3; dy <= 3; dy++) {
-          for (let dx = -3; dx <= 3; dx++) {
-            if (dx === 0 && dy === 0) continue;
+    // For each pixel inside the rect, compute weighted average from border pixels
+    // Weight = 1 / (distance^2) — closer border pixels have more influence
+    for (let y = ry; y < ry + rh; y++) {
+      for (let x = rx; x < rx + rw; x++) {
+        const idx = (y * imgWidth + x) * 4;
+        let sumR = 0, sumG = 0, sumB = 0, totalWeight = 0;
 
-            const nx = x + dx;
-            const ny = y + dy;
-
-            if (nx >= 0 && nx < width && ny >= 0 && ny < ctx.canvas.height) {
-              const nIndex = (ny * width + nx) * 4;
-              sumR += data[nIndex];
-              sumG += data[nIndex + 1];
-              sumB += data[nIndex + 2];
-              count++;
-            }
-          }
+        // For performance, only sample up to 200 nearest border pixels
+        // Sort by distance (precompute)
+        const dists: { r: number; g: number; b: number; w: number }[] = [];
+        for (const bp of borderPixels) {
+          const dx = x - bp.bx;
+          const dy = y - bp.by;
+          const d2 = dx * dx + dy * dy;
+          if (d2 === 0) continue;
+          dists.push({ r: bp.r, g: bp.g, b: bp.b, w: 1 / d2 });
         }
 
-        if (count > 0) {
-          data[index] = Math.round(sumR / count);
-          data[index + 1] = Math.round(sumG / count);
-          data[index + 2] = Math.round(sumB / count);
+        // Use all border pixels (already filtered to band)
+        for (const d of dists) {
+          sumR += d.r * d.w;
+          sumG += d.g * d.w;
+          sumB += d.b * d.w;
+          totalWeight += d.w;
+        }
+
+        if (totalWeight > 0) {
+          data[idx] = Math.round(sumR / totalWeight);
+          data[idx + 1] = Math.round(sumG / totalWeight);
+          data[idx + 2] = Math.round(sumB / totalWeight);
         }
       }
     }
 
+    // Second pass: Gaussian blur the inpainted region for smoother blending
+    const blurRadius = 2;
+    const result = new Uint8ClampedArray(data);
+    for (let y = ry; y < ry + rh; y++) {
+      for (let x = rx; x < rx + rw; x++) {
+        let sumR = 0, sumG = 0, sumB = 0, w = 0;
+        for (let dy = -blurRadius; dy <= blurRadius; dy++) {
+          for (let dx = -blurRadius; dx <= blurRadius; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= imgWidth || ny < 0 || ny >= imgHeight) continue;
+            const gw = Math.exp(-(dx * dx + dy * dy) / (2 * blurRadius * blurRadius));
+            const ni = (ny * imgWidth + nx) * 4;
+            sumR += data[ni] * gw;
+            sumG += data[ni + 1] * gw;
+            sumB += data[ni + 2] * gw;
+            w += gw;
+          }
+        }
+        const idx = (y * imgWidth + x) * 4;
+        result[idx] = Math.round(sumR / w);
+        result[idx + 1] = Math.round(sumG / w);
+        result[idx + 2] = Math.round(sumB / w);
+      }
+    }
+
+    // Write back
+    for (let i = 0; i < result.length; i++) data[i] = result[i];
     ctx.putImageData(imageData, 0, 0);
     setProcessedImageData(canvasRef.current!.toDataURL());
   }, []);

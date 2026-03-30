@@ -1972,6 +1972,13 @@ const ToolWorkspacePage = () => {
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('creatop_onboarded'));
 
+  // Sync activeTab when URL slug changes (e.g. navigating via navbar Links)
+  useEffect(() => {
+    if (slug && PANEL_MAP[slug] && slug !== activeTab) {
+      setActiveTab(slug as TabKey);
+    }
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleTabChange = useCallback((tab: TabKey) => {
     setActiveTab(tab);
     analytics.toolUse(tab);

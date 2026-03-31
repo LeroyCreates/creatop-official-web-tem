@@ -1,9 +1,11 @@
 import { contentLibrary } from "@/content/content-library";
 import type { ContentCollection, ContentItem } from "@/content/types";
 
-export const allContent = [...contentLibrary].sort(
-  (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-);
+export const allContent = [...contentLibrary]
+  .filter((item): item is ContentItem => item != null)
+  .sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
 
 export const collectionMeta: Record<
   ContentCollection,

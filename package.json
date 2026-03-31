@@ -9,8 +9,8 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "indexnow": "node scripts/indexnow-submit.js",
-    "indexnow:free-tools": "node scripts/indexnow-submit.js --free-tools"
+    "indexnow": "node scripts/indexnow-submit.cjs",
+    "indexnow:free-tools": "node scripts/indexnow-submit.cjs --free-tools"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

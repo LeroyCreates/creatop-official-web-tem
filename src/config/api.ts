@@ -1,7 +1,7 @@
 // Backend API configuration
 
-const ADMIN_SERVER = import.meta.env.VITE_ADMIN_SERVER || 'https://api-test.s1.creatop.ai';
-const PROXY_SERVER = import.meta.env.VITE_PROXY_SERVER || 'https://api-prod.creatop.ai';
+const ADMIN_SERVER = import.meta.env.VITE_ADMIN_SERVER;
+const PROXY_SERVER = import.meta.env.VITE_PROXY_SERVER;
 
 export const REQUEST_TIMEOUT_MS = 60_000;
 

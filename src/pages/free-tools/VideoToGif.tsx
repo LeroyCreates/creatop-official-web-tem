@@ -23,6 +23,9 @@ const VideoToGif = () => {
   const [gifBlob, setGifBlob] = useState<Blob | null>(null);
   const [gifPreviewUrl, setGifPreviewUrl] = useState('');
   const [progress, setProgress] = useState('');
+  const [encodingProgress, setEncodingProgress] = useState(0);
+  const [useDithering, setUseDithering] = useState(true);
+  const [useGlobalPalette, setUseGlobalPalette] = useState(true);
 
   const handleVideoUpload = useCallback((file: File) => {
     const url = URL.createObjectURL(file);
@@ -30,6 +33,7 @@ const VideoToGif = () => {
     setFrames([]);
     setGifBlob(null);
     setGifPreviewUrl('');
+    setEncodingProgress(0);
   }, []);
 
   const handleVideoLoaded = useCallback(() => {
@@ -46,6 +50,7 @@ const VideoToGif = () => {
     setIsExtracting(true);
     setGifBlob(null);
     setGifPreviewUrl('');
+    setEncodingProgress(0);
     const video = videoRef.current;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -92,6 +97,7 @@ const VideoToGif = () => {
     if (frames.length === 0) return;
 
     setIsEncoding(true);
+    setEncodingProgress(0);
     setProgress('Encoding GIF...');
 
     // Use setTimeout to allow UI to update before heavy computation
@@ -107,20 +113,29 @@ const VideoToGif = () => {
         delay,
       }));
 
-      const blob = encodeGif(gifFrames, w, h);
+      const blob = encodeGif(gifFrames, w, h, {
+        dithering: useDithering,
+        globalPalette: useGlobalPalette,
+        onProgress: (percent) => {
+          setEncodingProgress(percent);
+          setProgress(`Encoding GIF... ${percent}%`);
+        },
+      });
       setGifBlob(blob);
 
       // Revoke old preview URL
       if (gifPreviewUrl) URL.revokeObjectURL(gifPreviewUrl);
       setGifPreviewUrl(URL.createObjectURL(blob));
       setProgress('');
+      setEncodingProgress(0);
     } catch (err) {
       console.error('GIF encoding error:', err);
       setProgress('Encoding failed — try fewer frames or smaller width');
+      setEncodingProgress(0);
     } finally {
       setIsEncoding(false);
     }
-  }, [frames, frameRate, gifPreviewUrl]);
+  }, [frames, frameRate, gifPreviewUrl, useDithering, useGlobalPalette]);
 
   const downloadGif = useCallback(() => {
     if (!gifBlob) return;
@@ -158,6 +173,45 @@ const VideoToGif = () => {
 
   return (
     <div className="space-y-4">
+      <style>{`
+        @keyframes slideInUp {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(16px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes progressFill {
+          0% {
+            width: 0%;
+          }
+        }
+
+        @keyframes spin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
+
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         {/* Left Control Panel */}
         <div className="lg:col-span-1 space-y-4">
@@ -257,13 +311,41 @@ const VideoToGif = () => {
                 <p className="text-sm font-semibold text-foreground text-center mt-2">{width}px</p>
               </div>
 
+              {/* Dithering Toggle */}
+              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5" style={{ animation: 'slideInUp 0.3s ease-out both' }}>
+                <h3 className="text-sm font-semibold text-foreground mb-3">Encoding Options</h3>
+                <div className="space-y-3">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={useDithering}
+                      onChange={(e) => setUseDithering(e.target.checked)}
+                      className="w-4 h-4 rounded accent-primary"
+                    />
+                    <span className="text-xs font-medium text-foreground">Floyd-Steinberg Dithering</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground ml-7">Better color quality</p>
+
+                  <label className="flex items-center gap-3 cursor-pointer pt-2 border-t border-border/40">
+                    <input
+                      type="checkbox"
+                      checked={useGlobalPalette}
+                      onChange={(e) => setUseGlobalPalette(e.target.checked)}
+                      className="w-4 h-4 rounded accent-primary"
+                    />
+                    <span className="text-xs font-medium text-foreground">Global Palette</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground ml-7">Consistent colors across frames</p>
+                </div>
+              </div>
+
               {/* Extract Button */}
               <button
                 onClick={extractFrames}
                 disabled={isExtracting || isEncoding || startTime >= endTime}
                 className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isExtracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {isExtracting ? <Loader2 className="w-4 h-4 animate-spin" style={{ animation: 'spin 1s linear infinite' }} /> : <Play className="w-4 h-4" />}
                 {isExtracting ? 'Extracting...' : 'Extract Frames'}
               </button>
             </>
@@ -290,8 +372,16 @@ const VideoToGif = () => {
           {/* Progress */}
           {progress && (
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 flex items-center gap-2">
-              <Loader2 className="h-4 w-4 text-primary animate-spin" />
+              <Loader2 className="h-4 w-4 text-primary animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
               <span className="text-sm text-primary font-medium">{progress}</span>
+              {encodingProgress > 0 && (
+                <div className="flex-1 ml-2 bg-primary/20 rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-primary h-full transition-all duration-300"
+                    style={{ width: `${encodingProgress}%` }}
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -308,7 +398,7 @@ const VideoToGif = () => {
                   Duration: <span className="text-foreground">{(frames.length / frameRate).toFixed(2)}s</span>
                 </span>
                 <span>
-                  Size: <span className="text-foreground">{frames[0].imageData.width} {"×"} {frames[0].imageData.height}px</span>
+                  Size: <span className="text-foreground">{frames[0].imageData.width} {"\u00D7"} {frames[0].imageData.height}px</span>
                 </span>
                 <span>
                   FPS: <span className="text-foreground">{frameRate}</span>
@@ -345,7 +435,7 @@ const VideoToGif = () => {
                   disabled={isEncoding}
                   className="h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50"
                 >
-                  {isEncoding ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                  {isEncoding ? <Loader2 className="w-4 h-4 animate-spin" style={{ animation: 'spin 1s linear infinite' }} /> : <ImageIcon className="w-4 h-4" />}
                   {isEncoding ? 'Encoding GIF...' : 'Create GIF'}
                 </button>
                 <button
@@ -361,7 +451,7 @@ const VideoToGif = () => {
 
           {/* GIF Preview + Download */}
           {gifPreviewUrl && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/20 shadow-sm p-5 space-y-4">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/20 shadow-sm p-5 space-y-4" style={{ animation: 'fadeInUp 0.5s ease-out both' }}>
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-foreground">Your GIF is ready</h3>
                 {gifSizeKB && (

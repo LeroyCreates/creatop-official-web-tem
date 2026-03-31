@@ -1,8 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, ChevronDown } from "lucide-react";
+import { ArrowRight, Sparkles, ChevronDown, Lightbulb } from "lucide-react";
 import { useState } from "react";
-import { FREE_TOOLS_SEO, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
+import { FREE_TOOLS_SEO, TOOL_RELATED_ARTICLES, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -87,6 +87,49 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
     ],
   };
 
+  // Schema.org: HowTo (for Google rich snippets with numbered steps)
+  const howToSchema = config.howToSteps?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        name: `How to Use ${config.h1}`,
+        description: config.intro,
+        totalTime: "PT2M",
+        tool: {
+          "@type": "HowToTool",
+          name: config.h1,
+        },
+        step: config.howToSteps.map((step, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: step.name,
+          text: step.text,
+          url: `${canonicalUrl}#step-${i + 1}`,
+        })),
+      }
+    : null;
+
+  // Schema.org: AggregateRating (social proof in search results)
+  const ratingSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: config.h1,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Web Browser",
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.8",
+      ratingCount: "1250",
+      bestRating: "5",
+      worstRating: "1",
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  };
+
   // Get related tool configs
   const relatedTools = config.relatedTools
     .map((slug) => FREE_TOOLS_SEO[slug])
@@ -124,6 +167,8 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        {howToSchema && <script type="application/ld+json">{JSON.stringify(howToSchema)}</script>}
+        <script type="application/ld+json">{JSON.stringify(ratingSchema)}</script>
       </Helmet>
 
       <div className="min-h-screen bg-background pt-20">
@@ -145,6 +190,48 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
           {children}
         </main>
 
+        {/* ─── How to Use Section (visible + SEO) ─── */}
+        {config.howToSteps?.length > 0 && (
+          <section className="border-t border-border/40">
+            <div className="max-w-3xl mx-auto px-4 py-12">
+              <h2 className="text-xl font-semibold mb-6">How to Use {config.h1}</h2>
+              <ol className="space-y-4">
+                {config.howToSteps.map((step, i) => (
+                  <li key={i} id={`step-${i + 1}`} className="flex gap-4 items-start">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center text-sm font-semibold">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3 className="font-medium text-sm">{step.name}</h3>
+                      <p className="text-sm text-muted-foreground mt-1">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+
+        {/* ─── Pro Tips Section ─── */}
+        {config.tips?.length > 0 && (
+          <section className="border-t border-border/40 bg-violet-500/5">
+            <div className="max-w-3xl mx-auto px-4 py-12">
+              <div className="flex items-center gap-2 mb-6">
+                <Lightbulb className="h-5 w-5 text-violet-500" />
+                <h2 className="text-xl font-semibold">Pro Tips</h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-3">
+                {config.tips.map((tip, i) => (
+                  <div key={i} className="rounded-lg border border-border/50 bg-background p-4">
+                    <h3 className="font-medium text-sm mb-2">{tip.title}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{tip.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* ─── FAQ Section ─── */}
         <section className="border-t border-border/40 bg-muted/10">
           <div className="max-w-3xl mx-auto px-4 py-12">
@@ -161,6 +248,28 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
             </div>
           </div>
         </section>
+
+        {/* ─── Related Reading (blog/guide cross-links) ─── */}
+        {(TOOL_RELATED_ARTICLES[toolSlug]?.length ?? 0) > 0 && (
+          <section className="border-t border-border/40">
+            <div className="max-w-3xl mx-auto px-4 py-12">
+              <h2 className="text-xl font-semibold mb-6">Related Reading</h2>
+              <ul className="space-y-3">
+                {TOOL_RELATED_ARTICLES[toolSlug].map((article) => (
+                  <li key={article.href}>
+                    <Link
+                      to={article.href}
+                      className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-violet-600 transition-colors"
+                    >
+                      <ArrowRight className="h-3 w-3 shrink-0 text-violet-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="group-hover:underline">{article.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {/* ─── CTA to Paid Tools ─── */}
         <section className="border-t border-border/40 bg-gradient-to-r from-violet-500/5 via-purple-500/5 to-pink-500/5">

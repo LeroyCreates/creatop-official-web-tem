@@ -1,7 +1,8 @@
 import { contentLibrary } from "@/content/content-library";
+import { autoArticles } from "@/content/auto-articles";
 import type { ContentCollection, ContentItem } from "@/content/types";
 
-export const allContent = [...contentLibrary]
+export const allContent = [...contentLibrary, ...autoArticles]
   .filter((item): item is ContentItem => item != null)
   .sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()

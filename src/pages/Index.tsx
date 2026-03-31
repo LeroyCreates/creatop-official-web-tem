@@ -9,7 +9,7 @@ import { Pricing } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import heroIllustration from "@/assets/hero-illustration.png";
-import { Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen, Users, Clock, Award } from "lucide-react";
+import { Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen, Users, Clock, Award, Wand2, Hash, Image, ArrowRight } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useEffect, useRef, useState } from "react";
 
@@ -313,6 +313,48 @@ export default function Index() {
           <div id="pricing" className="bg-muted/30">
             <Pricing />
           </div>
+
+          {/* ── Free Tools (SEO landing / lead gen) ── */}
+          <section className="py-10 lg:py-14 bg-muted/20">
+            <div className="container mx-auto px-6 lg:px-20">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Free Creator Tools</h2>
+                <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
+                  14 free tools for TikTok creators — no signup required. Edit images, generate hashtags, check banned words, and more.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                {[
+                  { label: "Background Remover", href: "/free-tools/background-remover", icon: Wand2, desc: "AI-powered one-click removal" },
+                  { label: "Hashtag Generator", href: "/free-tools/hashtag-generator", icon: Hash, desc: "Trending hashtags by niche" },
+                  { label: "Engagement Calculator", href: "/free-tools/engagement-calculator", icon: TrendingUp, desc: "Benchmark your performance" },
+                  { label: "Banned Words Checker", href: "/free-tools/banned-words-checker", icon: Zap, desc: "Avoid shadowbans" },
+                  { label: "Thumbnail Maker", href: "/free-tools/thumbnail-maker", icon: Image, desc: "Eye-catching video covers" },
+                  { label: "Best Time to Post", href: "/free-tools/best-time-to-post", icon: Clock, desc: "Optimal posting schedule" },
+                ].map((tool) => (
+                  <Link
+                    key={tool.href}
+                    to={tool.href}
+                    className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-background p-4 transition-all hover:border-primary/30 hover:shadow-md"
+                  >
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <tool.icon className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm font-semibold group-hover:text-primary transition-colors">{tool.label}</div>
+                    <div className="text-xs text-muted-foreground">{tool.desc}</div>
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-6 text-center">
+                <Link
+                  to="/free-tools"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                >
+                  View all 14 free tools <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </section>
 
           {/* ── Content Resources (soft landing for non-converters) ── */}
           <section className="py-10 lg:py-14">

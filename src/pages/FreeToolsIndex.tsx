@@ -5,6 +5,8 @@ import {
   Hash, AtSign, Clock, Calculator, Timer, LinkIcon, ShieldAlert, ArrowRight, Sparkles,
 } from "lucide-react";
 import { FREE_TOOLS_SEO, FREE_TOOLS_LIST } from "@/config/freeToolsSEO";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 const TOOL_ICONS: Record<string, React.ReactNode> = {
   "background-remover": <Image className="h-6 w-6" />,
@@ -59,6 +61,7 @@ const breadcrumbSchema = {
 
 const FreeToolsIndex = () => (
   <>
+    <Navbar />
     <Helmet>
       <html lang="en" />
       <title>Free TikTok Tools — Image Editing, Hashtags, Analytics & More | Creatop</title>
@@ -89,7 +92,7 @@ const FreeToolsIndex = () => (
       <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
     </Helmet>
 
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pt-20">
       {/* Breadcrumb */}
       <nav className="border-b border-border/40 bg-muted/20" aria-label="Breadcrumb">
         <div className="max-w-6xl mx-auto px-4 py-3">
@@ -185,6 +188,7 @@ const FreeToolsIndex = () => (
         </div>
       </section>
     </div>
+    <Footer />
   </>
 );
 

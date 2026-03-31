@@ -10,8 +10,8 @@ export const Footer = () => {
           <span className="text-lg font-semibold text-secondary-foreground">Creatop.ai</span>
         </div>
 
-        {/* Links grid: 1 col mobile → 2 col tablet → 3 col desktop */}
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Links grid: 1 col mobile → 2 col tablet → 4 col desktop */}
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Product</h3>
@@ -23,7 +23,12 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/tools" className="transition hover:text-white">
-                  Tools
+                  AI Tools
+                </Link>
+              </li>
+              <li>
+                <Link to="/free-tools" className="transition hover:text-white">
+                  Free Tools
                 </Link>
               </li>
               <li>
@@ -33,14 +38,22 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   className="transition hover:text-white"
                 >
-                  Chrome extension
+                  Chrome Extension
                 </a>
               </li>
-              <li>
-                <Link to="/blog" className="transition hover:text-white">
-                  Blog
-                </Link>
-              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Free Tools</h3>
+            <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
+              <li><Link to="/free-tools/background-remover" className="transition hover:text-white">Background Remover</Link></li>
+              <li><Link to="/free-tools/image-compressor" className="transition hover:text-white">Image Compressor</Link></li>
+              <li><Link to="/free-tools/hashtag-generator" className="transition hover:text-white">Hashtag Generator</Link></li>
+              <li><Link to="/free-tools/engagement-calculator" className="transition hover:text-white">Engagement Calculator</Link></li>
+              <li><Link to="/free-tools/banned-words-checker" className="transition hover:text-white">Banned Words Checker</Link></li>
+              <li><Link to="/free-tools/best-time-to-post" className="transition hover:text-white">Best Time to Post</Link></li>
+              <li><Link to="/free-tools/video-to-gif" className="transition hover:text-white">Video to GIF</Link></li>
             </ul>
           </div>
 

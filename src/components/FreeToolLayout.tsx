@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { FREE_TOOLS_SEO, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 interface FreeToolLayoutProps {
   toolSlug: string;
@@ -92,6 +94,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
 
   return (
     <>
+      <Navbar />
       {/* ─── SEO Head ─── */}
       <Helmet>
         <html lang="en" />
@@ -123,7 +126,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background pt-20">
         {/* ─── Breadcrumb Navigation ─── */}
         <nav className="border-b border-border/40 bg-muted/20" aria-label="Breadcrumb">
           <div className="max-w-5xl mx-auto px-4 py-3">
@@ -204,6 +207,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
           </section>
         )}
       </div>
+      <Footer />
     </>
   );
 };

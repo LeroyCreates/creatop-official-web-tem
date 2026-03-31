@@ -11,6 +11,12 @@ interface TextLayer {
   fontWeight: 'normal' | 'bold' | 'extrabold';
   shadowBlur: number;
   shadowEnabled: boolean;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
+  shadowColor: string;
+  strokeWidth: number;
+  strokeColor: string;
+  strokeEnabled: boolean;
 }
 
 interface CanvasConfig {
@@ -38,6 +44,12 @@ const ThumbnailMaker = () => {
       fontWeight: 'bold',
       shadowBlur: 4,
       shadowEnabled: true,
+      shadowOffsetX: 2,
+      shadowOffsetY: 2,
+      shadowColor: '#000000',
+      strokeWidth: 0,
+      strokeColor: '#000000',
+      strokeEnabled: false,
     },
     {
       id: '2',
@@ -49,6 +61,12 @@ const ThumbnailMaker = () => {
       fontWeight: 'normal',
       shadowBlur: 2,
       shadowEnabled: false,
+      shadowOffsetX: 1,
+      shadowOffsetY: 1,
+      shadowColor: '#000000',
+      strokeWidth: 0,
+      strokeColor: '#000000',
+      strokeEnabled: false,
     },
   ]);
   const [colorTheme, setColorTheme] = useState(0);
@@ -56,6 +74,9 @@ const ThumbnailMaker = () => {
   const [selectedLayerId, setSelectedLayerId] = useState('1');
   const [copied, setCopied] = useState(false);
   const [aspectRatioLocked, setAspectRatioLocked] = useState(true);
+  const [backgroundBrightness, setBackgroundBrightness] = useState(100);
+  const [backgroundContrast, setBackgroundContrast] = useState(100);
+  const [backgroundBlur, setBackgroundBlur] = useState(0);
 
   const templates: Record<TemplateKey, CanvasConfig> = {
     'tiktok-cover': { width: 1080, height: 1920, name: 'TikTok Cover (1080×1920)' },
@@ -112,6 +133,7 @@ const ThumbnailMaker = () => {
   );
 
   const addTextLayer = useCallback(() => {
+    if (textLayers.length >= 3) return;
     const newId = String(Math.max(...textLayers.map((l) => parseInt(l.id))) + 1);
     const newLayer: TextLayer = {
       id: newId,
@@ -119,10 +141,16 @@ const ThumbnailMaker = () => {
       fontSize: 32,
       color: '#FFFFFF',
       x: 50,
-      y: 70,
+      y: 70 + textLayers.length * 15,
       fontWeight: 'normal',
       shadowBlur: 2,
       shadowEnabled: true,
+      shadowOffsetX: 1,
+      shadowOffsetY: 1,
+      shadowColor: '#000000',
+      strokeWidth: 0,
+      strokeColor: '#000000',
+      strokeEnabled: false,
     };
     setTextLayers([...textLayers, newLayer]);
     setSelectedLayerId(newId);
@@ -197,6 +225,22 @@ const ThumbnailMaker = () => {
       );
       const x = (canvas.width - backgroundImage.width * scale) / 2;
       const y = (canvas.height - backgroundImage.height * scale) / 2;
+
+      // Apply filters
+      if (backgroundBlur > 0 || backgroundBrightness !== 100 || backgroundContrast !== 100) {
+        const filterParts: string[] = [];
+        if (backgroundBlur > 0) {
+          filterParts.push(`blur(${backgroundBlur}px)`);
+        }
+        if (backgroundBrightness !== 100) {
+          filterParts.push(`brightness(${backgroundBrightness}%)`);
+        }
+        if (backgroundContrast !== 100) {
+          filterParts.push(`contrast(${backgroundContrast}%)`);
+        }
+        ctx.filter = filterParts.join(' ');
+      }
+
       ctx.drawImage(
         backgroundImage,
         x,
@@ -204,6 +248,8 @@ const ThumbnailMaker = () => {
         backgroundImage.width * scale,
         backgroundImage.height * scale
       );
+
+      ctx.filter = 'none';
     } else {
       const theme = colorThemes[colorTheme];
       ctx.fillStyle = theme.bg;
@@ -229,12 +275,21 @@ const ThumbnailMaker = () => {
       const x = (layer.x / 100) * canvas.width;
       const y = (layer.y / 100) * canvas.height;
 
+      // Draw text stroke if enabled
+      if (layer.strokeEnabled && layer.strokeWidth > 0) {
+        ctx.strokeStyle = layer.strokeColor;
+        ctx.lineWidth = layer.strokeWidth;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.strokeText(layer.text, x, y);
+      }
+
       // Draw shadow if enabled
       if (layer.shadowEnabled && layer.shadowBlur > 0) {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowColor = layer.shadowColor;
         ctx.shadowBlur = layer.shadowBlur;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
+        ctx.shadowOffsetX = layer.shadowOffsetX;
+        ctx.shadowOffsetY = layer.shadowOffsetY;
       }
 
       ctx.fillStyle = layer.color;
@@ -243,8 +298,22 @@ const ThumbnailMaker = () => {
       // Reset shadow
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
     });
-  }, [template, textLayers, backgroundImage, colorTheme, gradientType, drawGradientOverlay, templates, colorThemes]);
+  }, [
+    template,
+    textLayers,
+    backgroundImage,
+    colorTheme,
+    gradientType,
+    drawGradientOverlay,
+    templates,
+    colorThemes,
+    backgroundBlur,
+    backgroundBrightness,
+    backgroundContrast,
+  ]);
 
   useEffect(() => {
     drawThumbnail();
@@ -354,6 +423,49 @@ const ThumbnailMaker = () => {
             )}
           </div>
 
+          {/* Background Adjustments */}
+          {backgroundImage && (
+            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-foreground">Background Adjustments</h3>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Brightness: {backgroundBrightness}%</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="200"
+                  value={backgroundBrightness}
+                  onChange={(e) => setBackgroundBrightness(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Contrast: {backgroundContrast}%</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="200"
+                  value={backgroundContrast}
+                  onChange={(e) => setBackgroundContrast(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Blur: {backgroundBlur}px</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value={backgroundBlur}
+                  onChange={(e) => setBackgroundBlur(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+            </div>
+          )}
+
           {/* Gradient Overlay */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
             <h3 className="text-sm font-semibold text-foreground mb-3">Overlay</h3>
@@ -400,7 +512,8 @@ const ThumbnailMaker = () => {
               <h3 className="text-sm font-semibold text-foreground">Text Layers</h3>
               <button
                 onClick={addTextLayer}
-                className="text-xs px-2 py-1 rounded-lg bg-primary/10 text-primary font-medium hover:bg-primary/20 transition"
+                disabled={textLayers.length >= 3}
+                className="text-xs px-2 py-1 rounded-lg bg-primary/10 text-primary font-medium hover:bg-primary/20 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 + Add
               </button>
@@ -487,7 +600,7 @@ const ThumbnailMaker = () => {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Color</label>
+                <label className="text-xs font-medium text-muted-foreground">Text Color</label>
                 <input
                   type="color"
                   value={selectedLayer.color}
@@ -520,27 +633,105 @@ const ThumbnailMaker = () => {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Shadow Blur: {selectedLayer.shadowBlur}</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="20"
-                  value={selectedLayer.shadowBlur}
-                  onChange={(e) => updateSelectedLayer({ shadowBlur: Number(e.target.value) })}
-                  className="w-full accent-primary"
-                />
+              {/* Stroke Settings */}
+              <div className="border-t border-border/40 pt-3 mt-3">
+                <h4 className="text-xs font-semibold text-foreground mb-2">Stroke/Outline</h4>
+                <label className="flex items-center gap-2 cursor-pointer mb-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedLayer.strokeEnabled}
+                    onChange={(e) => updateSelectedLayer({ strokeEnabled: e.target.checked })}
+                    className="rounded"
+                  />
+                  <span className="text-xs font-medium text-foreground">Enable stroke</span>
+                </label>
+
+                {selectedLayer.strokeEnabled && (
+                  <>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Stroke Width: {selectedLayer.strokeWidth}px</label>
+                      <input
+                        type="range"
+                        min="0"
+                        max="10"
+                        value={selectedLayer.strokeWidth}
+                        onChange={(e) => updateSelectedLayer({ strokeWidth: Number(e.target.value) })}
+                        className="w-full accent-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Stroke Color</label>
+                      <input
+                        type="color"
+                        value={selectedLayer.strokeColor}
+                        onChange={(e) => updateSelectedLayer({ strokeColor: e.target.value })}
+                        className="w-full h-10 rounded-xl cursor-pointer border border-border mt-1"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={selectedLayer.shadowEnabled}
-                  onChange={(e) => updateSelectedLayer({ shadowEnabled: e.target.checked })}
-                  className="rounded"
-                />
-                <span className="text-xs font-medium text-foreground">Enable text shadow</span>
-              </label>
+              {/* Shadow Settings */}
+              <div className="border-t border-border/40 pt-3 mt-3">
+                <h4 className="text-xs font-semibold text-foreground mb-2">Shadow</h4>
+                <label className="flex items-center gap-2 cursor-pointer mb-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedLayer.shadowEnabled}
+                    onChange={(e) => updateSelectedLayer({ shadowEnabled: e.target.checked })}
+                    className="rounded"
+                  />
+                  <span className="text-xs font-medium text-foreground">Enable shadow</span>
+                </label>
+
+                {selectedLayer.shadowEnabled && (
+                  <>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Blur: {selectedLayer.shadowBlur}</label>
+                      <input
+                        type="range"
+                        min="0"
+                        max="20"
+                        value={selectedLayer.shadowBlur}
+                        onChange={(e) => updateSelectedLayer({ shadowBlur: Number(e.target.value) })}
+                        className="w-full accent-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Offset X: {selectedLayer.shadowOffsetX}</label>
+                      <input
+                        type="range"
+                        min="-10"
+                        max="10"
+                        value={selectedLayer.shadowOffsetX}
+                        onChange={(e) => updateSelectedLayer({ shadowOffsetX: Number(e.target.value) })}
+                        className="w-full accent-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Offset Y: {selectedLayer.shadowOffsetY}</label>
+                      <input
+                        type="range"
+                        min="-10"
+                        max="10"
+                        value={selectedLayer.shadowOffsetY}
+                        onChange={(e) => updateSelectedLayer({ shadowOffsetY: Number(e.target.value) })}
+                        className="w-full accent-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">Shadow Color</label>
+                      <input
+                        type="color"
+                        value={selectedLayer.shadowColor}
+                        onChange={(e) => updateSelectedLayer({ shadowColor: e.target.value })}
+                        className="w-full h-10 rounded-xl cursor-pointer border border-border mt-1"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           )}
 
@@ -614,7 +805,7 @@ const ThumbnailMaker = () => {
       {/* CTA Section */}
       <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center">
         <h3 className="text-base font-bold text-foreground mb-1">Want more templates?</h3>
-        <p className="text-sm text-muted-foreground">Upgrade to access premium thumbnail designs {"→"}</p>
+        <p className="text-sm text-muted-foreground">Upgrade to access premium thumbnail designs {"->"}</p>
       </div>
     </div>
   );

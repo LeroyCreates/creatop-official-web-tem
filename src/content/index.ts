@@ -19,27 +19,27 @@ export const collectionMeta: Record<
   }
 > = {
   blog: {
-    title: "Creatop Blog",
+    title: "TikTok Shop Blog – Scripts, Hooks & Creator Strategy | Creatop",
     description:
-      "Operator-grade TikTok Shop, UGC, and short-form strategy articles for sellers, creators, affiliates, and growth teams.",
+      "Operator-grade TikTok Shop strategy articles: hooks, UGC scripts, creator briefs, product positioning, and short-form content systems. Updated weekly for sellers, affiliates & growth teams.",
     eyebrow: "Editorial",
     heroTitle: "TikTok Shop strategy for teams that need output, not theory.",
     heroDescription:
       "Read battle-tested perspectives on hooks, scripts, creative systems, product positioning, and content operations.",
   },
   guides: {
-    title: "Creatop Guides",
+    title: "Free TikTok Shop Guides – Scripting, QA & Creative Playbooks | Creatop",
     description:
-      "Practical playbooks for building repeatable TikTok Shop creative systems, QA workflows, testing loops, and operator processes.",
+      "Step-by-step playbooks for TikTok Shop scripting, QA workflows, creative testing loops, and repeatable operator processes. Free guides for sellers, creators, and affiliates.",
     eyebrow: "Guides",
     heroTitle: "Build repeatable creative systems, not one-off lucky videos.",
     heroDescription:
       "Use structured guides to move faster across scripting, editing, QA, and testing inside your TikTok Shop workflow.",
   },
   templates: {
-    title: "Creatop Templates",
+    title: "Free TikTok Shop Templates – Scripts, Creator Briefs & Hooks | Creatop",
     description:
-      "Templates, frameworks, and reusable starting points for TikTok Shop scripts, creator briefs, hooks, reviews, and promo messaging.",
+      "Download free TikTok Shop script templates, creator brief frameworks, hook formulas, review scripts, and promo messaging starters. Copy, adapt, and ship faster.",
     eyebrow: "Templates",
     heroTitle: "Steal the structure. Keep your own voice.",
     heroDescription:

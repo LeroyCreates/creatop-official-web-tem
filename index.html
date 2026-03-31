@@ -50,13 +50,23 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
     <link rel="shortcut icon" href="/favicon.png" />
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KDLTQCRESY"></script>
+    <!-- Google Analytics - Only load in production -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-KDLTQCRESY');
+      if (window.location.hostname !== 'localhost' && !window.location.hostname.includes('127.0.0.1')) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-KDLTQCRESY';
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-KDLTQCRESY');
+      } else {
+        // Stub gtag in dev so calls don't throw errors
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        console.log('[GA] Development mode - analytics disabled');
+      }
     </script>
     
     <!-- JSON-LD: SoftwareApplication Schema -->

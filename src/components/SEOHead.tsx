@@ -70,7 +70,7 @@ export const SEOHead = ({
   const articleSchema = article
     ? {
         "@context": "https://schema.org",
-        "@type": "Article",
+        "@type": "BlogPosting",
         headline: article.title,
         description: article.description,
         author: {

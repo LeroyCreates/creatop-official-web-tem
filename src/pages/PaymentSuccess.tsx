@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { paymentService } from "@/services/paymentService";
 import { billingService } from "@/services/billingService";
 
+declare function gtag(...args: unknown[]): void;
+
 type Language = 'zh-CN' | 'en' | 'id' | 'fr' | 'ja' | 'es' | 'de' | 'pt' | 'ru' | 'ar';
 
 const translations = {
@@ -120,9 +122,24 @@ const PaymentSuccess = () => {
         if (orderId) {
           const result = await paymentService.pollPaymentStatus(orderId, 3000, 60000);
           setPaymentVerified(result.status === 'completed');
+
+          // Fire GA4 purchase event for conversion tracking
+          if (result.status === 'completed' && typeof gtag === 'function') {
+            gtag('event', 'purchase', {
+              transaction_id: orderId,
+              currency: 'USD',
+            });
+          }
         } else {
           // No orderId — assume success (legacy flow)
           setPaymentVerified(true);
+
+          // Fire GA4 purchase event even without orderId
+          if (typeof gtag === 'function') {
+            gtag('event', 'purchase', {
+              currency: 'USD',
+            });
+          }
         }
 
         // Refresh balance regardless

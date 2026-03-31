@@ -10,6 +10,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { Suspense, lazy, useEffect } from "react";
 import { LoginModal } from "@/components/LoginModal";
 import { ResourcesLayout } from "@/components/ResourcesLayout";
+import { FreeToolLayout } from "@/components/FreeToolLayout";
 import { analytics } from "@/services/analyticsService";
 import Index from "./pages/Index";
 
@@ -35,6 +36,23 @@ const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then(m => ({ default: m.LibraryPage })));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
+
+// Free tools
+const FreeToolsIndex = lazy(() => import("./pages/FreeToolsIndex"));
+const FT_BackgroundRemover = lazy(() => import("./pages/free-tools/BackgroundRemover"));
+const FT_ImageCompressor = lazy(() => import("./pages/free-tools/ImageCompressor"));
+const FT_WatermarkRemover = lazy(() => import("./pages/free-tools/WatermarkRemover"));
+const FT_ThumbnailMaker = lazy(() => import("./pages/free-tools/ThumbnailMaker"));
+const FT_ColorPaletteGenerator = lazy(() => import("./pages/free-tools/ColorPaletteGenerator"));
+const FT_VideoToGif = lazy(() => import("./pages/free-tools/VideoToGif"));
+const FT_CharacterCounter = lazy(() => import("./pages/free-tools/CharacterCounter"));
+const FT_HashtagGenerator = lazy(() => import("./pages/free-tools/HashtagGenerator"));
+const FT_UsernameGenerator = lazy(() => import("./pages/free-tools/UsernameGenerator"));
+const FT_BestTimeToPost = lazy(() => import("./pages/free-tools/BestTimeToPost"));
+const FT_EngagementCalculator = lazy(() => import("./pages/free-tools/EngagementCalculator"));
+const FT_ScriptTimer = lazy(() => import("./pages/free-tools/ScriptTimer"));
+const FT_UtmBuilder = lazy(() => import("./pages/free-tools/UtmBuilder"));
+const FT_BannedWordsChecker = lazy(() => import("./pages/free-tools/BannedWordsBasicChecker"));
 
 const queryClient = new QueryClient();
 
@@ -82,6 +100,23 @@ const App = () => (
                     <Route path="/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
                     <Route path="/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
                     <Route path="/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
+                    {/* Free tools */}
+                    <Route path="/free-tools" element={<FreeToolsIndex />} />
+                    <Route path="/free-tools/background-remover" element={<FreeToolLayout toolSlug="background-remover"><FT_BackgroundRemover /></FreeToolLayout>} />
+                    <Route path="/free-tools/image-compressor" element={<FreeToolLayout toolSlug="image-compressor"><FT_ImageCompressor /></FreeToolLayout>} />
+                    <Route path="/free-tools/watermark-remover" element={<FreeToolLayout toolSlug="watermark-remover"><FT_WatermarkRemover /></FreeToolLayout>} />
+                    <Route path="/free-tools/thumbnail-maker" element={<FreeToolLayout toolSlug="thumbnail-maker"><FT_ThumbnailMaker /></FreeToolLayout>} />
+                    <Route path="/free-tools/color-palette-generator" element={<FreeToolLayout toolSlug="color-palette-generator"><FT_ColorPaletteGenerator /></FreeToolLayout>} />
+                    <Route path="/free-tools/video-to-gif" element={<FreeToolLayout toolSlug="video-to-gif"><FT_VideoToGif /></FreeToolLayout>} />
+                    <Route path="/free-tools/character-counter" element={<FreeToolLayout toolSlug="character-counter"><FT_CharacterCounter /></FreeToolLayout>} />
+                    <Route path="/free-tools/hashtag-generator" element={<FreeToolLayout toolSlug="hashtag-generator"><FT_HashtagGenerator /></FreeToolLayout>} />
+                    <Route path="/free-tools/username-generator" element={<FreeToolLayout toolSlug="username-generator"><FT_UsernameGenerator /></FreeToolLayout>} />
+                    <Route path="/free-tools/best-time-to-post" element={<FreeToolLayout toolSlug="best-time-to-post"><FT_BestTimeToPost /></FreeToolLayout>} />
+                    <Route path="/free-tools/engagement-calculator" element={<FreeToolLayout toolSlug="engagement-calculator"><FT_EngagementCalculator /></FreeToolLayout>} />
+                    <Route path="/free-tools/script-timer" element={<FreeToolLayout toolSlug="script-timer"><FT_ScriptTimer /></FreeToolLayout>} />
+                    <Route path="/free-tools/utm-builder" element={<FreeToolLayout toolSlug="utm-builder"><FT_UtmBuilder /></FreeToolLayout>} />
+                    <Route path="/free-tools/banned-words-checker" element={<FreeToolLayout toolSlug="banned-words-checker"><FT_BannedWordsChecker /></FreeToolLayout>} />
+
                     <Route path="/tools" element={<ToolsPage />} />
                     <Route path="/tools/:slug" element={<ToolDetailPage />} />
                     <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />

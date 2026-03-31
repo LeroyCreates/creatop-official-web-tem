@@ -17,22 +17,22 @@ const toolItems = [
 ];
 
 const freeToolItems = [
-  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, slug: "video-download" },
-  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, slug: "audio-extract" },
-  { label: "Engagement Calculator", description: "Calculate TikTok engagement rate with industry benchmarks", icon: TrendingUp, slug: "engagement-calculator" },
-  { label: "Banned Words Checker", description: "Quick check if words are restricted on TikTok", icon: ShieldAlert, slug: "banned-words-basic" },
-  { label: "Hashtag Generator", description: "Get optimized hashtag combos for your niche", icon: Hash, slug: "hashtag-generator" },
-  { label: "Best Time to Post", description: "Find optimal TikTok posting times by niche", icon: BarChart3, slug: "best-time-to-post" },
-  { label: "Username Generator", description: "Generate creative TikTok username ideas", icon: User, slug: "username-generator" },
-  { label: "Character Counter", description: "Count chars for captions, bios & comments", icon: Type, slug: "character-counter" },
-  { label: "Background Remover", description: "Remove image backgrounds for product photos", icon: Wand2, slug: "background-remover" },
-  { label: "Watermark Remover", description: "Remove watermarks from images", icon: Eraser, slug: "watermark-remover" },
-  { label: "Image Compressor", description: "Compress images while keeping quality", icon: Zap, slug: "image-compressor" },
-  { label: "Video to GIF", description: "Extract frames from video clips", icon: Film, slug: "video-to-gif" },
-  { label: "Thumbnail Maker", description: "Create eye-catching video thumbnails", icon: Image, slug: "thumbnail-maker" },
-  { label: "Color Palette", description: "Extract & generate color palettes", icon: Palette, slug: "color-palette" },
-  { label: "UTM Builder", description: "Build trackable campaign URLs", icon: LinkIcon, slug: "utm-builder" },
-  { label: "Script Timer", description: "Estimate video duration from scripts", icon: Timer, slug: "script-timer" },
+  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, href: "/tools/video-download/use" },
+  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, href: "/tools/audio-extract/use" },
+  { label: "Engagement Calculator", description: "Calculate TikTok engagement rate with industry benchmarks", icon: TrendingUp, href: "/free-tools/engagement-calculator" },
+  { label: "Banned Words Checker", description: "Quick check if words are restricted on TikTok", icon: ShieldAlert, href: "/free-tools/banned-words-checker" },
+  { label: "Hashtag Generator", description: "Get optimized hashtag combos for your niche", icon: Hash, href: "/free-tools/hashtag-generator" },
+  { label: "Best Time to Post", description: "Find optimal TikTok posting times by niche", icon: BarChart3, href: "/free-tools/best-time-to-post" },
+  { label: "Username Generator", description: "Generate creative TikTok username ideas", icon: User, href: "/free-tools/username-generator" },
+  { label: "Character Counter", description: "Count chars for captions, bios & comments", icon: Type, href: "/free-tools/character-counter" },
+  { label: "Background Remover", description: "Remove image backgrounds for product photos", icon: Wand2, href: "/free-tools/background-remover" },
+  { label: "Watermark Remover", description: "Remove watermarks from images", icon: Eraser, href: "/free-tools/watermark-remover" },
+  { label: "Image Compressor", description: "Compress images while keeping quality", icon: Zap, href: "/free-tools/image-compressor" },
+  { label: "Video to GIF", description: "Extract frames from video clips", icon: Film, href: "/free-tools/video-to-gif" },
+  { label: "Thumbnail Maker", description: "Create eye-catching video thumbnails", icon: Image, href: "/free-tools/thumbnail-maker" },
+  { label: "Color Palette", description: "Extract & generate color palettes", icon: Palette, href: "/free-tools/color-palette-generator" },
+  { label: "UTM Builder", description: "Build trackable campaign URLs", icon: LinkIcon, href: "/free-tools/utm-builder" },
+  { label: "Script Timer", description: "Estimate video duration from scripts", icon: Timer, href: "/free-tools/script-timer" },
 ];
 
 const resourceItems = [
@@ -146,9 +146,9 @@ export const Navbar = () => {
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(0, 8).map((item) => (
                     <Link
-                      key={item.slug}
-                      to={`/tools/${item.slug}/use`}
-                      onClick={() => analytics.navLinkClick(item.label, `/tools/${item.slug}/use`, 'free_tool')}
+                      key={item.href}
+                      to={item.href}
+                      onClick={() => analytics.navLinkClick(item.label, item.href, 'free_tool')}
                       className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
                     >
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
@@ -166,9 +166,9 @@ export const Navbar = () => {
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(8).map((item) => (
                     <Link
-                      key={item.slug}
-                      to={`/tools/${item.slug}/use`}
-                      onClick={() => analytics.navLinkClick(item.label, `/tools/${item.slug}/use`, 'free_tool')}
+                      key={item.href}
+                      to={item.href}
+                      onClick={() => analytics.navLinkClick(item.label, item.href, 'free_tool')}
                       className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border/60 hover:bg-muted"
                     >
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
@@ -181,6 +181,14 @@ export const Navbar = () => {
                     </Link>
                   ))}
                 </div>
+                <div className="my-1.5 border-t border-border" />
+                <Link
+                  to="/free-tools"
+                  onClick={() => { setOpenDropdown(null); analytics.navLinkClick("View All Free Tools", "/free-tools", "free_tool"); }}
+                  className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[12px] font-semibold text-primary transition-all hover:bg-primary/10"
+                >
+                  View All Free Tools {"→"}
+                </Link>
               </div>
             )}
           </div>
@@ -329,7 +337,7 @@ export const Navbar = () => {
                   <CollapsibleContent>
                     <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
                       {freeToolItems.map((item) => (
-                        <Link key={item.slug} to={`/tools/${item.slug}/use`} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                        <Link key={item.href} to={item.href} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
                           <item.icon className="h-4 w-4" />
                           {item.label}
                         </Link>

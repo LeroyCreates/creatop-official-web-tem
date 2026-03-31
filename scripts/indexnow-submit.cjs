@@ -6,9 +6,9 @@
  * search engines for instant indexing. Run after every deployment.
  *
  * Usage:
- *   node scripts/indexnow-submit.cjs              # submit all URLs
- *   node scripts/indexnow-submit.cjs --free-tools  # submit only free tool URLs
- *   node scripts/indexnow-submit.cjs --changed URL1 URL2  # submit specific URLs
+ *   node scripts/indexnow-submit.js              # submit all URLs
+ *   node scripts/indexnow-submit.js --free-tools  # submit only free tool URLs
+ *   node scripts/indexnow-submit.js --changed URL1 URL2  # submit specific URLs
  *
  * IndexNow API docs: https://www.indexnow.org/documentation
  */
@@ -61,14 +61,20 @@ function getUrlsToSubmit() {
   }
 
   if (args[0] === "--changed") {
+    // Submit specific paths passed as arguments
     return args.slice(1).map((u) => (u.startsWith("/") ? u : `/${u}`));
   }
 
+  // Default: submit everything
   return [...CORE_URLS, ...FREE_TOOL_URLS];
 }
 
 // ── IndexNow submission ─────────────────────────────────────────────
 
+/**
+ * Submit URLs to a single IndexNow endpoint.
+ * The API accepts up to 10,000 URLs per request.
+ */
 function submitToEndpoint(endpoint, urlList) {
   return new Promise((resolve, reject) => {
     const payload = JSON.stringify({
@@ -125,6 +131,7 @@ function submitToEndpoint(endpoint, urlList) {
   });
 }
 
+// IndexNow-compatible endpoints (Bing, Yandex, Seznam, Naver)
 const ENDPOINTS = [
   "https://api.indexnow.org/indexnow",
   "https://www.bing.com/indexnow",
@@ -147,6 +154,7 @@ async function main() {
   urls.forEach((u) => console.log(`    ${u}`));
   console.log("");
 
+  // Submit to all endpoints in parallel
   const results = await Promise.all(
     ENDPOINTS.map((ep) => submitToEndpoint(ep, urls))
   );
@@ -169,6 +177,7 @@ async function main() {
     `\n  ${success}/${results.length} endpoints accepted the submission.\n`
   );
 
+  // Exit with error if no endpoint accepted
   if (success === 0) {
     process.exit(1);
   }

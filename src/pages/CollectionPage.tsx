@@ -1,4 +1,3 @@
-import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { ContentCard } from "@/components/ContentCard";
@@ -87,8 +86,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
         breadcrumbs={breadcrumbs}
       />
       <div className="min-h-screen bg-background text-foreground">
-        <Navbar />
-        <main className="pb-24 pt-28">
+        <main className="pb-24">
           <section className="relative overflow-hidden">
             <div className={`absolute inset-0 bg-gradient-to-b ${collectionAccent[collection]} pointer-events-none`} />
             <div className="relative container mx-auto px-6 pb-14 pt-4 lg:px-20">

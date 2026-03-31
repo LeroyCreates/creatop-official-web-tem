@@ -1,6 +1,5 @@
 import { Footer } from "@/components/Footer";
 import { MarkdownContent } from "@/components/MarkdownContent";
-import { Navbar } from "@/components/Navbar";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -156,8 +155,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
         }}
       />
       <div className="min-h-screen bg-white text-foreground">
-        <Navbar />
-        <main className="pb-20 pt-28">
+        <main className="pb-20">
           <section className="container mx-auto px-6 lg:px-20">
             <div className="mx-auto max-w-4xl">
               <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">

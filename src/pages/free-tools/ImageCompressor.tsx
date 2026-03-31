@@ -798,7 +798,6 @@ const ImageCompressor = () => {
                     {mode === 'quality' ? 'Quality Mode' : 'File Size Target'}
                   </button>
                 ))}
-
               </div>
             </div>
 
@@ -1161,7 +1160,7 @@ const ImageCompressor = () => {
                             </div>
                             <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-3 text-center badge-saved">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Reduction</p>
-                              <p className="text-sm font-bold stat-number">{-img.compression}%</p>
+                              <p className="text-sm font-bold stat-number">{"-"}{img.compression}%</p>
                             </div>
                           </div>
                         </div>

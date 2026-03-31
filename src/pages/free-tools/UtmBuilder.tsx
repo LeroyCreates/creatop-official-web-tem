@@ -212,7 +212,7 @@ const UtmBuilder = () => {
   const validateUtmParams = useCallback((str: string): { valid: boolean; message?: string } => {
     if (!str) return { valid: true };
     if (str.includes(' ')) return { valid: false, message: 'Spaces not allowed' };
-    if (/[<>"{}|\\^`]/.test(str)) return { valid: false, message: 'Invalid special characters' };
+    if (/[<>\"{}|\\^`]/.test(str)) return { valid: false, message: 'Invalid special characters' };
     return { valid: true };
   }, []);
 

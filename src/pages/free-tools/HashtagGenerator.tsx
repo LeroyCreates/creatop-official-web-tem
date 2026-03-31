@@ -647,7 +647,7 @@ const HashtagGenerator = () => {
         .stagger-3 { animation-delay: 0.15s; }
         .stagger-4 { animation-delay: 0.2s; }
         .stagger-5 { animation-delay: 0.25s; }
-        .group:hover .group-hover\:opacity-100 { opacity: 1 !important; }
+        .group:hover .group-hover\\:opacity-100 { opacity: 1 !important; }
       `}</style>
 
       <div className="max-w-6xl mx-auto space-y-6">

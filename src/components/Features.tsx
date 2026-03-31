@@ -2,8 +2,9 @@ import featureAnalysis from "@/assets/feature-analysis-new.jpg";
 import featureScript from "@/assets/feature-script-new.jpg";
 import featureCheck from "@/assets/feature-check-new.jpg";
 import featureLibrary from "@/assets/feature-library-new.jpg";
-import { BarChart3, FileText, ShieldCheck, FolderOpen } from "lucide-react";
+import { BarChart3, FileText, ShieldCheck, FolderOpen, ArrowRight } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { Link } from "react-router-dom";
 
 const features = [
   {
@@ -14,6 +15,7 @@ const features = [
     description: "Decode any viral video — hooks, structure, engagement — into replicable insights.",
     badge: "Most Popular",
     reverse: false,
+    tryHref: "/tools/video-analyzer/use",
   },
   {
     image: featureScript,
@@ -23,6 +25,7 @@ const features = [
     description: "One click to turn trending content into product-ready scripts with optimized hooks and CTAs.",
     badge: "Time Saver",
     reverse: true,
+    tryHref: "/tools/script-generator/use",
   },
   {
     image: featureCheck,
@@ -32,6 +35,7 @@ const features = [
     description: "Auto-scan for banned words and policy violations before publishing. Stay safe, ship fast.",
     badge: "Risk Guard",
     reverse: false,
+    tryHref: "/tools/banned-words/use",
   },
   {
     image: featureLibrary,
@@ -41,6 +45,7 @@ const features = [
     description: "Save and organize winning creatives into a searchable, team-ready vault.",
     badge: "Team Ready",
     reverse: true,
+    tryHref: "/library",
   },
 ];
 
@@ -88,14 +93,16 @@ function FeatureBlock({ feature, index }: { feature: typeof features[0]; index: 
             <span className="text-sm font-semibold uppercase tracking-[0.15em]">{feature.title}</span>
           </div>
         </div>
-        {feature.badge && (
-          <span className="inline-flex w-fit items-center rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-foreground">
-            {feature.badge}
-          </span>
-        )}
         <p className="text-lg text-muted-foreground leading-relaxed">
           {feature.description}
         </p>
+        <Link
+          to={feature.tryHref}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline transition-colors group"
+        >
+          Try Now
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
     </div>
   );

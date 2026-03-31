@@ -77,7 +77,7 @@ const calculateQualityScore = (username: string): number => {
   if (hasNumbers || hasUnderscores) score -= 0.5;
 
   // Uniqueness check (penalty for common patterns)
-  if (/^\d+$/.test(username) || username.match(/(.){2,}/)) score -= 1;
+  if (/^\d+$/.test(username) || username.match(/(.)\1{2,}/)) score -= 1;
 
   return Math.max(1, Math.min(5, Math.round(score * 10) / 10));
 };

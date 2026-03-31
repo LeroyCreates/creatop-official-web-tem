@@ -2076,6 +2076,22 @@ const ToolWorkspacePage = () => {
           <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8 pb-20 lg:pb-6">
             {showOnboarding && (() => {
               const bannerMap: Record<string, { title: string; body: string }> = {
+                'video-analyzer': {
+                  title: 'Deep Video Analysis',
+                  body: 'Paste a TikTok video URL or upload a file to decode hooks, structure, pacing, and engagement patterns. Get actionable breakdowns you can apply to your next script. Standard analysis costs 20 credits, Deep analysis costs 40 credits.',
+                },
+                'script-generator': {
+                  title: 'AI Script Rewriter',
+                  body: 'Turn any trending video into a product-ready script. Fill in your product details, select a tone, and generate optimized hooks and CTAs in one click. Each generation costs 20 credits.',
+                },
+                'banned-words': {
+                  title: 'Smart Safety Check',
+                  body: 'Paste your script or video URL to auto-scan for banned words, policy violations, and platform-specific content risks before you publish. Each scan costs 8 credits.',
+                },
+                'deep-chat': {
+                  title: 'AI Content Strategist',
+                  body: 'Ask any content strategy question — from hook ideas and script angles to audience targeting and posting cadence. Get answers grounded in TikTok Shop best practices. Each message costs 5 credits.',
+                },
                 'video-download': {
                   title: 'Video Download — Free & Watermark-Free',
                   body: 'Paste any TikTok video URL and your download starts immediately. Up to 5 videos per day, completely free — no account or credits required.',

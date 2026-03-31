@@ -1,10 +1,13 @@
 /**
- * Minimal GIF89a encoder — pure TypeScript, zero dependencies.
+ * Enhanced GIF89a encoder — pure TypeScript, zero dependencies.
  * Produces looping animated GIFs from an array of ImageData frames.
+ * Includes Floyd-Steinberg dithering and cross-frame color palette optimization.
  *
- * Limitations (by design, to keep bundle tiny):
- *   - Max 256 colors per frame (median-cut quantisation)
- *   - No cross-frame optimisation (each frame is full image)
+ * Features:
+ *   - Max 256 colors per frame (median-cut quantization)
+ *   - Floyd-Steinberg dithering for improved color quality
+ *   - Cross-frame palette optimization for consistency
+ *   - No cross-frame optimization overhead (each frame still full image)
  */
 
 /* ────── Colour Quantisation (median-cut) ────── */
@@ -77,6 +80,108 @@ function nearestColor(palette: number[][], r: number, g: number, b: number): num
   return best;
 }
 
+/* ────── Floyd-Steinberg Dithering ────── */
+function floydSteinbergDithering(
+  pixels: Uint8ClampedArray,
+  palette: number[][],
+  width: number,
+  height: number
+): Uint8Array {
+  const indexStream = new Uint8Array(width * height);
+  // Create a working copy of pixel data for dithering
+  const working = new Uint8ClampedArray(pixels);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const r = working[idx];
+      const g = working[idx + 1];
+      const b = working[idx + 2];
+
+      // Find nearest palette color
+      const paletteIdx = nearestColor(palette, r, g, b);
+      indexStream[y * width + x] = paletteIdx;
+
+      // Calculate error
+      const paletteColor = palette[paletteIdx];
+      const errR = r - paletteColor[0];
+      const errG = g - paletteColor[1];
+      const errB = b - paletteColor[2];
+
+      // Distribute error to neighboring pixels using Floyd-Steinberg matrix
+      const distribute = (dx: number, dy: number, weight: number) => {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+          const nidx = (ny * width + nx) * 4;
+          working[nidx] = Math.max(0, Math.min(255, working[nidx] + (errR * weight) / 16));
+          working[nidx + 1] = Math.max(0, Math.min(255, working[nidx + 1] + (errG * weight) / 16));
+          working[nidx + 2] = Math.max(0, Math.min(255, working[nidx + 2] + (errB * weight) / 16));
+        }
+      };
+
+      // Floyd-Steinberg error distribution weights
+      distribute(1, 0, 7);  // right
+      distribute(-1, 1, 3); // left-below
+      distribute(0, 1, 5);  // below
+      distribute(1, 1, 1);  // right-below
+    }
+  }
+
+  return indexStream;
+}
+
+/* ────── Cross-Frame Palette Optimization ────── */
+function computeGlobalPalette(frames: GifFrame[], width: number, height: number): number[][] {
+  const step = Math.max(1, Math.floor(frames.length / 5)); // Sample every Nth frame
+  const samples: Uint8Array[] = [];
+
+  for (let f = 0; f < frames.length; f += step) {
+    const pixels = frames[f].imageData.data;
+    const pixelStep = Math.max(1, Math.floor(pixels.length / 4 / 2000));
+    for (let i = 0; i < pixels.length; i += 4 * pixelStep) {
+      samples.push(new Uint8Array([pixels[i], pixels[i + 1], pixels[i + 2]]));
+    }
+  }
+
+  if (samples.length === 0) {
+    return [[0, 0, 0]];
+  }
+
+  // Use median-cut on combined samples
+  let boxes: ColorBox[] = [buildBox(samples)];
+  const maxColors = 256;
+
+  while (boxes.length < maxColors) {
+    let bestIdx = 0, bestVol = -1;
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (b.colors.length < 2) continue;
+      const vol = (b.rMax - b.rMin + 1) * (b.gMax - b.gMin + 1) * (b.bMax - b.bMin + 1);
+      if (vol > bestVol) { bestVol = vol; bestIdx = i; }
+    }
+    if (bestVol <= 0) break;
+
+    const box = boxes[bestIdx];
+    const rRange = box.rMax - box.rMin;
+    const gRange = box.gMax - box.gMin;
+    const bRange = box.bMax - box.bMin;
+
+    const ch = rRange >= gRange && rRange >= bRange ? 0 : gRange >= bRange ? 1 : 2;
+    box.colors.sort((a, b) => a[ch] - b[ch]);
+
+    const mid = Math.floor(box.colors.length / 2);
+    boxes.splice(bestIdx, 1, buildBox(box.colors.slice(0, mid)), buildBox(box.colors.slice(mid)));
+  }
+
+  return boxes.map(b => {
+    let rSum = 0, gSum = 0, bSum = 0;
+    for (const c of b.colors) { rSum += c[0]; gSum += c[1]; bSum += c[2]; }
+    const n = b.colors.length || 1;
+    return [Math.round(rSum / n), Math.round(gSum / n), Math.round(bSum / n)];
+  });
+}
+
 /* ────── LZW Encoder ────── */
 function lzwEncode(indexStream: Uint8Array, minCodeSize: number): Uint8Array {
   const clearCode = 1 << minCodeSize;
@@ -146,15 +251,30 @@ export interface GifFrame {
   delay: number; // in centiseconds (1/100 s)
 }
 
-export function encodeGif(frames: GifFrame[], width: number, height: number): Blob {
+export interface GifEncodingOptions {
+  dithering?: boolean;
+  globalPalette?: boolean;
+  onProgress?: (progress: number) => void;
+}
+
+export function encodeGif(
+  frames: GifFrame[],
+  width: number,
+  height: number,
+  options: GifEncodingOptions = {}
+): Blob {
   if (frames.length === 0) throw new Error('No frames');
+
+  const dithering = options.dithering !== false; // default true
+  const globalPalette = options.globalPalette !== false; // default true
+  const onProgress = options.onProgress;
 
   const bytes: number[] = [];
 
   // — Header
   bytes.push(0x47, 0x49, 0x46, 0x38, 0x39, 0x61); // "GIF89a"
 
-  // — Logical Screen Descriptor (no global color table — each frame has local)
+  // — Logical Screen Descriptor
   writeU16LE(bytes, width);
   writeU16LE(bytes, height);
   bytes.push(0x70); // packed: no GCT, color res = 8 bits
@@ -169,22 +289,41 @@ export function encodeGif(frames: GifFrame[], width: number, height: number): Bl
   writeU16LE(bytes, 0); // loop count = 0 (infinite)
   bytes.push(0x00); // block terminator
 
-  for (const frame of frames) {
-    // Quantise this frame
-    const palette = medianCut(frame.imageData.data, 256);
+  // Compute global palette once if enabled
+  let globalPaletteData: number[][] | null = null;
+  if (globalPalette) {
+    globalPaletteData = computeGlobalPalette(frames, width, height);
+  }
+
+  for (let frameIdx = 0; frameIdx < frames.length; frameIdx++) {
+    const frame = frames[frameIdx];
+
+    // Determine palette for this frame
+    let palette: number[][];
+    if (globalPaletteData) {
+      palette = [...globalPaletteData];
+    } else {
+      palette = medianCut(frame.imageData.data, 256);
+    }
+
     // Pad palette to power of 2
     const paletteSize = Math.max(4, palette.length); // min 4 for minCodeSize=2
     const paletteBits = Math.ceil(Math.log2(paletteSize));
     const colorTableSize = 1 << paletteBits;
     while (palette.length < colorTableSize) palette.push([0, 0, 0]);
 
-    // Map pixels to indices
-    const pixels = frame.imageData.data;
-    const indexStream = new Uint8Array(width * height);
-    for (let i = 0; i < width * height; i++) {
-      const off = i * 4;
-      indexStream[i] = nearestColor(palette, pixels[off], pixels[off + 1], pixels[off + 2]);
-    }
+    // Map pixels to indices with optional dithering
+    const indexStream = dithering
+      ? floydSteinbergDithering(frame.imageData.data, palette, width, height)
+      : (() => {
+          const indices = new Uint8Array(width * height);
+          const pixels = frame.imageData.data;
+          for (let i = 0; i < width * height; i++) {
+            const off = i * 4;
+            indices[i] = nearestColor(palette, pixels[off], pixels[off + 1], pixels[off + 2]);
+          }
+          return indices;
+        })();
 
     // — Graphic Control Extension
     bytes.push(0x21, 0xf9, 0x04);
@@ -220,6 +359,11 @@ export function encodeGif(frames: GifFrame[], width: number, height: number): Bl
       pos += chunk;
     }
     bytes.push(0x00); // block terminator
+
+    // Report progress
+    if (onProgress) {
+      onProgress(Math.round(((frameIdx + 1) / frames.length) * 100));
+    }
   }
 
   // — Trailer

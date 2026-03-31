@@ -199,614 +199,653 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
       "best time to post on tiktok",
       "tiktok posting schedule",
       "when to post on tiktok",
-      "tiktok engagement time",
-      "optimal posting times tiktok",
-      "tiktok best times by timezone",
-      "maximize tiktok engagement",
+      "tiktok best posting times 2026",
+      "optimal tiktok posting time",
+      "tiktok engagement times",
+      "tiktok algorithm timing",
     ],
-    h1: "Best Time to Post on TikTok for Maximum Engagement",
+    h1: "Best Time to Post on TikTok",
     intro:
-      "Discover the best times to post on TikTok based on your audience's timezone and activity patterns. Data-driven posting schedules to maximize views and engagement.",
+      "Maximize your TikTok engagement with data-driven posting times. Select your timezone to see the optimal times and days to publish your videos.",
     howToSteps: [
-      { name: "Select your timezone", text: "Choose your content creator timezone (or where your main audience is located)." },
-      { name: "Choose content type", text: "Specify your content category (dance, education, comedy, fitness, etc.) for more accurate recommendations." },
-      { name: "View peak engagement times", text: "Review the peak posting times for your niche, sorted by day of week and time of day." },
-      { name: "Schedule your posts", text: "Use TikTok's scheduling feature or third-party tools to post at the optimal times automatically." },
+      { name: "Select your timezone", text: "Choose your local timezone so the posting times are displayed accurately for your region." },
+      { name: "Review the heatmap", text: "Check the weekly heatmap showing high, medium, and low engagement periods for each day." },
+      { name: "Identify peak windows", text: "Note the green (best) time slots — these are when your target audience is most active." },
+      { name: "Schedule your posts", text: "Plan your content calendar around the recommended posting windows for maximum reach." },
     ],
     tips: [
-      { title: "Post 3-5 times per week consistently", text: "Regular posting teaches the algorithm when to expect new content from you, boosting reach." },
-      { title: "Peak hours vary by niche", text: "Fitness creators peak at 6-9am, comedy peaks at 7-9pm. Test to find YOUR audience's best times." },
-      { title: "Test different posting times", text: "Use TikTok Analytics to track which posting times generate the most views and engagement for YOUR audience." },
+      { title: "Test during off-peak hours too", text: "Less competition during off-peak times can sometimes mean more visibility for your content." },
+      { title: "Consider your audience's timezone", text: "If your audience is global, post at times that overlap peak hours in your top 2-3 audience regions." },
+      { title: "Track and adjust", text: "Use TikTok Analytics to compare your results with the recommended times and refine your schedule." },
     ],
     faqs: [
       {
         question: "What is the best time to post on TikTok?",
         answer:
-          "Peak times are typically 6-9am, 12-1pm, and 7-11pm. However, the best time depends on your niche, audience location, and audience demographics.",
+          "The best general times are Tuesday-Thursday between 10 AM-12 PM and 7 PM-9 PM in your local timezone. However, optimal times vary by niche and audience location.",
       },
       {
-        question: "Does posting time really affect TikTok engagement?",
+        question: "Does posting time really affect TikTok views?",
         answer:
-          "Yes, posting when your specific audience is active increases the chances of early engagement, which signals to the algorithm that your content is quality.",
+          "Yes, posting when your audience is most active increases initial engagement, which signals TikTok's algorithm to push your video to more users on the For You page.",
       },
       {
-        question: "Should I post at the same time every day?",
+        question: "How often should I post on TikTok?",
         answer:
-          "Consistency helps, but quality matters more. Post consistently when your audience is active, but prioritize quality over meeting a specific schedule.",
+          "TikTok recommends posting 1-4 times per day. Consistency matters more than frequency — find a sustainable schedule and stick to it.",
       },
     ],
-    relatedTools: ["engagement-calculator", "hashtag-generator", "character-counter"],
-    ctaText: "Automate your entire TikTok posting schedule with Creatop's AI content planner",
-    ctaLink: "/tools/content-planner",
+    relatedTools: ["hashtag-generator", "engagement-calculator", "script-timer"],
+    ctaText: "Create viral TikTok scripts in seconds with Creatop's AI Script Generator",
+    ctaLink: "/tools/script-generator",
   },
 
   "engagement-calculator": {
     slug: "engagement-calculator",
-    title: "Free TikTok Engagement Rate Calculator — Check Video Performance | Creatop",
+    title: "Free TikTok Engagement Rate Calculator — Measure Your Performance | Creatop",
     description:
-      "Calculate your TikTok engagement rate instantly. Enter views and likes to measure video performance and compare against industry benchmarks. Free, instant calculator.",
+      "Calculate your TikTok engagement rate instantly. Enter your views, likes, comments, and shares to benchmark your performance against industry averages. Free calculator.",
     keywords: [
       "tiktok engagement rate calculator",
-      "engagement rate formula tiktok",
-      "how to calculate engagement rate",
-      "tiktok video performance",
-      "engagement benchmark tiktok",
-      "tiktok metrics calculator",
-      "free engagement calculator",
+      "tiktok engagement rate",
+      "calculate engagement rate",
+      "tiktok analytics tool",
+      "social media engagement calculator",
+      "tiktok performance metrics",
+      "influencer engagement rate",
     ],
-    h1: "TikTok Engagement Rate Calculator",
+    h1: "Free TikTok Engagement Rate Calculator",
     intro:
-      "Measure your TikTok video performance. Calculate engagement rate and compare your metrics against industry benchmarks to identify improvement opportunities.",
+      "Measure your TikTok performance with our free engagement rate calculator. Compare your results against industry benchmarks and find areas to improve.",
     howToSteps: [
-      { name: "Enter view count", text: "Input the total number of views your TikTok video received." },
-      { name: "Enter engagement metrics", text: "Add the number of likes, comments, shares, and saves your video got." },
-      { name: "View your engagement rate", text: "The calculator instantly shows your engagement rate as a percentage and compares it to industry averages." },
-      { name: "Analyze the results", text: "Review insights on what's working (high comments = discussion-worthy, shares = viral potential)." },
+      { name: "Enter your metrics", text: "Input your video views, likes, comments, shares, and saves from TikTok Analytics." },
+      { name: "Calculate your rate", text: "Click calculate to instantly see your engagement rate as a percentage." },
+      { name: "Compare to benchmarks", text: "See how your rate stacks up against industry averages for your follower count range." },
+      { name: "Get improvement tips", text: "Review personalized suggestions to boost your engagement rate based on your results." },
     ],
     tips: [
-      { title: "Average TikTok engagement is 5-8%", text: "If you're at 10%+, you're crushing it. Focus on content that drives comments and shares, not just likes." },
-      { title: "Comments signal quality more than likes", text: "Videos with high comment rates get promoted more by the algorithm because comments increase watch time." },
-      { title: "Track engagement trends over time", text: "Compare recent videos to your past content to identify topics and formats that resonate most with your audience." },
+      { title: "Track weekly, not daily", text: "Individual video performance fluctuates. Track your average engagement rate weekly for more meaningful trends." },
+      { title: "Comments matter most", text: "TikTok's algorithm weighs comments heavily. Ask questions in your captions to encourage comment engagement." },
+      { title: "Benchmark by niche", text: "A 3% engagement rate in finance is excellent, while 8% might be average in beauty. Compare within your niche." },
     ],
     faqs: [
       {
-        question: "What is a good engagement rate on TikTok?",
+        question: "What is a good TikTok engagement rate?",
         answer:
-          "A good TikTok engagement rate is 5-8%. Rates above 10% are excellent. Higher engagement rates signal to TikTok's algorithm that your content is resonating.",
+          "A good TikTok engagement rate is 4-6%. Rates above 10% are considered excellent. Engagement rates vary by follower count — smaller accounts typically have higher rates.",
       },
       {
         question: "How is TikTok engagement rate calculated?",
         answer:
-          "Engagement rate = (Likes + Comments + Shares + Saves) / Views x 100. This shows what percentage of viewers interacted with your content.",
+          "TikTok engagement rate = (Likes + Comments + Shares) / Views × 100. Some calculations also include saves and profile visits.",
       },
       {
-        question: "Why does my engagement rate fluctuate?",
+        question: "Why is my engagement rate dropping?",
         answer:
-          "Engagement varies based on content quality, posting time, use of trending sounds, niche saturation, and audience activity. Consistency and quality improve stability.",
+          "Common causes include posting at wrong times, inconsistent content quality, not engaging with comments, or the algorithm testing your content with new audiences.",
       },
     ],
-    relatedTools: ["best-time-to-post", "hashtag-generator", "content-hooks"],
-    ctaText: "Get AI insights on how to improve your TikTok engagement",
-    ctaLink: "/tools/analytics",
-  },
-
-  "trending-sounds": {
-    slug: "trending-sounds",
-    title: "Free TikTok Trending Sounds Finder — Discover Top Audio | Creatop",
-    description:
-      "Find trending TikTok sounds, discover viral audio, and get recommendations by niche. Real-time trending sounds list for fitness, comedy, dance, beauty & more. Free tool.",
-    keywords: [
-      "trending tiktok sounds",
-      "tiktok sounds trending",
-      "viral tiktok sounds",
-      "tiktok audio finder",
-      "top trending sounds on tiktok",
-      "tiktok music trends",
-      "popular tiktok sounds 2026",
-    ],
-    h1: "Find Trending TikTok Sounds & Audio",
-    intro:
-      "Discover the hottest trending sounds on TikTok. Get real-time recommendations filtered by niche, and use trending audio to boost your video visibility and engagement.",
-    howToSteps: [
-      { name: "Select your niche", text: "Choose your content category (dance, fitness, beauty, comedy) to see trending sounds in your niche." },
-      { name: "Browse trending sounds", text: "View a curated list of currently trending TikTok sounds ranked by usage and growth rate." },
-      { name: "Preview the audio", text: "Click to listen to short previews of each trending sound before using it in your video." },
-      { name: "Use in your videos", text: "Click 'Use Sound' to add the trending audio to your TikTok video for instant relevance boost." },
-    ],
-    tips: [
-      { title: "Use trending sounds within 3-7 days of release", text: "Sounds peak in trending power shortly after they go viral. Jump on them quickly for maximum algorithm boost." },
-      { title: "Combine trending sounds with trending visuals", text: "Pair trending audio with trending challenges, filters, or effects for a triple algorithm boost." },
-      { title: "Region-specific sounds matter", text: "Some sounds trend in specific regions. Use location-based sounds for local audience growth." },
-    ],
-    faqs: [
-      {
-        question: "Do trending sounds really increase TikTok engagement?",
-        answer:
-          "Yes, significantly. The TikTok algorithm favors videos using trending sounds because they signal relevance. Trending sound videos get 3-5x more engagement than non-trending audio.",
-      },
-      {
-        question: "Where can I find trending TikTok sounds?",
-        answer:
-          "Use the Discover page, check the For You Page, or use our free tool above. Trending sections update every 6-24 hours based on current usage patterns.",
-      },
-      {
-        question: "Can I use a trending sound that's not in my niche?",
-        answer:
-          "You can, but it's less effective. The TikTok algorithm is more likely to show your video to people interested in your niche if you use on-brand trending sounds.",
-      },
-    ],
-    relatedTools: ["hashtag-generator", "best-time-to-post", "engagement-calculator"],
-    ctaText: "Let AI write hooks that match trending sounds perfectly",
+    relatedTools: ["best-time-to-post", "hashtag-generator", "character-counter"],
+    ctaText: "Boost your engagement with AI-optimized TikTok scripts",
     ctaLink: "/tools/script-generator",
   },
 
-  "caption-ideas": {
-    slug: "caption-ideas",
-    title: "Free TikTok Caption Ideas Generator — Caption Inspiration | Creatop",
+  "script-timer": {
+    slug: "script-timer",
+    title: "Free TikTok Script Timer — Estimate Video Duration from Text | Creatop",
     description:
-      "Get creative TikTok caption ideas for any content type. AI-generated caption templates, hooks, and call-to-actions to boost engagement. Free, instant inspiration.",
+      "Estimate your TikTok video duration from script text. Calculate speaking time based on word count and speaking pace. Perfect for planning 15s, 30s, and 60s videos. Free tool.",
     keywords: [
-      "tiktok caption ideas",
-      "tiktok caption examples",
-      "creative tiktok captions",
-      "tiktok caption generator",
-      "engaging tiktok captions",
-      "tiktok caption templates",
-      "viral tiktok captions",
+      "tiktok script timer",
+      "video script length calculator",
+      "words to video duration",
+      "tiktok video length planner",
+      "script word count timer",
+      "speaking rate calculator",
+      "tiktok script duration",
     ],
-    h1: "TikTok Caption Ideas That Drive Engagement",
+    h1: "Free TikTok Script Timer",
     intro:
-      "Generate hundreds of creative TikTok caption ideas instantly. Get hooks, questions, and CTAs designed to increase engagement, comments, and video shares.",
+      "Plan your TikTok video length perfectly. Paste your script to see estimated duration at different speaking speeds. Ideal for 15-second, 30-second, and 60-second videos.",
     howToSteps: [
-      { name: "Describe your video", text: "Enter what your TikTok video is about (topic, vibe, message)." },
-      { name: "Choose caption style", text: "Select a style: funny, motivational, question-based, storytelling, or CTA-focused." },
-      { name: "Generate ideas", text: "Get 10-20 AI-generated caption options with different angles and engagement hooks." },
-      { name: "Copy and customize", text: "Copy your favorite caption and customize it with hashtags, emojis, or personal touches before posting." },
+      { name: "Paste your script", text: "Copy and paste your TikTok video script or voiceover text into the input field." },
+      { name: "Adjust speaking speed", text: "Select your speaking pace — slow (120 wpm), normal (150 wpm), or fast (180 wpm)." },
+      { name: "Check the duration", text: "See the estimated video duration in seconds and minutes based on your word count and pace." },
+      { name: "Trim or expand", text: "Edit your script to match your target duration — 15s, 30s, or 60s for TikTok." },
     ],
     tips: [
-      { title: "Start with a hook in the first line", text: "The first 1-2 lines are crucial. Start with 'Wait for the end' or a question to stop the scroll." },
-      { title: "Ask questions to drive comments", text: "Questions in captions generate 2-3x more comments. Use 'Would you...?', 'Do you agree...?', 'What would you do...?' formats." },
-      { title: "Use line breaks for readability", text: "Break captions into short lines. Long block text gets ignored. Each line should deliver one idea." },
+      { title: "Write for 30 seconds first", text: "30-second videos have the best average completion rate on TikTok. Start there and adjust." },
+      { title: "Add pause markers", text: "Include natural pause points in your script for emphasis — they add 0.5-1s each but boost retention." },
+      { title: "Read aloud to verify", text: "The timer gives estimates; always do a live read-through for the most accurate timing." },
     ],
     faqs: [
       {
-        question: "What makes a good TikTok caption?",
+        question: "How many words fit in a 30-second TikTok?",
         answer:
-          "A good TikTok caption hooks viewers in the first line, relates to the video, uses strategic line breaks, includes relevant hashtags, and often ends with a question or CTA.",
-      },
-      {
-        question: "How long should TikTok captions be?",
-        answer:
-          "TikTok shows the first ~55 characters before 'More'. Keep your hook under 55 characters and limit total captions to 150 characters for mobile readability.",
-      },
-      {
-        question: "Should I use emojis in TikTok captions?",
-        answer:
-          "Yes, strategic emojis improve readability and engagement. Use 2-4 relevant emojis per caption, but don't overload. Emojis count as 1-2 characters each.",
-      },
-    ],
-    relatedTools: ["character-counter", "content-hooks", "engagement-calculator"],
-    ctaText: "AI-powered captions that convert. Try Creatop's Script Generator",
-    ctaLink: "/tools/script-generator",
-  },
-
-  "content-hooks": {
-    slug: "content-hooks",
-    title: "Free TikTok Content Hooks Generator — Stop the Scroll | Creatop",
-    description:
-      "Generate viral TikTok hooks that stop the scroll. Get proven hook templates for all niches: storytelling, pattern interrupt, curiosity, controversy, proof. Free tool.",
-    keywords: [
-      "tiktok hooks",
-      "viral tiktok hooks",
-      "content hooks tiktok",
-      "hook generator tiktok",
-      "tiktok video hooks",
-      "attention grabbing hooks tiktok",
-      "tiktok opening lines",
-    ],
-    h1: "Viral TikTok Hooks That Stop the Scroll",
-    intro:
-      "Generate proven hooks that stop scrolling and force viewers to watch. Get niche-specific hook templates for storytelling, curiosity, pattern interrupt, and proof-based content.",
-    howToSteps: [
-      { name: "Select your niche", text: "Choose your content category (fitness, education, entertainment, beauty, business) for targeted hooks." },
-      { name: "Choose hook type", text: "Pick a hook strategy: Storytelling, Curiosity, Pattern Interrupt, Controversy, Proof, or Question-based." },
-      { name: "Get hook variations", text: "Receive 5-10 unique hook variations ready to use as your TikTok video opening lines." },
-      { name: "Test and optimize", text: "Use different hooks across videos and track which ones get the most watch time and completion rate." },
-    ],
-    tips: [
-      { title: "First 3 seconds are critical", text: "TikTok's algorithm tracks if viewers watch past 3 seconds. A strong hook determines everything." },
-      { title: "Use visual pattern interrupts", text: "Don't just use words. Pair your hook with a surprising visual, quick cut, or bold text to stop the scroll." },
-      { title: "Test hooks with A/B testing", text: "Create the same video with different hooks. TikTok Analytics will show you which hooks work best for your audience." },
-    ],
-    faqs: [
-      {
-        question: "What makes a TikTok hook work?",
-        answer:
-          "Effective hooks create curiosity, emotional connection, or pattern interrupt within the first second. They make viewers think 'I need to see what happens next.'",
-      },
-      {
-        question: "What are the best TikTok hook types?",
-        answer:
-          "The top hooks are: Curiosity (hidden information), Controversy (polarizing), Proof (before/after), Story (narrative), Question (engagement), and Relatable (validation).",
-      },
-      {
-        question: "Can I use the same hook for multiple videos?",
-        answer:
-          "You can repeat successful hooks, but vary them slightly. Overusing identical openings may reduce performance as viewers recognize the pattern.",
-      },
-    ],
-    relatedTools: ["caption-ideas", "trending-sounds", "engagement-calculator"],
-    ctaText: "Automate hook creation and get AI scripts. Try Creatop's Script Generator",
-    ctaLink: "/tools/script-generator",
-  },
-
-  "bio-generator": {
-    slug: "bio-generator",
-    title: "Free TikTok Bio Generator — Optimal Bio Ideas | Creatop",
-    description:
-      "Create attention-grabbing TikTok bios that convert. Get bio templates, link optimization tips, and CTA ideas. Free generator with instant results.",
-    keywords: [
-      "tiktok bio generator",
-      "tiktok bio ideas",
-      "tiktok about me ideas",
-      "engaging tiktok bios",
-      "tiktok bio template",
-      "professional tiktok bio",
-      "best tiktok bios",
-    ],
-    h1: "Optimize Your TikTok Bio for Maximum Impact",
-    intro:
-      "Craft a compelling TikTok bio that converts followers into fans. Get proven bio templates, emoji combinations, and call-to-action strategies to maximize profile clicks.",
-    howToSteps: [
-      { name: "Describe yourself/brand", text: "Enter your name, niche, unique value proposition, or what makes you interesting." },
-      { name: "Choose a bio style", text: "Select from styles: Niche Authority, Funny, Personal Brand, Business, Motivational, or Minimalist." },
-      { name: "Get bio variations", text: "Receive 5-10 unique bio options with strategic emoji placement and CTA language." },
-      { name: "Add link and optimize", text: "Choose the best bio, add your Linktree or website link, and enable notifications in your profile." },
-    ],
-    tips: [
-      { title: "Lead with your niche", text: "Users should instantly know what you create. Start with 'Fitness Coach', 'Comedy Creator', or 'Business Tips' rather than vague descriptions." },
-      { title: "Use 1-2 strategic emojis", text: "Emojis break up text and add personality. Use them to reinforce your niche (dumbbell = fitness, camera = content creator)." },
-      { title: "Add a clear CTA", text: "End with 'Link below' or 'Check my latest video' to direct bio visitors to your website or Linktree." },
-    ],
-    faqs: [
-      {
-        question: "What should I put in my TikTok bio?",
-        answer:
-          "Include: (1) Your niche/role, (2) What you offer, (3) A unique hook or personality trait, (4) A CTA (Link in bio), and (5) 1-2 emojis for visual interest.",
-      },
-      {
-        question: "What is the character limit for TikTok bios?",
-        answer:
-          "TikTok bios have an 80-character limit for the name field. Make every character count. Keep it short, specific, and keyword-rich for searchability.",
-      },
-      {
-        question: "How do I link an external website to my TikTok bio?",
-        answer:
-          "Add your link in the Website field in your TikTok profile settings. Users with 10k+ followers can add direct links. Everyone else should use Linktree or similar services.",
-      },
-    ],
-    relatedTools: ["username-generator", "engagement-calculator", "caption-ideas"],
-    ctaText: "Create a full conversion-optimized TikTok profile with Creatop",
-    ctaLink: "/tools",
-  },
-
-  "video-ideas": {
-    slug: "video-ideas",
-    title: "Free TikTok Video Ideas Generator — Content Ideas by Niche | Creatop",
-    description:
-      "Generate 100+ TikTok video ideas for your niche instantly. Get proven content formats, trending angles, and posting strategies. Free video idea generator.",
-    keywords: [
-      "tiktok video ideas",
-      "tiktok content ideas",
-      "what to post on tiktok",
-      "tiktok video ideas by niche",
-      "viral tiktok video ideas",
-      "tiktok content generator",
-      "tiktok video formats",
-    ],
-    h1: "Unlimited TikTok Video Ideas for Your Niche",
-    intro:
-      "Never run out of TikTok content ideas. Generate fresh video concepts, formats, and angles tailored to your specific niche and audience.",
-    howToSteps: [
-      { name: "Select your niche", text: "Choose your content category (fitness, cooking, business, education, entertainment, beauty)." },
-      { name: "Pick content type", text: "Select formats: Tutorial, Transformation, Challenge, Storytime, Reaction, Duet, or Trending Sound." },
-      { name: "Generate ideas", text: "Receive 10-20 specific, actionable video ideas with hook suggestions and optimal video length." },
-      { name: "Plan and shoot", text: "Pick your favorite ideas, plan shooting days, and create a content calendar for consistent posting." },
-    ],
-    tips: [
-      { title: "Mix content types", text: "Don't post the same format every day. Alternate between tutorials, stories, trends, and challenges to keep content fresh." },
-      { title: "Plan 2-4 weeks ahead", text: "Batch-shoot content to maintain consistency during busy periods. Pre-planning reduces burnout and improves posting frequency." },
-      { title: "Analyze what works", text: "Track which video ideas generate the most watch time, engagement, and shares. Double down on winning formats." },
-    ],
-    faqs: [
-      {
-        question: "What types of TikTok videos go viral?",
-        answer:
-          "Viral content usually combines: trending sounds/effects, relatability, emotional hook, niche relevance, and early engagement. Tutorial and transformation videos have strong viral potential.",
-      },
-      {
-        question: "How often should I post TikTok videos?",
-        answer:
-          "Post 3-5 times per week minimum for algorithm favor. Daily posting is ideal for growth. Consistency matters more than frequency—stick to a schedule you can maintain.",
+          "At a normal speaking pace (150 words/min), about 75 words fit in 30 seconds. For faster-paced TikTok content (180 words/min), you can fit around 90 words.",
       },
       {
         question: "What is the ideal TikTok video length?",
         answer:
-          "Sweet spot is 21-34 seconds. Short videos (15-21 sec) work for trends, medium videos (21-60 sec) for tutorials, long videos (60+ sec) for stories. Longer watch time = better algorithm boost.",
+          "For TikTok Shop product videos, 30-60 seconds performs best. For organic content, videos between 21-34 seconds tend to get the highest completion rates.",
+      },
+      {
+        question: "How do I time my TikTok script?",
+        answer:
+          "Paste your script into our timer tool to get instant duration estimates. Adjust speaking speed between slow (120 wpm) and fast (180 wpm) to match your style.",
       },
     ],
-    relatedTools: ["trending-sounds", "content-hooks", "caption-ideas"],
-    ctaText: "Generate full TikTok scripts that match your video ideas",
+    relatedTools: ["character-counter", "best-time-to-post", "banned-words-checker"],
+    ctaText: "Let AI write perfectly-timed TikTok scripts for you",
     ctaLink: "/tools/script-generator",
-  },
-
-  "collaboration-finder": {
-    slug: "collaboration-finder",
-    title: "Free TikTok Collaboration Finder — Find Creator Partners | Creatop",
-    description:
-      "Find TikTok creators to collaborate with in your niche. Filter by follower count, engagement rate, and location. Free collaboration discovery tool.",
-    keywords: [
-      "tiktok collaboration",
-      "find tiktok creators",
-      "tiktok duet",
-      "tiktok stitch",
-      "collab finder tiktok",
-      "partnership finder tiktok",
-      "find collaborators tiktok",
-    ],
-    h1: "Find TikTok Creators to Collaborate With",
-    intro:
-      "Discover and connect with TikTok creators in your niche for duets, stitches, and collaborations. Filter by follower size and engagement to find the perfect creator partner.",
-    howToSteps: [
-      { name: "Enter your niche", text: "Select your content niche to find creators in the same space." },
-      { name: "Filter by size", text: "Choose creator tiers: Micro (10k-100k), Mid-tier (100k-1M), or Macro (1M+) followers." },
-      { name: "Browse profiles", text: "See creator profiles with bio, engagement rate, and recent video performance." },
-      { name: "Reach out", text: "DM or tag creators you want to collaborate with. Mention specific video ideas for collab potential." },
-    ],
-    tips: [
-      { title: "Collaborate with similar-sized creators", text: "Partner with creators 50% smaller to 2x your size for balanced growth. Avoid huge gaps in follower counts." },
-      { title: "Use duets and stitches", text: "Duet/stitch existing creator content for easy collaboration. It's lower friction and often leads to mutual growth." },
-      { title: "Create value in collabs", text: "Choose partners whose audiences will benefit from your content. Quality collaborations beat any audience size." },
-    ],
-    faqs: [
-      {
-        question: "How do I collaborate on TikTok?",
-        answer:
-          "Use Duet (record alongside), Stitch (react to), or film together. Duets/Stitches with complementary creators expand reach to both audiences.",
-      },
-      {
-        question: "What creator size should I collaborate with?",
-        answer:
-          "Best results: partner with creators 50% of your size to 2x your size. Micro to Mid-tier creators typically see fastest mutual growth from collabs.",
-      },
-      {
-        question: "How do I ask a creator to collaborate?",
-        answer:
-          "DM them with a specific collab idea, mention why your audiences complement each other, and keep it casual. Many creators are open to collaboration for mutual growth.",
-      },
-    ],
-    relatedTools: ["engagement-calculator", "video-ideas", "caption-ideas"],
-    ctaText: "Manage all your TikTok collaborations from Creatop",
-    ctaLink: "/tools",
-  },
-
-  "analytics-summary": {
-    slug: "analytics-summary",
-    title: "Free TikTok Analytics Summary — Track Your Growth | Creatop",
-    description:
-      "Track your TikTok channel growth, video performance, and audience insights. Free analytics summary tool with trending metrics and improvement recommendations.",
-    keywords: [
-      "tiktok analytics",
-      "tiktok insights",
-      "track tiktok growth",
-      "tiktok video analytics",
-      "tiktok channel insights",
-      "tiktok metrics tracker",
-      "tiktok performance analytics",
-    ],
-    h1: "TikTok Analytics & Performance Tracking",
-    intro:
-      "Monitor your TikTok channel growth, analyze video performance, and understand your audience. Track key metrics and identify content trends that drive engagement.",
-    howToSteps: [
-      { name: "Connect your TikTok", text: "Link your TikTok account (1000+ followers unlocks full analytics)." },
-      { name: "View key metrics", text: "See total views, followers, engagement rate, top videos, and audience demographics." },
-      { name: "Analyze content", text: "Identify which videos, sounds, and posting times generate the most engagement." },
-      { name: "Get recommendations", text: "Receive AI-powered insights on how to improve your content strategy and channel growth." },
-    ],
-    tips: [
-      { title: "Check analytics weekly", text: "Weekly reviews help you identify trends quickly and adapt your strategy before losing momentum." },
-      { title: "Focus on watch time", text: "TikTok prioritizes watch time over views. Videos with higher average completion rates get better algorithm promotion." },
-      { title: "Track audience retention", text: "Use analytics to see if viewers drop off at specific points in your videos. Shorter hooks and stronger pacing fix this." },
-    ],
-    faqs: [
-      {
-        question: "When does TikTok show full analytics?",
-        answer:
-          "TikTok shows basic analytics at 1,000 followers and limited analytics before that. Full analytics (including all metrics) unlock at 1,000+ followers.",
-      },
-      {
-        question: "What TikTok metrics matter most?",
-        answer:
-          "Priority metrics: (1) Watch time, (2) Engagement rate, (3) Click-through rate on profile, (4) Follower growth rate. Focus on these to grow algorithmically.",
-      },
-      {
-        question: "How often should I check my TikTok analytics?",
-        answer:
-          "Check daily to track trends, weekly to adjust strategy. Obsessive daily checking isn't necessary, but weekly insights help you refine content direction.",
-      },
-    ],
-    relatedTools: ["engagement-calculator", "best-time-to-post", "video-ideas"],
-    ctaText: "Get AI-powered analytics and growth strategies with Creatop Pro",
-    ctaLink: "/tools/analytics",
-  },
-
-  "audio-text-sync": {
-    slug: "audio-text-sync",
-    title: "Free TikTok Audio-to-Text Sync — Auto Caption Videos | Creatop",
-    description:
-      "Auto-sync captions to audio for TikTok videos. Generate keyword-driven text overlays that match your audio perfectly. Free caption sync tool for creators.",
-    keywords: [
-      "tiktok auto captions",
-      "tiktok caption sync",
-      "auto subtitle generator",
-      "tiktok text overlay",
-      "caption maker tiktok",
-      "auto caption tool",
-      "tiktok subtitle generator",
-    ],
-    h1: "Auto-Sync Captions to TikTok Audio",
-    intro:
-      "Automatically generate and sync text overlays to your TikTok video audio. Captions increase engagement, watch time, and accessibility while matching your audio perfectly.",
-    howToSteps: [
-      { name: "Upload your video", text: "Upload your TikTok video or raw video file." },
-      { name: "AI transcribes audio", text: "Our AI automatically transcribes your video's audio into text." },
-      { name: "Review & customize", text: "Edit transcript, add keywords, change font style, colors, and animation." },
-      { name: "Export and post", text: "Download the captioned video and post directly to TikTok for maximum engagement." },
-    ],
-    tips: [
-      { title: "Captions boost watch time by 30%", text: "Videos with captions get significantly higher completion rates. Mobile viewers often watch without sound." },
-      { title: "Use custom font styling", text: "Make text pop with bold colors, emojis, and animated text. Visual interest keeps viewers watching longer." },
-      { title: "Emphasize key words", text: "Make important keywords bigger, bolder, or in a different color to emphasize your message." },
-    ],
-    faqs: [
-      {
-        question: "Do captions really help TikTok engagement?",
-        answer:
-          "Yes. Captions increase watch time by 30% because many viewers watch without sound. Plus, captions improve accessibility and help the algorithm index video content.",
-      },
-      {
-        question: "Does TikTok auto-caption videos?",
-        answer:
-          "TikTok has auto-captions, but they're basic. Using our tool gives you styled, keyword-optimized captions that increase engagement more than standard auto-captions.",
-      },
-      {
-        question: "Can I edit the auto-generated captions?",
-        answer:
-          "Yes, fully. Edit transcripts, add custom fonts, change colors, adjust timing, and add animated effects. Customize captions to match your brand.",
-      },
-    ],
-    relatedTools: ["character-counter", "caption-ideas", "engagement-calculator"],
-    ctaText: "Automate caption generation with Creatop's video editor",
-    ctaLink: "/tools/video-editor",
-  },
-
-  "banned-words-checker": {
-    slug: "banned-words-checker",
-    title: "Free TikTok Banned Words Checker — Content Safety Tool | Creatop",
-    description:
-      "Check your TikTok caption for banned words, shadowban triggers, and community guideline violations. Avoid account issues with this free content safety checker.",
-    keywords: [
-      "tiktok banned words",
-      "tiktok shadowban",
-      "banned words on tiktok",
-      "tiktok community guidelines",
-      "tiktok caption checker",
-      "avoid shadowban tiktok",
-      "tiktok content policy",
-    ],
-    h1: "Avoid TikTok Shadowbans & Violations",
-    intro:
-      "Check your TikTok captions, hashtags, and content for banned words and shadowban triggers. Stay compliant with TikTok's community guidelines and protect your account.",
-    howToSteps: [
-      { name: "Paste your caption", text: "Enter your TikTok caption, hashtags, and any text from your video." },
-      { name: "Scan for issues", text: "Our AI scans for banned words, suspicious patterns, and guideline violations." },
-      { name: "Review findings", text: "See flagged words/phrases with explanations of why they might trigger shadowbans." },
-      { name: "Edit and resubmit", text: "Edit your caption to remove problematic content, then recheck before posting to TikTok." },
-    ],
-    tips: [
-      { title: "Avoid generic banned words", text: "Common words like some pharmaceutical terms, financial fraud words, and certain political language can trigger shadowbans." },
-      { title: "Spacing and misspelling backfire", text: "Trying to evade filters with 'b a d w o r d' or 'badd w0rd' is detected by AI. It can trigger shadowbans faster." },
-      { title: "Over-selling can shadowban", text: "Too many links, excessive hashtags (#50+), or hard-selling language flags accounts. Keep it natural and authentic." },
-    ],
-    faqs: [
-      {
-        question: "What words get you shadowbanned on TikTok?",
-        answer:
-          "TikTok doesn't publish a list, but excessive use of: drugs/alcohol, sexual content, violence, hate speech, self-harm, medical misinformation, and extreme politics can trigger suppression.",
-      },
-      {
-        question: "Can you recover from a TikTok shadowban?",
-        answer:
-          "Yes. Stop posting flagged content, wait 2-4 weeks, and focus on quality content that follows guidelines. Shadowbans typically lift after behavior changes.",
-      },
-      {
-        question: "How do I know if I'm shadowbanned?",
-        answer:
-          "Signs: sudden engagement drop, videos not appearing in FYP, followers can't find you in search, views plateau at low numbers. Use this tool before posting to prevent shadowbans.",
-      },
-    ],
-    relatedTools: ["caption-ideas", "character-counter", "analytics-summary"],
-    ctaText: "Protect your account with Creatop's content compliance tools",
-    ctaLink: "/tools",
   },
 
   "utm-builder": {
     slug: "utm-builder",
-    title: "Free UTM Parameter Builder — Track TikTok Links | Creatop",
+    title: "Free UTM Link Builder — Track TikTok Campaign Performance | Creatop",
     description:
-      "Build UTM parameters to track TikTok traffic to your website. Create trackable links, measure campaign ROI, and understand which videos drive sales. Free UTM builder.",
+      "Build UTM tracking links for TikTok campaigns. Generate properly formatted UTM parameters for source, medium, campaign, and content. Free UTM builder with templates.",
     keywords: [
-      "utm parameter builder",
-      "utm tracking",
-      "google analytics utm",
-      "tiktok link tracking",
-      "track tiktok traffic",
-      "utm campaign builder",
-      "utm parameter generator",
+      "utm builder",
+      "utm link generator",
+      "tiktok utm tracking",
+      "campaign url builder",
+      "utm parameters generator",
+      "google analytics utm builder",
+      "tiktok shop tracking links",
     ],
-    h1: "Track TikTok Traffic with UTM Parameters",
+    h1: "Free UTM Link Builder for TikTok",
     intro:
-      "Generate trackable UTM links for TikTok to measure which videos, creators, and campaigns drive website traffic and conversions. Understand your TikTok ROI.",
+      "Create UTM tracking links to measure your TikTok campaign performance in Google Analytics. Pre-built templates for TikTok Shop, ads, and organic content.",
     howToSteps: [
-      { name: "Enter website URL", text: "Input your website or landing page URL." },
-      { name: "Add UTM parameters", text: "Fill in source (tiktok), medium (social), and campaign name." },
-      { name: "Generate link", text: "Our tool creates a tracking-enabled URL with all parameters." },
-      { name: "Paste in TikTok", text: "Add the UTM link to your TikTok bio or link in captions. Track clicks in Google Analytics." },
+      { name: "Enter your URL", text: "Paste the destination URL you want to track (your website, landing page, or product link)." },
+      { name: "Fill UTM parameters", text: "Set the source (tiktok), medium (social/paid), campaign name, and optional content identifier." },
+      { name: "Use a template", text: "Or choose from pre-built templates for TikTok Shop, TikTok Ads, or organic bio links." },
+      { name: "Copy the tagged URL", text: "Copy the generated UTM link and use it in your TikTok bio, product links, or ad campaigns." },
     ],
     tips: [
-      { title: "Use consistent naming", text: "Name campaigns consistently (e.g., tiktok_aug_fitness_challenge) so your analytics stay organized and comparable." },
-      { title: "Track source = tiktok", text: "Always set source as 'tiktok' so you can see TikTok-specific traffic in Google Analytics. Helps you measure ROI by platform." },
-      { title: "Test multiple landing pages", text: "Create different UTM links for different videos/audiences pointing to different landing pages. Track what converts best.",
-      },
+      { title: "Use consistent naming", text: "Stick to lowercase and hyphens (e.g., 'spring-sale-2026') so your analytics data stays clean and easy to filter." },
+      { title: "Shorten for bio links", text: "UTM links are long. Use a URL shortener like Bitly for TikTok bio links to keep them clean." },
+      { title: "Tag every campaign", text: "Even organic TikTok bio links should have UTM tags so you can measure their traffic contribution." },
     ],
     faqs: [
       {
         question: "What are UTM parameters?",
         answer:
-          "UTM parameters are tags added to URLs that let Google Analytics track traffic source, medium, campaign, content, and keywords. Useful for measuring which TikTok videos drive sales.",
+          "UTM parameters are tags added to URLs that help track where your traffic comes from. They include source (tiktok), medium (social), campaign name, and content identifier.",
+      },
+      {
+        question: "How do I track TikTok Shop sales with UTM?",
+        answer:
+          "Add UTM parameters to your TikTok bio link or product URLs. Set source=tiktok, medium=social, and campaign=your-campaign-name to track conversions in Google Analytics.",
       },
       {
         question: "Do UTM links work on TikTok?",
         answer:
-          "Yes. Use them in your bio, pinned comment, or caption links. TikTok will count clicks to your link in analytics. Track these in Google Analytics to measure ROI.",
-      },
-      {
-        question: "How do I see UTM data in Google Analytics?",
-        answer:
-          "Go to Reports > Traffic Sources > UTM Parameters in GA. Filter by source (tiktok) to see traffic driven by your TikTok marketing efforts.",
+          "Yes, UTM links work in TikTok bios, TikTok Shop product links, and ad campaign URLs. They help you track which content drives the most traffic and sales.",
       },
     ],
-    relatedTools: ["engagement-calculator", "best-time-to-post", "analytics-summary"],
-    ctaText: "Automate TikTok campaign tracking with Creatop",
-    ctaLink: "/tools/analytics",
+    relatedTools: ["engagement-calculator", "best-time-to-post", "hashtag-generator"],
+    ctaText: "Analyze your TikTok ad performance with Creatop's Video Analyzer",
+    ctaLink: "/tools/video-analyzer",
+  },
+
+  "banned-words-checker": {
+    slug: "banned-words-checker",
+    title: "Free TikTok Banned Words Checker — Avoid Shadowbans | Creatop",
+    description:
+      "Check if your TikTok caption or script contains banned or restricted words that could trigger shadowban or content suppression. Free instant checker, no signup.",
+    keywords: [
+      "tiktok banned words checker",
+      "tiktok shadowban checker",
+      "tiktok restricted words",
+      "tiktok content moderation",
+      "avoid tiktok shadowban",
+      "tiktok banned words list",
+      "tiktok shop banned words",
+    ],
+    h1: "Free TikTok Banned Words Checker",
+    intro:
+      "Scan your TikTok scripts and captions for words that could trigger content suppression or shadowban. Protect your reach before you post.",
+    howToSteps: [
+      { name: "Paste your content", text: "Copy your TikTok caption, script, or product description into the checker." },
+      { name: "Run the scan", text: "Click scan to check your text against our database of TikTok banned and restricted words." },
+      { name: "Review flagged words", text: "See highlighted words that may trigger content suppression, with risk level indicators." },
+      { name: "Replace and recheck", text: "Swap flagged words with safe alternatives and run the scan again until your content is clean." },
+    ],
+    tips: [
+      { title: "Check before every post", text: "TikTok's restricted word list changes frequently. Always scan your content before publishing." },
+      { title: "Watch out for TikTok Shop terms", text: "Words like 'cure', 'guarantee', and medical claims are especially risky for TikTok Shop content." },
+      { title: "Use creative spelling carefully", text: "While creators use 'unalive' or 'seggs', TikTok's AI is getting better at catching workarounds." },
+    ],
+    faqs: [
+      {
+        question: "What words are banned on TikTok?",
+        answer:
+          "TikTok restricts words related to violence, drugs, explicit content, and certain health claims. For TikTok Shop, additional commercial terms like 'miracle cure' or 'guaranteed results' are flagged.",
+      },
+      {
+        question: "How do I know if I'm shadowbanned on TikTok?",
+        answer:
+          "Signs of a shadowban include sudden drops in views, your videos not appearing in hashtag searches, and the For You page not showing your content. Our checker helps prevent this.",
+      },
+      {
+        question: "Can banned words affect TikTok Shop listings?",
+        answer:
+          "Yes, TikTok Shop has stricter content policies. Using banned words in product descriptions or live streams can result in listing removal or account penalties.",
+      },
+    ],
+    relatedTools: ["character-counter", "script-timer", "hashtag-generator"],
+    ctaText: "Get AI scripts pre-checked for TikTok compliance with Creatop",
+    ctaLink: "/tools/script-generator",
+  },
+
+  "thumbnail-maker": {
+    slug: "thumbnail-maker",
+    title: "Free TikTok Thumbnail Maker — Create Eye-Catching Video Covers | Creatop",
+    description:
+      "Create professional TikTok video thumbnails with text overlays, filters, and effects. No design skills needed. Export in perfect TikTok dimensions. Free online tool.",
+    keywords: [
+      "tiktok thumbnail maker",
+      "tiktok video cover creator",
+      "tiktok thumbnail generator",
+      "create tiktok thumbnail",
+      "video thumbnail maker free",
+      "tiktok cover image editor",
+      "social media thumbnail creator",
+    ],
+    h1: "Free TikTok Thumbnail Maker",
+    intro:
+      "Design scroll-stopping TikTok video covers in seconds. Add text, adjust brightness, apply blur effects, and export at perfect dimensions — no design skills required.",
+    howToSteps: [
+      { name: "Upload your image", text: "Upload a video frame or image that you want to use as your TikTok thumbnail." },
+      { name: "Add text overlays", text: "Add up to 3 text layers with customizable fonts, colors, and stroke effects." },
+      { name: "Apply effects", text: "Adjust brightness, contrast, blur, and other visual effects to make your thumbnail pop." },
+      { name: "Export and use", text: "Download your thumbnail at 1080x1920 resolution, ready to set as your TikTok video cover." },
+    ],
+    tips: [
+      { title: "Use contrasting text colors", text: "White text with a dark stroke (or vice versa) is readable on any background. Avoid subtle color combinations." },
+      { title: "Keep text minimal", text: "3-5 words maximum on a thumbnail. It needs to be readable at tiny sizes in the TikTok grid view." },
+      { title: "Show emotion or action", text: "Thumbnails with faces showing strong emotions or mid-action shots get significantly higher click rates." },
+    ],
+    faqs: [
+      {
+        question: "What size should a TikTok thumbnail be?",
+        answer:
+          "TikTok thumbnails should be 1080x1920 pixels (9:16 aspect ratio). Our tool automatically outputs in this dimension for optimal display on the platform.",
+      },
+      {
+        question: "Can I add text to my TikTok thumbnail?",
+        answer:
+          "Yes, our tool supports multiple text layers with customizable fonts, colors, stroke outlines, and shadow effects. Add up to 3 text layers to create compelling covers.",
+      },
+      {
+        question: "Do TikTok thumbnails affect views?",
+        answer:
+          "Yes, custom thumbnails can increase click-through rates on your profile page. Videos with clear, text-enhanced thumbnails get more intentional views from profile visitors.",
+      },
+    ],
+    relatedTools: ["background-remover", "image-compressor", "color-palette-generator"],
+    ctaText: "Create complete TikTok content with AI — scripts, thumbnails, and more",
+    ctaLink: "/tools",
+  },
+
+  "background-remover": {
+    slug: "background-remover",
+    title: "Free AI Background Remover — Remove Image Backgrounds Instantly | Creatop",
+    description:
+      "Remove image backgrounds with AI in one click. No signup needed. Supports transparent, white, or custom color backgrounds. Perfect for TikTok Shop product photos. Free tool.",
+    keywords: [
+      "background remover",
+      "remove image background",
+      "ai background remover free",
+      "transparent background maker",
+      "product photo background remover",
+      "remove background online",
+      "tiktok shop product image editor",
+    ],
+    h1: "Free AI Background Remover",
+    intro:
+      "Remove image backgrounds instantly with AI. Perfect for TikTok Shop product photos, profile pictures, and social media content. One click, no signup, runs entirely in your browser.",
+    howToSteps: [
+      { name: "Upload your image", text: "Drag and drop or click to upload a PNG, JPEG, or WebP image (up to 4096x4096 pixels)." },
+      { name: "Wait for AI processing", text: "The ONNX neural network runs in your browser to detect and separate the subject from the background." },
+      { name: "Choose a background", text: "Select transparent, white, or a custom color as your new background." },
+      { name: "Download the result", text: "Save your image with the new background as a high-quality PNG file." },
+    ],
+    tips: [
+      { title: "Use high-contrast images", text: "Photos where the subject clearly contrasts with the background produce the cleanest cutouts." },
+      { title: "Perfect for product photos", text: "TikTok Shop requires clean white backgrounds. Remove the original background and set it to white in one step." },
+      { title: "Batch process in sequence", text: "Process multiple product photos one after another — the AI model stays loaded in memory for faster results." },
+    ],
+    faqs: [
+      {
+        question: "How does the AI background remover work?",
+        answer:
+          "Our tool uses an ONNX neural network that runs directly in your browser. It analyzes the image, detects the subject, and removes the background — all without uploading to any server.",
+      },
+      {
+        question: "Is my image data safe?",
+        answer:
+          "Yes, all processing happens locally in your browser. Your images are never uploaded to our servers, ensuring complete privacy and data security.",
+      },
+      {
+        question: "What image formats are supported?",
+        answer:
+          "The tool supports PNG, JPEG, and WebP images. Output is in PNG format to support transparent backgrounds. Maximum recommended size is 4096x4096 pixels.",
+      },
+    ],
+    relatedTools: ["image-compressor", "watermark-remover", "thumbnail-maker"],
+    ctaText: "Create professional TikTok Shop product content with Creatop's AI tools",
+    ctaLink: "/tools",
+  },
+
+  "image-compressor": {
+    slug: "image-compressor",
+    title: "Free Image Compressor — Reduce File Size Without Quality Loss | Creatop",
+    description:
+      "Compress images up to 90% smaller with minimal quality loss. Supports JPEG, PNG, WebP. Batch compression with EXIF auto-correction. Free online tool, no signup.",
+    keywords: [
+      "image compressor",
+      "compress image online",
+      "reduce image file size",
+      "image optimizer free",
+      "jpeg compressor",
+      "png compressor",
+      "bulk image compression",
+    ],
+    h1: "Free Image Compressor",
+    intro:
+      "Compress your images up to 90% smaller without visible quality loss. Perfect for optimizing TikTok Shop product images, social media posts, and web content.",
+    howToSteps: [
+      { name: "Upload images", text: "Drag and drop one or multiple images (JPEG, PNG, WebP) into the compressor." },
+      { name: "Adjust quality", text: "Use the quality slider to balance file size and image quality. Default setting works well for most use cases." },
+      { name: "Preview results", text: "Compare the original and compressed images side by side to verify the quality is acceptable." },
+      { name: "Download compressed files", text: "Save individual images or download all compressed files at once." },
+    ],
+    tips: [
+      { title: "80% quality is the sweet spot", text: "For JPEG images, 80% quality typically reduces file size by 60-70% with virtually no visible difference." },
+      { title: "Use WebP for web", text: "WebP format offers 25-35% better compression than JPEG at the same quality. Great for website images." },
+      { title: "Compress before uploading", text: "Always compress product images before uploading to TikTok Shop — faster loading means better buyer experience." },
+    ],
+    faqs: [
+      {
+        question: "How much can I compress an image?",
+        answer:
+          "Most images can be compressed 60-90% smaller with no visible quality loss. Our tool uses smart compression that preserves visual quality while dramatically reducing file size.",
+      },
+      {
+        question: "Does compression affect image quality?",
+        answer:
+          "Our tool uses advanced algorithms to minimize quality loss. At the default setting, most people cannot tell the difference between the original and compressed image.",
+      },
+      {
+        question: "Can I compress multiple images at once?",
+        answer:
+          "Yes, our batch compression feature lets you compress multiple images simultaneously. Each image is processed in a Web Worker thread for optimal performance.",
+      },
+    ],
+    relatedTools: ["background-remover", "thumbnail-maker", "watermark-remover"],
+    ctaText: "Optimize your entire TikTok content workflow with Creatop",
+    ctaLink: "/tools",
+  },
+
+  "watermark-remover": {
+    slug: "watermark-remover",
+    title: "Free Watermark Remover — Remove Watermarks from Images Online | Creatop",
+    description:
+      "Remove watermarks from images using AI-powered inpainting. Select watermark area with brush or rectangle tool. Multi-pass processing for clean results. Free tool.",
+    keywords: [
+      "watermark remover",
+      "remove watermark from image",
+      "watermark remover online free",
+      "photo watermark remover",
+      "image watermark eraser",
+      "inpainting tool",
+      "remove text from image",
+    ],
+    h1: "Free Watermark Remover",
+    intro:
+      "Remove watermarks from images with advanced multi-pass inpainting. Select the watermark area using brush or rectangle tools, and let AI reconstruct the original image.",
+    howToSteps: [
+      { name: "Upload your image", text: "Upload the image containing the watermark you want to remove." },
+      { name: "Select the watermark area", text: "Use the brush or rectangle tool to mark the watermark region you want to erase." },
+      { name: "Run the removal", text: "Click remove and the multi-pass inpainting algorithm reconstructs the area using surrounding pixels." },
+      { name: "Download the clean image", text: "Preview the result and download the watermark-free image in PNG format." },
+    ],
+    tips: [
+      { title: "Mark slightly larger than the watermark", text: "Include a small margin around the watermark for cleaner blending with the surrounding area." },
+      { title: "Works best on simple backgrounds", text: "Watermarks over gradients or solid colors produce the cleanest results. Complex textures may need touch-ups." },
+      { title: "Use for your own images only", text: "This tool is intended for removing watermarks from your own photos or stock images you've licensed." },
+    ],
+    faqs: [
+      {
+        question: "How does the watermark remover work?",
+        answer:
+          "Our tool uses multi-pass inpainting with increasing radius (6px, 12px, 18px) to reconstruct the area under the watermark using surrounding pixel data for natural results.",
+      },
+      {
+        question: "Can I remove any type of watermark?",
+        answer:
+          "The tool works best with semi-transparent or small text watermarks. Large, opaque watermarks covering significant portions of the image may have visible artifacts after removal.",
+      },
+      {
+        question: "Is it legal to remove watermarks?",
+        answer:
+          "Only remove watermarks from images you own or have permission to edit. Removing watermarks from copyrighted images without permission may violate copyright laws.",
+      },
+    ],
+    relatedTools: ["background-remover", "image-compressor", "thumbnail-maker"],
+    ctaText: "Edit and create TikTok content faster with Creatop's AI suite",
+    ctaLink: "/tools",
+  },
+
+  "color-palette-generator": {
+    slug: "color-palette-generator",
+    title: "Free Color Palette Generator from Image — Extract Brand Colors | Creatop",
+    description:
+      "Extract color palettes from any image using K-means++ AI clustering. Get 4-10 dominant colors with hex codes. Perfect for brand consistency and TikTok content design. Free tool.",
+    keywords: [
+      "color palette generator",
+      "extract colors from image",
+      "image color picker",
+      "color palette from photo",
+      "brand color extractor",
+      "hex color from image",
+      "color scheme generator",
+    ],
+    h1: "Free Color Palette Generator from Image",
+    intro:
+      "Extract beautiful color palettes from any image using AI-powered K-means++ clustering. Get hex codes for dominant colors to maintain brand consistency across your content.",
+    howToSteps: [
+      { name: "Upload an image", text: "Upload any photo, screenshot, or design file to extract its color palette." },
+      { name: "Set the number of colors", text: "Choose how many dominant colors to extract — 4, 6, 8, or 10 colors." },
+      { name: "View extracted colors", text: "See the AI-extracted palette with hex codes and the dominant color highlighted." },
+      { name: "Copy hex codes", text: "Click any color to copy its hex code, ready to use in your designs or CSS." },
+    ],
+    tips: [
+      { title: "Use product photos for brand colors", text: "Extract colors from your best-performing TikTok thumbnails to create a consistent brand palette." },
+      { title: "Start with 6 colors", text: "6 colors gives a good balance between detail and usability for most brand guidelines." },
+      { title: "Create a brand style guide", text: "Save your extracted palette and use it across all your TikTok content, graphics, and product photos." },
+    ],
+    faqs: [
+      {
+        question: "How does the color extraction work?",
+        answer:
+          "Our tool uses K-means++ clustering, an advanced algorithm that intelligently groups similar pixels to find the most representative colors in your image — more accurate than simple averaging.",
+      },
+      {
+        question: "How many colors can I extract?",
+        answer:
+          "You can extract 4, 6, 8, or 10 colors from any image. The dominant color is highlighted with a special indicator so you know which color is most prominent.",
+      },
+      {
+        question: "Can I copy the color codes?",
+        answer:
+          "Yes, each color comes with a hex code that you can copy with one click. Use these colors in your design tools, CSS, or brand guidelines.",
+      },
+    ],
+    relatedTools: ["thumbnail-maker", "background-remover", "image-compressor"],
+    ctaText: "Create on-brand TikTok content with Creatop's AI tools",
+    ctaLink: "/tools",
+  },
+
+  "video-to-gif": {
+    slug: "video-to-gif",
+    title: "Free Video to GIF Converter — Convert MP4 to GIF Online | Creatop",
+    description:
+      "Convert videos to high-quality GIFs with Floyd-Steinberg dithering. Trim start/end, adjust FPS and size. Cross-frame palette optimization for smooth results. Free tool.",
+    keywords: [
+      "video to gif converter",
+      "mp4 to gif",
+      "convert video to gif online",
+      "gif maker from video",
+      "video gif converter free",
+      "create gif from video",
+      "tiktok video to gif",
+    ],
+    h1: "Free Video to GIF Converter",
+    intro:
+      "Convert your videos to high-quality GIFs with advanced dithering and color optimization. Trim, resize, and adjust frame rate — all in your browser, no upload needed.",
+    howToSteps: [
+      { name: "Upload your video", text: "Select an MP4, WebM, or MOV video file from your device." },
+      { name: "Trim the clip", text: "Set start and end times to select the exact portion you want to convert to GIF." },
+      { name: "Adjust settings", text: "Customize dimensions, frame rate (FPS), and quality level for the output GIF." },
+      { name: "Convert and download", text: "Click convert and download the finished GIF with Floyd-Steinberg dithering for smooth colors." },
+    ],
+    tips: [
+      { title: "Keep GIFs under 5 seconds", text: "Shorter GIFs loop better and have smaller file sizes — perfect for social media reactions and previews." },
+      { title: "10-15 FPS is plenty", text: "Higher FPS increases file size dramatically. 12 FPS looks smooth enough for most use cases." },
+      { title: "Resize before converting", text: "A 480px wide GIF is usually sufficient for web use and keeps file size under 5MB." },
+    ],
+    faqs: [
+      {
+        question: "What video formats can I convert to GIF?",
+        answer:
+          "Our tool supports MP4, WebM, and MOV video formats. Simply upload your video and customize the GIF settings before converting.",
+      },
+      {
+        question: "What is Floyd-Steinberg dithering?",
+        answer:
+          "Floyd-Steinberg dithering is an error-diffusion algorithm that creates smoother color transitions in GIFs. It reduces the banding effect that occurs when reducing from millions of colors to 256.",
+      },
+      {
+        question: "How can I make my GIF file smaller?",
+        answer:
+          "Reduce the dimensions, lower the frame rate (10-15 FPS is usually fine), and trim the duration. Our global palette optimization also helps reduce file size while maintaining quality.",
+      },
+    ],
+    relatedTools: ["thumbnail-maker", "image-compressor", "color-palette-generator"],
+    ctaText: "Create viral TikTok content with Creatop's AI video tools",
+    ctaLink: "/tools/video-analyzer",
   },
 };
 
-// Export map for easy component imports
-export const TOOL_SLUG_TO_COMPONENT_MAP: Record<string, string> = {
+/**
+ * Mapping: free tool slug → relevant blog/guide articles for internal linking.
+ * Each entry has a title (anchor text) and href (article path).
+ */
+export const TOOL_RELATED_ARTICLES: Record<string, { title: string; href: string }[]> = {
+  "hashtag-generator": [
+    { title: "Best TikTok Hooks for Product Videos in 2026", href: "/blog/best-tiktok-hooks-for-product-videos-in-2026" },
+    { title: "How to Write TikTok Shop Scripts That Convert", href: "/blog/how-to-write-tiktok-shop-scripts-that-convert-in-2026" },
+    { title: "30 UGC Hook Lines for Product Ads", href: "/examples/30-ugc-hook-lines-for-problem-solution-product-ads" },
+  ],
+  "best-time-to-post": [
+    { title: "The 7-Day TikTok Creative Sprint for Launching a New Product", href: "/guides/the-7-day-tiktok-creative-sprint-for-launching-a-new-product" },
+    { title: "Creative Fatigue Playbook: What to Change First", href: "/blog/creative-fatigue-playbook-what-to-change-first-in-a-dying-tiktok-ad" },
+    { title: "CTA Timing in Short-Form Ads", href: "/blog/cta-timing-in-short-form-ads-when-to-ask-for-the-click" },
+  ],
+  "engagement-calculator": [
+    { title: "Retention-First Script Editing", href: "/blog/retention-first-script-editing-how-to-cut-dead-air-from-product-videos" },
+    { title: "TikTok Shop Creator Performance Scorecard", href: "/blog/tiktok-shop-creator-performance-scorecard-for-affiliate-programs" },
+    { title: "UGC Ad Testing Matrix: 20 Angles from One Product", href: "/guides/ugc-ad-testing-matrix-how-to-generate-20-angles-from-one-product" },
+  ],
+  "character-counter": [
+    { title: "How to Write TikTok Shop Scripts That Convert", href: "/blog/how-to-write-tiktok-shop-scripts-that-convert-in-2026" },
+    { title: "TikTok Shop Script Template for Sellers & Creators", href: "/templates/tiktok-shop-script-template-for-sellers-creators-and-ugc-teams" },
+    { title: "TikTok Shop Script QA Checklist", href: "/guides/tiktok-shop-script-qa-checklist-before-you-send-a-brief-to-a-creator" },
+  ],
+  "script-timer": [
+    { title: "The First Three Seconds Framework", href: "/guides/the-first-three-seconds-framework-for-tiktok-shop-creative-teams" },
+    { title: "Retention-First Script Editing", href: "/blog/retention-first-script-editing-how-to-cut-dead-air-from-product-videos" },
+    { title: "CTA Timing in Short-Form Ads", href: "/blog/cta-timing-in-short-form-ads-when-to-ask-for-the-click" },
+  ],
+  "banned-words-checker": [
+    { title: "TikTok Shop Policy Changes: How to Adapt Content Strategy", href: "/blog/tiktok-shop-policy-changes-how-sellers-should-adapt-content-strategy" },
+    { title: "TikTok Shop Script QA Checklist", href: "/guides/tiktok-shop-script-qa-checklist-before-you-send-a-brief-to-a-creator" },
+    { title: "Spark Ads Script Strategy", href: "/blog/spark-ads-script-strategy-how-to-write-native-ads-that-still-sell" },
+  ],
+  "username-generator": [
+    { title: "How to Build a TikTok Shop Content System", href: "/blog/how-to-build-a-tiktok-shop-content-system-instead-of-chasing-viral-videos" },
+    { title: "Creator Whitelisting Playbook", href: "/guides/creator-whitelisting-playbook-briefs-scripts-and-approval-loops" },
+  ],
+  "utm-builder": [
+    { title: "UGC Ad Testing Matrix: 20 Angles from One Product", href: "/guides/ugc-ad-testing-matrix-how-to-generate-20-angles-from-one-product" },
+    { title: "TikTok Shop US Data Breakdown", href: "/blog/tiktok-shop-us-data-breakdown-what-winning-sellers-are-doing-differently" },
+    { title: "TikTok Shop Creator Performance Scorecard", href: "/blog/tiktok-shop-creator-performance-scorecard-for-affiliate-programs" },
+  ],
+  "background-remover": [
+    { title: "Best TikTok Product Video Examples for E-Commerce", href: "/examples/best-tiktok-product-video-examples-for-ecommerce-conversion" },
+    { title: "Product Demo Scripts for Hard-to-Make-Exciting Products", href: "/blog/product-demo-scripts-for-functional-products-that-are-hard-to-make-exciting" },
+    { title: "TikTok Shop Script Examples for Beauty, Home & Pet", href: "/examples/tiktok-shop-script-examples-for-beauty-home-and-pet-products" },
+  ],
+  "image-compressor": [
+    { title: "How to Turn a Product Page into a TikTok Script", href: "/blog/how-to-turn-a-product-page-into-a-tiktok-shop-script-in-15-minutes" },
+    { title: "The PDP-to-Video Messaging Matchbook", href: "/guides/the-pdp-to-video-messaging-matchbook-for-tiktok-shop-teams" },
+  ],
+  "thumbnail-maker": [
+    { title: "Best TikTok Hooks for Product Videos in 2026", href: "/blog/best-tiktok-hooks-for-product-videos-in-2026" },
+    { title: "The First Three Seconds Framework", href: "/guides/the-first-three-seconds-framework-for-tiktok-shop-creative-teams" },
+    { title: "Creative Fatigue Playbook: What to Change First", href: "/blog/creative-fatigue-playbook-what-to-change-first-in-a-dying-tiktok-ad" },
+  ],
+  "watermark-remover": [
+    { title: "UGC Brief vs UGC Script: What Brands Separate", href: "/blog/ugc-brief-vs-ugc-script-what-high-performing-brands-separate-in-2026" },
+    { title: "How In-House Teams Scale Creator-Led Ads", href: "/guides/how-in-house-teams-can-scale-creator-led-ads-without-creative-chaos" },
+  ],
+  "color-palette-generator": [
+    { title: "TikTok Shop Creator Brief Template", href: "/templates/tiktok-shop-creator-brief-template-for-faster-ugc-production" },
+    { title: "How to Build a Winning Script Library", href: "/guides/how-to-build-a-winning-script-library-from-past-ad-performance" },
+  ],
+  "video-to-gif": [
+    { title: "Before-After-Bridge Scripts for Conversion", href: "/examples/before-after-bridge-scripts-for-short-form-conversion" },
+    { title: "Best TikTok Product Video Examples", href: "/examples/best-tiktok-product-video-examples-for-ecommerce-conversion" },
+    { title: "TikTok Shop Comparison Video Script Examples", href: "/examples/tiktok-shop-comparison-video-script-examples-that-still-convert" },
+  ],
+};
+
+/** Ordered list for the free tools index page and sitemap */
+export const FREE_TOOLS_LIST = [
+  "background-remover",
+  "image-compressor",
+  "watermark-remover",
+  "thumbnail-maker",
+  "color-palette-generator",
+  "video-to-gif",
+  "character-counter",
+  "hashtag-generator",
+  "username-generator",
+  "best-time-to-post",
+  "engagement-calculator",
+  "script-timer",
+  "utm-builder",
+  "banned-words-checker",
+] as const;
+
+/** Map slug → component file name for lazy imports */
+export const SLUG_TO_COMPONENT: Record<string, string> = {
+  "background-remover": "BackgroundRemover",
+  "image-compressor": "ImageCompressor",
+  "watermark-remover": "WatermarkRemover",
+  "thumbnail-maker": "ThumbnailMaker",
+  "color-palette-generator": "ColorPaletteGenerator",
+  "video-to-gif": "VideoToGif",
   "character-counter": "CharacterCounter",
   "hashtag-generator": "HashtagGenerator",
   "username-generator": "UsernameGenerator",
   "best-time-to-post": "BestTimeToPost",
   "engagement-calculator": "EngagementCalculator",
-  "trending-sounds": "TrendingSounds",
-  "caption-ideas": "CaptionIdeas",
-  "content-hooks": "ContentHooks",
-  "bio-generator": "BioGenerator",
-  "video-ideas": "VideoIdeas",
-  "collaboration-finder": "CollaborationFinder",
-  "analytics-summary": "AnalyticsSummary",
-  "audio-text-sync": "AudioTextSync",
+  "script-timer": "ScriptTimer",
   "utm-builder": "UtmBuilder",
   "banned-words-checker": "BannedWordsBasicChecker",
 };

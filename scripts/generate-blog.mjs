@@ -65,7 +65,7 @@ function makeOpenAIRequest(messages) {
       model: 'gpt-4o-mini',
       messages,
       temperature: 0.7,
-      max_tokens: 2000,
+      max_tokens: 3000,
     });
 
     const options = {
@@ -113,32 +113,67 @@ function makeOpenAIRequest(messages) {
 }
 
 async function generateBlogContent(topic) {
-  const prompt = `You are an expert SEO content writer specializing in TikTok Shop, UGC (User-Generated Content), and creator economy topics. Write a professional, SEO-optimized blog post about the following topic.
+  const systemPrompt = `You are a senior content strategist writing for Creatop.ai, a TikTok Shop script generation and video analysis tool. Your audience is TikTok Shop sellers, UGC creators, and affiliate managers who need actionable, operator-grade content — not theory.
 
-Topic Title: ${topic.title}
+STRICT QUALITY STANDARDS:
+
+1. TONE & STYLE
+   - Direct, practical, zero buzzwords. Write like a senior operator briefing their team.
+   - No filler phrases: never write "In today's fast-paced world...", "It's no secret that...", "In conclusion..."
+   - Specific > abstract. Always show, don't tell.
+
+2. OPENING (first 3 sentences)
+   - Start with a pain point or counterintuitive insight. Make the reader think "this is about me."
+   - BAD: "TikTok Shop is one of the fastest growing platforms..."
+   - GOOD: "Most UGC briefs fail for one reason: they tell creators what to say, not what to show."
+
+3. ARTICLE STRUCTURE (follow this exactly)
+   - Opening hook (2-3 sentences, pain point or insight)
+   - ## Main framework/method (the core value — a checklist, framework, or step-by-step)
+   - ## Weak vs. Strong examples (at least one side-by-side comparison showing bad vs. good)
+   - ## Common mistakes (3-4 specific mistakes with why they hurt)
+   - ## How this fits your workflow (ONE natural Creatop mention here — not an ad, just context like "Tools like Creatop can automate the script structure step so you focus on hooks and proof.")
+   - ## FAQ (3-4 questions people actually search for, with concise answers)
+
+4. SEO REQUIREMENTS
+   - The primaryKeyword MUST appear in: the first paragraph, at least one H2, and naturally 2-3 more times
+   - secondaryKeywords should appear naturally in H2/H3 headings and body text
+   - FAQ questions should be phrased as real search queries
+
+5. TAKEAWAY REQUIREMENT
+   - Every article MUST include one reusable asset: a framework, checklist, template, comparison table, or decision criteria
+   - The reader should be able to copy/paste or screenshot something useful
+
+6. FORMATTING
+   - Use ## for main sections (not #)
+   - Each H2 section should be under 200 words — keep rhythm and breathing room
+   - Use bullet points and numbered lists for actionable items
+   - Use **bold** for key terms sparingly
+   - Use code-block style for template/formula examples
+
+7. INTERNAL LINKING
+   - Reference 1-2 related topics naturally (e.g., "See our guide on [topic]" or "This pairs well with [topic]")
+   - Use relative paths like /blog/slug-name
+
+8. HARD LIMITS
+   - 800-1,200 words total. Not one word of filler.
+   - Creatop mentioned exactly ONCE, in the workflow section
+   - No generic stock-photo-style writing
+   - No "In conclusion" or "To sum up" — just end with the FAQ`;
+
+  const userPrompt = `Write a blog post for Creatop.ai about:
+
+Title: ${topic.title}
 Primary Keyword: ${topic.primaryKeyword}
 Secondary Keywords: ${topic.secondaryKeywords.join(', ')}
 Tags: ${topic.tags.join(', ')}
+${topic.relatedSlugs ? `Related articles to link to: ${topic.relatedSlugs.join(', ')}` : ''}
 
-Requirements:
-1. Write in professional, engaging English suitable for creators and brands
-2. Structure the content with clear ## markdown headings
-3. Include actionable tips and practical advice
-4. Aim for 800-1200 words
-5. Incorporate the primary keyword naturally 2-3 times
-6. Incorporate secondary keywords naturally throughout
-7. Start with a compelling introduction that hooks the reader
-8. End with a clear conclusion and call-to-action
-9. Use markdown formatting with **bold** for important terms
-10. Include bullet points or numbered lists where appropriate
-
-Return ONLY the article body in markdown format. Do not include a title, introduction header, or meta information.`;
+Return ONLY the article body in markdown format. Do not include the title as an H1 — just start with the opening hook paragraph.`;
 
   const messages = [
-    {
-      role: 'user',
-      content: prompt,
-    },
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: userPrompt },
   ];
 
   return await makeOpenAIRequest(messages);
@@ -146,25 +181,10 @@ Return ONLY the article body in markdown format. Do not include a title, introdu
 
 function validateContentItem(item) {
   const requiredFields = [
-    'title',
-    'slug',
-    'metaTitle',
-    'metaDescription',
-    'primaryKeyword',
-    'secondaryKeywords',
-    'recommendedUrl',
-    'collection',
-    'collectionLabel',
-    'excerpt',
-    'body',
-    'readTime',
-    'publishedAt',
-    'updatedAt',
-    'author',
-    'featured',
-    'image',
-    'tags',
-    'intent',
+    'title', 'slug', 'metaTitle', 'metaDescription', 'primaryKeyword',
+    'secondaryKeywords', 'recommendedUrl', 'collection', 'collectionLabel',
+    'excerpt', 'body', 'readTime', 'publishedAt', 'updatedAt',
+    'author', 'featured', 'image', 'tags', 'intent',
   ];
 
   const missing = requiredFields.filter(field => !(field in item));
@@ -184,8 +204,19 @@ function validateContentItem(item) {
     throw new Error('collection must be "blog"');
   }
 
-  if (!item.body || item.body.length < 100) {
-    throw new Error('body must be at least 100 characters');
+  if (!item.body || item.body.length < 500) {
+    throw new Error('body must be at least 500 characters (article too short)');
+  }
+
+  // Validate structure: must have FAQ section
+  if (!item.body.includes('## FAQ') && !item.body.includes('## Frequently')) {
+    throw new Error('Article must include a FAQ section');
+  }
+
+  // Validate: primary keyword appears in first paragraph
+  const firstParagraph = item.body.split('\n\n')[0].toLowerCase();
+  if (!firstParagraph.includes(item.primaryKeyword.toLowerCase().split(' ')[0])) {
+    console.warn('Warning: primary keyword may not appear in first paragraph');
   }
 }
 
@@ -195,6 +226,12 @@ async function writeArticleFile(slug, contentItem) {
   }
 
   const filePath = path.join(AUTO_ARTICLES_DIR, `${slug}.ts`);
+
+  // Safety: never overwrite existing files
+  if (fs.existsSync(filePath)) {
+    console.log(`Article ${slug}.ts already exists, skipping.`);
+    return null;
+  }
 
   const fileContent = `import type { ContentItem } from "../types";
 
@@ -217,6 +254,7 @@ async function main() {
 
     // Get published slugs
     const publishedSlugs = getAllPublishedSlugs();
+    console.log(`Found ${publishedSlugs.size} existing auto-articles`);
 
     // Find first unpublished topic
     const topic = findUnpublishedTopic(topics, publishedSlugs);
@@ -226,21 +264,22 @@ async function main() {
       process.exit(0);
     }
 
-    console.log(`Generating article for: ${topic.title}`);
+    const slug = slugify(topic.title);
+    console.log(`Generating article: "${topic.title}" (${slug})`);
 
     // Generate content
     const body = await generateBlogContent(topic);
+    console.log(`Generated ${body.length} chars, validating...`);
 
-    const slug = slugify(topic.title);
     const now = new Date().toISOString();
-    const excerpt = body.substring(0, 160).replace(/[#*_`]/g, '').trim() + '...';
+    const excerpt = body.split('\n\n')[0].replace(/[#*_`]/g, '').trim().substring(0, 160) + '...';
     const readTime = calculateReadTime(body);
 
     const contentItem = {
       title: topic.title,
       slug,
-      metaTitle: `${topic.title} | Creatop Blog`,
-      metaDescription: `${topic.title}. Learn everything about ${topic.primaryKeyword} from Creatop's creator economy experts.`,
+      metaTitle: topic.metaTitle || `${topic.title} | Creatop Blog`,
+      metaDescription: topic.metaDescription || `${topic.primaryKeyword}: actionable frameworks, common mistakes, and real examples for TikTok Shop teams.`,
       primaryKeyword: topic.primaryKeyword,
       secondaryKeywords: topic.secondaryKeywords,
       recommendedUrl: `/blog/${slug}`,
@@ -260,10 +299,13 @@ async function main() {
 
     // Validate before writing
     validateContentItem(contentItem);
+    console.log('Validation passed');
 
     // Write file
     const filePath = await writeArticleFile(slug, contentItem);
-    console.log(`Successfully generated: ${filePath}`);
+    if (filePath) {
+      console.log(`Successfully generated: ${filePath}`);
+    }
     process.exit(0);
   } catch (error) {
     console.error('Error generating blog article:', error.message);

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
+import imageCompression from 'browser-image-compression';
 import { Download, X, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface CompressedImage {
@@ -13,6 +14,7 @@ interface CompressedImage {
   height?: number;
   compressedWidth?: number;
   compressedHeight?: number;
+  progress?: number;
 }
 
 interface DimensionConfig {
@@ -29,7 +31,7 @@ const ImageCompressor = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [images, setImages] = useState<CompressedImage[]>([]);
   const [quality, setQuality] = useState(75);
-  const [format, setFormat] = useState<'jpeg' | 'png' | 'webp' | 'avif'>('jpeg');
+  const [format, setFormat] = useState<'jpeg' | 'png' | 'webp' | 'avif'>('webp');
   const [isCompressing, setIsCompressing] = useState(false);
   const [compressionMode, setCompressionMode] = useState<CompressionMode>('quality');
   const [targetFileSize, setTargetFileSize] = useState<number>(500);
@@ -44,11 +46,12 @@ const ImageCompressor = () => {
   const [compressingIndex, setCompressingIndex] = useState<number | null>(null);
   const [sliderPosition, setSliderPosition] = useState<Record<number, number>>({});
   const [errors, setErrors] = useState<string[]>([]);
+  const [imageProgress, setImageProgress] = useState<Record<number, number>>({});
 
   const qualityPresets = useMemo(() => ({
-    web: 75,
-    social: 85,
-    print: 95,
+    web: 70,
+    social: 80,
+    print: 90,
   }), []);
 
   const handleQualityPresetChange = useCallback((preset: QualityPreset) => {
@@ -83,60 +86,64 @@ const ImageCompressor = () => {
       file: File,
       q: number,
       fmt: string,
+      imgIndex: number,
       resizeWidth?: number,
       resizeHeight?: number
     ): Promise<{ blob: Blob; width: number; height: number }> => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              let width = img.width;
-              let height = img.height;
-
-              if (resizeWidth && resizeHeight) {
-                width = resizeWidth;
-                height = resizeHeight;
-              }
-
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              if (!ctx) {
-                reject(new Error('Failed to get canvas context'));
-                return;
-              }
-
-              ctx.drawImage(img, 0, 0, width, height);
-              canvas.toBlob(
-                (blob) => {
-                  if (!blob) {
-                    reject(new Error('Failed to compress image'));
-                    return;
-                  }
-                  resolve({ blob, width, height });
-                },
-                `image/${fmt}`,
-                q / 100
-              );
-            } catch (error) {
-              reject(error);
-            }
-          };
-          img.onerror = () => {
-            reject(new Error('Failed to load image'));
-          };
-          img.src = e.target?.result as string;
+      try {
+        // Map format to MIME type
+        const mimeTypeMap: Record<string, string> = {
+          'jpeg': 'image/jpeg',
+          'png': 'image/png',
+          'webp': 'image/webp',
+          'avif': 'image/avif',
         };
-        reader.onerror = () => {
-          reject(new Error('Failed to read file'));
+
+        const mimeType = mimeTypeMap[fmt] || 'image/webp';
+        const maxSizeMB = 50; // Allow large intermediate files
+        const maxWidthOrHeight = resizeWidth || 4096;
+        const maxHeightValue = resizeHeight || 4096;
+
+        // Create compression options with progress callback
+        const options = {
+          maxSizeMB,
+          maxWidthOrHeight,
+          maxHeight: maxHeightValue,
+          maxWidth: maxWidthOrHeight,
+          useWebWorker: true,
+          fileType: mimeType,
+          initialQuality: q / 100,
+          alwaysKeepResolution: false,
+          exifOrientation: true,
+          onProgress: (progress: number) => {
+            setImageProgress((prev) => ({
+              ...prev,
+              [imgIndex]: Math.round(progress * 100),
+            }));
+          },
         };
-        reader.readAsDataURL(file);
-      });
+
+        // Compress using browser-image-compression
+        const compressedBlob = await imageCompression(file, options);
+
+        // Get dimensions of compressed image
+        const dimensions = await getImageDimensions(compressedBlob as unknown as File);
+
+        setImageProgress((prev) => ({
+          ...prev,
+          [imgIndex]: 100,
+        }));
+
+        return {
+          blob: compressedBlob,
+          width: dimensions.width,
+          height: dimensions.height,
+        };
+      } catch (error) {
+        throw error;
+      }
     },
-    []
+    [getImageDimensions]
   );
 
   const findOptimalQuality = useCallback(
@@ -144,6 +151,7 @@ const ImageCompressor = () => {
       file: File,
       targetSizeKB: number,
       fmt: string,
+      imgIndex: number,
       resizeWidth?: number,
       resizeHeight?: number
     ): Promise<{ blob: Blob; quality: number; width: number; height: number }> => {
@@ -154,9 +162,17 @@ const ImageCompressor = () => {
       let bestWidth = 0;
       let bestHeight = 0;
 
-      for (let i = 0; i < 5; i++) {
+      // Binary search for optimal quality
+      for (let i = 0; i < 6; i++) {
         const mid = Math.floor((low + high) / 2);
-        const { blob, width, height } = await compressImage(file, mid, fmt, resizeWidth, resizeHeight);
+        const { blob, width, height } = await compressImage(
+          file,
+          mid,
+          fmt,
+          imgIndex,
+          resizeWidth,
+          resizeHeight
+        );
 
         if (blob.size <= targetSizeKB * 1024) {
           bestBlob = blob;
@@ -170,7 +186,14 @@ const ImageCompressor = () => {
       }
 
       if (!bestBlob) {
-        const { blob, width, height } = await compressImage(file, 10, fmt, resizeWidth, resizeHeight);
+        const { blob, width, height } = await compressImage(
+          file,
+          10,
+          fmt,
+          imgIndex,
+          resizeWidth,
+          resizeHeight
+        );
         bestBlob = blob;
         bestWidth = width;
         bestHeight = height;
@@ -222,6 +245,7 @@ const ImageCompressor = () => {
               file,
               targetFileSize,
               format,
+              i,
               showDimensionControls ? dimensionConfig.width : undefined,
               showDimensionControls ? dimensionConfig.height : undefined
             );
@@ -234,6 +258,7 @@ const ImageCompressor = () => {
               file,
               quality,
               format,
+              i,
               showDimensionControls ? dimensionConfig.width : undefined,
               showDimensionControls ? dimensionConfig.height : undefined
             );
@@ -257,6 +282,7 @@ const ImageCompressor = () => {
             height: origHeight,
             compressedWidth,
             compressedHeight,
+            progress: 100,
           });
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -268,6 +294,7 @@ const ImageCompressor = () => {
       setImages([...images, ...newImages]);
       setIsCompressing(false);
       setCompressingIndex(null);
+      setImageProgress({});
     },
     [
       images,
@@ -308,6 +335,7 @@ const ImageCompressor = () => {
             img.file,
             targetFileSize,
             format,
+            index,
             showDimensionControls ? dimensionConfig.width : undefined,
             showDimensionControls ? dimensionConfig.height : undefined
           );
@@ -319,6 +347,7 @@ const ImageCompressor = () => {
             img.file,
             quality,
             format,
+            index,
             showDimensionControls ? dimensionConfig.width : undefined,
             showDimensionControls ? dimensionConfig.height : undefined
           );
@@ -338,6 +367,7 @@ const ImageCompressor = () => {
           compressedPreviewUrl,
           compressedWidth,
           compressedHeight,
+          progress: 100,
         });
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -348,6 +378,7 @@ const ImageCompressor = () => {
     setImages(recompressed);
     setIsCompressing(false);
     setCompressingIndex(null);
+    setImageProgress({});
   }, [
     images,
     quality,
@@ -704,6 +735,13 @@ const ImageCompressor = () => {
           border: 1px solid rgba(34, 197, 94, 0.3);
           color: rgb(22, 163, 74);
         }
+
+        .per-image-progress {
+          font-size: 11px;
+          font-weight: 600;
+          color: rgb(124, 58, 237);
+          margin-top: 6px;
+        }
       `}</style>
 
       <div className="space-y-4">
@@ -760,6 +798,7 @@ const ImageCompressor = () => {
                     {mode === 'quality' ? 'Quality Mode' : 'File Size Target'}
                   </button>
                 ))}
+
               </div>
             </div>
 
@@ -979,6 +1018,11 @@ const ImageCompressor = () => {
                     style={{ width: `${((compressingIndex + 1) / images.length) * 100}%` }}
                   />
                 </div>
+                {imageProgress[compressingIndex] !== undefined && (
+                  <div className="per-image-progress text-center">
+                    Current image: {imageProgress[compressingIndex]}%
+                  </div>
+                )}
               </div>
             )}
 
@@ -1117,7 +1161,7 @@ const ImageCompressor = () => {
                             </div>
                             <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-3 text-center badge-saved">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Reduction</p>
-                              <p className="text-sm font-bold stat-number">-{img.compression}%</p>
+                              <p className="text-sm font-bold stat-number">{-img.compression}%</p>
                             </div>
                           </div>
                         </div>

@@ -173,6 +173,13 @@ export default function Index() {
                   >
                     Chrome extension →
                   </a>
+                  {" · "}
+                  <Link
+                    to="/free-tools"
+                    className="underline underline-offset-2 transition hover:text-foreground"
+                  >
+                    14 free creator tools →
+                  </Link>
                 </p>
               </div>
 
@@ -318,19 +325,21 @@ export default function Index() {
           <section className="py-10 lg:py-14 bg-muted/20">
             <div className="container mx-auto px-6 lg:px-20">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Free Creator Tools</h2>
-                <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
-                  14 free tools for TikTok creators — no signup required. Edit images, generate hashtags, check banned words, and more.
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Free TikTok Creator Tools</h2>
+                <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
+                  14 free tools for TikTok creators and TikTok Shop sellers — no signup required. Remove backgrounds, generate hashtags, check banned words, calculate engagement rates, and optimize your posting schedule.
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
-                  { label: "Background Remover", href: "/free-tools/background-remover", icon: Wand2, desc: "AI-powered one-click removal" },
-                  { label: "Hashtag Generator", href: "/free-tools/hashtag-generator", icon: Hash, desc: "Trending hashtags by niche" },
-                  { label: "Engagement Calculator", href: "/free-tools/engagement-calculator", icon: TrendingUp, desc: "Benchmark your performance" },
-                  { label: "Banned Words Checker", href: "/free-tools/banned-words-checker", icon: Zap, desc: "Avoid shadowbans" },
-                  { label: "Thumbnail Maker", href: "/free-tools/thumbnail-maker", icon: Image, desc: "Eye-catching video covers" },
-                  { label: "Best Time to Post", href: "/free-tools/best-time-to-post", icon: Clock, desc: "Optimal posting schedule" },
+                  { label: "Background Remover", href: "/free-tools/background-remover", icon: Wand2, desc: "AI-powered one-click background removal for product photos" },
+                  { label: "Hashtag Generator", href: "/free-tools/hashtag-generator", icon: Hash, desc: "Find trending TikTok hashtags by niche" },
+                  { label: "Engagement Calculator", href: "/free-tools/engagement-calculator", icon: TrendingUp, desc: "Benchmark your TikTok engagement rate" },
+                  { label: "Banned Words Checker", href: "/free-tools/banned-words-checker", icon: Zap, desc: "Avoid TikTok shadowbans and content suppression" },
+                  { label: "Thumbnail Maker", href: "/free-tools/thumbnail-maker", icon: Image, desc: "Create eye-catching TikTok video covers" },
+                  { label: "Best Time to Post", href: "/free-tools/best-time-to-post", icon: Clock, desc: "Optimal TikTok posting schedule by timezone" },
+                  { label: "Image Compressor", href: "/free-tools/image-compressor", icon: Wand2, desc: "Compress images up to 90% smaller" },
+                  { label: "Video to GIF", href: "/free-tools/video-to-gif", icon: Image, desc: "Convert videos to high-quality GIFs" },
                 ].map((tool) => (
                   <Link
                     key={tool.href}

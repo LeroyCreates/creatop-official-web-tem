@@ -1,11 +1,22 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Download, RotateCcw } from 'lucide-react';
+import { Download, RotateCcw, Undo2, Redo2 } from 'lucide-react';
 
 interface Rectangle {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+interface BrushPath {
+  points: { x: number; y: number }[];
+  radius: number;
+}
+
+interface HistoryEntry {
+  imageData: string;
+  rect: Rectangle | null;
+  mode: 'rectangle' | 'brush';
 }
 
 const WatermarkRemover = () => {
@@ -16,6 +27,12 @@ const WatermarkRemover = () => {
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [rect, setRect] = useState<Rectangle | null>(null);
   const [processedImageData, setProcessedImageData] = useState<string | null>(null);
+  const [mode, setMode] = useState<'rectangle' | 'brush'>('rectangle');
+  const [brushRadius, setBrushRadius] = useState(15);
+  const [brushPath, setBrushPath] = useState<BrushPath | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [showPreview, setShowPreview] = useState(false);
 
   // Initialize canvas when image changes
   useEffect(() => {
@@ -25,6 +42,8 @@ const WatermarkRemover = () => {
     canvas.height = image.height;
     const ctx = canvas.getContext('2d');
     if (ctx) ctx.drawImage(image, 0, 0);
+    setHistory([]);
+    setHistoryIndex(-1);
   }, [image]);
 
   const handleImageUpload = useCallback((file: File) => {
@@ -34,6 +53,7 @@ const WatermarkRemover = () => {
       img.onload = () => {
         setImage(img);
         setRect(null);
+        setBrushPath(null);
         setProcessedImageData(null);
       };
       img.src = e.target?.result as string;
@@ -41,18 +61,81 @@ const WatermarkRemover = () => {
     reader.readAsDataURL(file);
   }, []);
 
+  const addToHistory = useCallback(() => {
+    if (!canvasRef.current) return;
+    const newEntry: HistoryEntry = {
+      imageData: canvasRef.current.toDataURL(),
+      rect: rect,
+      mode: mode,
+    };
+    const newHistory = history.slice(0, historyIndex + 1);
+    newHistory.push(newEntry);
+    if (newHistory.length > 10) {
+      newHistory.shift();
+    } else {
+      setHistoryIndex(historyIndex + 1);
+    }
+    setHistory(newHistory);
+  }, [history, historyIndex, rect, mode]);
+
+  const undo = useCallback(() => {
+    if (historyIndex > 0) {
+      const newIndex = historyIndex - 1;
+      const entry = history[newIndex];
+      const img = new Image();
+      img.onload = () => {
+        if (canvasRef.current) {
+          const ctx = canvasRef.current.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            setRect(entry.rect);
+            setMode(entry.mode);
+            setProcessedImageData(null);
+            setHistoryIndex(newIndex);
+          }
+        }
+      };
+      img.src = entry.imageData;
+    }
+  }, [history, historyIndex]);
+
+  const redo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const newIndex = historyIndex + 1;
+      const entry = history[newIndex];
+      const img = new Image();
+      img.onload = () => {
+        if (canvasRef.current) {
+          const ctx = canvasRef.current.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            setRect(entry.rect);
+            setMode(entry.mode);
+            setProcessedImageData(null);
+            setHistoryIndex(newIndex);
+          }
+        }
+      };
+      img.src = entry.imageData;
+    }
+  }, [history, historyIndex]);
+
   const handleCanvasMouseDown = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
     const scaleX = canvasRef.current.width / rect.width;
     const scaleY = canvasRef.current.height / rect.height;
 
-    setStartPos({
-      x: Math.floor((e.clientX - rect.left) * scaleX),
-      y: Math.floor((e.clientY - rect.top) * scaleY),
-    });
+    const x = Math.floor((e.clientX - rect.left) * scaleX);
+    const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+    if (mode === 'brush') {
+      setBrushPath({ points: [{ x, y }], radius: brushRadius });
+    } else {
+      setStartPos({ x, y });
+    }
     setIsDrawing(true);
-  }, []);
+  }, [mode, brushRadius]);
 
   const handleCanvasMouseMove = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!isDrawing || !canvasRef.current || !image) return;
@@ -64,20 +147,48 @@ const WatermarkRemover = () => {
     const currentX = Math.floor((e.clientX - rect.left) * scaleX);
     const currentY = Math.floor((e.clientY - rect.top) * scaleY);
 
-    const newRect: Rectangle = {
-      x: Math.min(startPos.x, currentX),
-      y: Math.min(startPos.y, currentY),
-      width: Math.abs(currentX - startPos.x),
-      height: Math.abs(currentY - startPos.y),
-    };
-
-    setRect(newRect);
-    redrawCanvas(newRect, false);
-  }, [isDrawing, image, startPos]);
+    if (mode === 'brush' && brushPath) {
+      const newBrushPath = { ...brushPath, points: [...brushPath.points, { x: currentX, y: currentY }] };
+      setBrushPath(newBrushPath);
+      redrawCanvasBrush(newBrushPath);
+    } else {
+      const newRect: Rectangle = {
+        x: Math.min(startPos.x, currentX),
+        y: Math.min(startPos.y, currentY),
+        width: Math.abs(currentX - startPos.x),
+        height: Math.abs(currentY - startPos.y),
+      };
+      setRect(newRect);
+      redrawCanvas(newRect, false);
+    }
+  }, [isDrawing, image, startPos, mode, brushPath]);
 
   const handleCanvasMouseUp = useCallback(() => {
     setIsDrawing(false);
   }, []);
+
+  const redrawCanvasBrush = useCallback((path: BrushPath) => {
+    if (!canvasRef.current || !image) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.drawImage(image, 0, 0);
+
+    // Draw brush path preview
+    ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
+    ctx.lineWidth = path.radius * 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (path.points.length > 0) {
+      ctx.moveTo(path.points[0].x, path.points[0].y);
+      for (let i = 1; i < path.points.length; i++) {
+        ctx.lineTo(path.points[i].x, path.points[i].y);
+      }
+      ctx.stroke();
+    }
+  }, [image]);
 
   const redrawCanvas = useCallback((drawRect: Rectangle | null, applyInpaint: boolean) => {
     if (!canvasRef.current || !image) return;
@@ -102,12 +213,115 @@ const WatermarkRemover = () => {
     }
   }, [image]);
 
+  const inpaintBrushArea = useCallback((ctx: CanvasRenderingContext2D, path: BrushPath) => {
+    const imgWidth = ctx.canvas.width;
+    const imgHeight = ctx.canvas.height;
+    const imageData = ctx.getImageData(0, 0, imgWidth, imgHeight);
+    const data = imageData.data;
+    const orig = new Uint8ClampedArray(data);
+
+    // Mark pixels to inpaint using brush path
+    const toInpaint = new Set<number>();
+    for (const point of path.points) {
+      for (let dy = -path.radius; dy <= path.radius; dy++) {
+        for (let dx = -path.radius; dx <= path.radius; dx++) {
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= path.radius) {
+            const x = point.x + dx;
+            const y = point.y + dy;
+            if (x >= 0 && x < imgWidth && y >= 0 && y < imgHeight) {
+              toInpaint.add((y * imgWidth + x) * 4);
+            }
+          }
+        }
+      }
+    }
+
+    // Run multi-pass inpainting with increasing radii
+    const radiusValues = [6, 12, 18];
+    for (const radius of radiusValues) {
+      const borderPixels: { r: number; g: number; b: number; dist: number; bx: number; by: number }[] = [];
+
+      // Sample border pixels around inpaint area
+      for (const pixelIdx of toInpaint) {
+        const y = Math.floor(pixelIdx / 4 / imgWidth);
+        const x = Math.floor((pixelIdx / 4) % imgWidth);
+
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= imgWidth || ny < 0 || ny >= imgHeight) continue;
+            const nIdx = (ny * imgWidth + nx) * 4;
+            if (!toInpaint.has(nIdx)) {
+              borderPixels.push({ r: orig[nIdx], g: orig[nIdx + 1], b: orig[nIdx + 2], dist: 0, bx: nx, by: ny });
+            }
+          }
+        }
+      }
+
+      // Apply weighted average fill
+      for (const pixelIdx of toInpaint) {
+        const y = Math.floor(pixelIdx / 4 / imgWidth);
+        const x = Math.floor((pixelIdx / 4) % imgWidth);
+
+        let sumR = 0, sumG = 0, sumB = 0, totalWeight = 0;
+
+        for (const bp of borderPixels) {
+          const dx = x - bp.bx;
+          const dy = y - bp.by;
+          const d2 = dx * dx + dy * dy;
+          if (d2 === 0) continue;
+          const w = 1 / d2;
+          sumR += bp.r * w;
+          sumG += bp.g * w;
+          sumB += bp.b * w;
+          totalWeight += w;
+        }
+
+        if (totalWeight > 0) {
+          data[pixelIdx] = Math.round(sumR / totalWeight);
+          data[pixelIdx + 1] = Math.round(sumG / totalWeight);
+          data[pixelIdx + 2] = Math.round(sumB / totalWeight);
+        }
+      }
+    }
+
+    // Gaussian blur for smoothing
+    const blurRadius = 2;
+    const result = new Uint8ClampedArray(data);
+    for (const pixelIdx of toInpaint) {
+      const y = Math.floor(pixelIdx / 4 / imgWidth);
+      const x = Math.floor((pixelIdx / 4) % imgWidth);
+
+      let sumR = 0, sumG = 0, sumB = 0, w = 0;
+      for (let dy = -blurRadius; dy <= blurRadius; dy++) {
+        for (let dx = -blurRadius; dx <= blurRadius; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || nx >= imgWidth || ny < 0 || ny >= imgHeight) continue;
+          const gw = Math.exp(-(dx * dx + dy * dy) / (2 * blurRadius * blurRadius));
+          const ni = (ny * imgWidth + nx) * 4;
+          sumR += data[ni] * gw;
+          sumG += data[ni + 1] * gw;
+          sumB += data[ni + 2] * gw;
+          w += gw;
+        }
+      }
+      result[pixelIdx] = Math.round(sumR / w);
+      result[pixelIdx + 1] = Math.round(sumG / w);
+      result[pixelIdx + 2] = Math.round(sumB / w);
+    }
+
+    for (let i = 0; i < result.length; i++) data[i] = result[i];
+    ctx.putImageData(imageData, 0, 0);
+    setProcessedImageData(canvasRef.current!.toDataURL());
+  }, []);
+
   const inpaintWatermark = useCallback((ctx: CanvasRenderingContext2D, rect: Rectangle) => {
     const imgWidth = ctx.canvas.width;
     const imgHeight = ctx.canvas.height;
     const imageData = ctx.getImageData(0, 0, imgWidth, imgHeight);
     const data = imageData.data;
-    // Create a copy of original data for stable reads
     const orig = new Uint8ClampedArray(data);
 
     // Clamp rect to image bounds
@@ -117,59 +331,54 @@ const WatermarkRemover = () => {
     const rh = Math.min(rect.height, imgHeight - ry);
     if (rw <= 0 || rh <= 0) return;
 
-    // Sample a band of pixels around the selection border (6px wide)
-    const band = 6;
-    const borderPixels: { r: number; g: number; b: number; dist: number; bx: number; by: number }[] = [];
-    for (let y = ry - band; y < ry + rh + band; y++) {
-      for (let x = rx - band; x < rx + rw + band; x++) {
-        if (x < 0 || x >= imgWidth || y < 0 || y >= imgHeight) continue;
-        // Skip pixels inside the rect
-        if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) continue;
-        // Only include pixels in the border band
-        const insideBand = (
-          (x >= rx - band && x < rx + rw + band && y >= ry - band && y < ry + rh + band)
-        );
-        if (!insideBand) continue;
-        const idx = (y * imgWidth + x) * 4;
-        borderPixels.push({ r: orig[idx], g: orig[idx + 1], b: orig[idx + 2], dist: 0, bx: x, by: y });
+    // Multi-pass inpainting with increasing radii
+    const radiusValues = [6, 12, 18];
+    for (const radius of radiusValues) {
+      // Sample border pixels
+      const borderPixels: { r: number; g: number; b: number; dist: number; bx: number; by: number }[] = [];
+      for (let y = ry - radius; y < ry + rh + radius; y++) {
+        for (let x = rx - radius; x < rx + rw + radius; x++) {
+          if (x < 0 || x >= imgWidth || y < 0 || y >= imgHeight) continue;
+          if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) continue;
+          const insideBand = (x >= rx - radius && x < rx + rw + radius && y >= ry - radius && y < ry + rh + radius);
+          if (!insideBand) continue;
+          const idx = (y * imgWidth + x) * 4;
+          borderPixels.push({ r: orig[idx], g: orig[idx + 1], b: orig[idx + 2], dist: 0, bx: x, by: y });
+        }
       }
-    }
 
-    // For each pixel inside the rect, compute weighted average from border pixels
-    // Weight = 1 / (distance^2) — closer border pixels have more influence
-    for (let y = ry; y < ry + rh; y++) {
-      for (let x = rx; x < rx + rw; x++) {
-        const idx = (y * imgWidth + x) * 4;
-        let sumR = 0, sumG = 0, sumB = 0, totalWeight = 0;
+      // Weighted average fill
+      for (let y = ry; y < ry + rh; y++) {
+        for (let x = rx; x < rx + rw; x++) {
+          const idx = (y * imgWidth + x) * 4;
+          let sumR = 0, sumG = 0, sumB = 0, totalWeight = 0;
 
-        // For performance, only sample up to 200 nearest border pixels
-        // Sort by distance (precompute)
-        const dists: { r: number; g: number; b: number; w: number }[] = [];
-        for (const bp of borderPixels) {
-          const dx = x - bp.bx;
-          const dy = y - bp.by;
-          const d2 = dx * dx + dy * dy;
-          if (d2 === 0) continue;
-          dists.push({ r: bp.r, g: bp.g, b: bp.b, w: 1 / d2 });
-        }
+          const dists: { r: number; g: number; b: number; w: number }[] = [];
+          for (const bp of borderPixels) {
+            const dx = x - bp.bx;
+            const dy = y - bp.by;
+            const d2 = dx * dx + dy * dy;
+            if (d2 === 0) continue;
+            dists.push({ r: bp.r, g: bp.g, b: bp.b, w: 1 / d2 });
+          }
 
-        // Use all border pixels (already filtered to band)
-        for (const d of dists) {
-          sumR += d.r * d.w;
-          sumG += d.g * d.w;
-          sumB += d.b * d.w;
-          totalWeight += d.w;
-        }
+          for (const d of dists) {
+            sumR += d.r * d.w;
+            sumG += d.g * d.w;
+            sumB += d.b * d.w;
+            totalWeight += d.w;
+          }
 
-        if (totalWeight > 0) {
-          data[idx] = Math.round(sumR / totalWeight);
-          data[idx + 1] = Math.round(sumG / totalWeight);
-          data[idx + 2] = Math.round(sumB / totalWeight);
+          if (totalWeight > 0) {
+            data[idx] = Math.round(sumR / totalWeight);
+            data[idx + 1] = Math.round(sumG / totalWeight);
+            data[idx + 2] = Math.round(sumB / totalWeight);
+          }
         }
       }
     }
 
-    // Second pass: Gaussian blur the inpainted region for smoother blending
+    // Gaussian blur
     const blurRadius = 2;
     const result = new Uint8ClampedArray(data);
     for (let y = ry; y < ry + rh; y++) {
@@ -194,20 +403,32 @@ const WatermarkRemover = () => {
       }
     }
 
-    // Write back
     for (let i = 0; i < result.length; i++) data[i] = result[i];
     ctx.putImageData(imageData, 0, 0);
     setProcessedImageData(canvasRef.current!.toDataURL());
   }, []);
 
   const handleRemoveWatermark = useCallback(() => {
-    if (!rect) return;
-    redrawCanvas(rect, true);
-  }, [rect, redrawCanvas]);
+    if (!canvasRef.current || !image) return;
+    const ctx = canvasRef.current.getContext('2d');
+    if (!ctx) return;
+
+    addToHistory();
+
+    if (mode === 'brush' && brushPath) {
+      inpaintBrushArea(ctx, brushPath);
+      setBrushPath(null);
+    } else if (mode === 'rectangle' && rect) {
+      inpaintWatermark(ctx, rect);
+    }
+  }, [rect, mode, brushPath, image, addToHistory, inpaintBrushArea, inpaintWatermark]);
 
   const handleReset = useCallback(() => {
     setRect(null);
+    setBrushPath(null);
     setProcessedImageData(null);
+    setHistory([]);
+    setHistoryIndex(-1);
     if (canvasRef.current && image) {
       const ctx = canvasRef.current.getContext('2d');
       if (ctx) {
@@ -241,142 +462,224 @@ const WatermarkRemover = () => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Left Panel */}
-          <div className="lg:col-span-1 space-y-4">
-            {/* Upload Section */}
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <h3 className="text-sm font-semibold text-foreground mb-3">Upload Image</h3>
-              <div
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className="rounded-xl border-2 border-dashed border-border/60 p-6 text-center hover:border-primary/40 transition cursor-pointer"
-              >
-                <div className="text-muted-foreground mb-2 text-sm">
-                  <svg className="w-6 h-6 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </div>
-                <p className="text-sm font-medium text-foreground">Drag and drop or click</p>
+        {/* Left Panel */}
+        <div className="lg:col-span-1 space-y-4">
+          {/* Upload Section */}
+          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Upload Image</h3>
+            <div
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className="rounded-xl border-2 border-dashed border-border/60 p-6 text-center hover:border-primary/40 transition cursor-pointer"
+            >
+              <div className="text-muted-foreground mb-2 text-sm">
+                <svg className="w-6 h-6 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
               </div>
+              <p className="text-sm font-medium text-foreground">Drag and drop or click</p>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
+              className="hidden"
+            />
+          </div>
+
+          {/* Mode Selection */}
+          {image && (
+            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Selection Mode</h3>
+              <div className="space-y-2">
+                <button
+                  onClick={() => setMode('rectangle')}
+                  className={`w-full px-3 py-2 rounded-xl font-medium transition text-sm ${
+                    mode === 'rectangle'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-foreground hover:bg-muted/80'
+                  }`}
+                >
+                  Rectangle
+                </button>
+                <button
+                  onClick={() => setMode('brush')}
+                  className={`w-full px-3 py-2 rounded-xl font-medium transition text-sm ${
+                    mode === 'brush'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-foreground hover:bg-muted/80'
+                  }`}
+                >
+                  Brush
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Brush Size */}
+          {image && mode === 'brush' && (
+            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Brush Size: {brushRadius}px</h3>
               <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
-                className="hidden"
+                type="range"
+                min="10"
+                max="50"
+                value={brushRadius}
+                onChange={(e) => setBrushRadius(Number(e.target.value))}
+                className="w-full accent-primary"
               />
             </div>
+          )}
 
-            {/* Instructions */}
-            {image && (
-              <>
-                <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                  <h3 className="text-sm font-semibold text-foreground mb-3">How to use</h3>
-                  <ol className="text-xs text-muted-foreground space-y-2 list-decimal list-inside">
-                    <li>Drag to draw rectangle over watermark</li>
-                    <li>Click "Remove Watermark"</li>
-                    <li>Download your cleaned image</li>
-                  </ol>
-                </div>
-
-                {/* Actions */}
-                <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-2">
-                  <button
-                    onClick={handleRemoveWatermark}
-                    disabled={!rect}
-                    className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Remove Watermark
-                  </button>
-                  <button
-                    onClick={handleReset}
-                    className="w-full rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-2.5 flex items-center justify-center gap-2"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    Reset
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* Copyright Notice */}
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4">
-              <p className="text-xs text-muted-foreground">
-                Please ensure you have the right to modify these images.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Panel - Preview */}
-          <div className="lg:col-span-3">
+          {/* Preview Toggle */}
+          {image && (rect || brushPath) && (
             <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <h3 className="text-sm font-semibold text-foreground mb-3">Preview</h3>
-
-              {!image ? (
-                <div className="rounded-xl border border-border/40 bg-muted/30 aspect-video flex items-center justify-center">
-                  <p className="text-sm text-muted-foreground">Upload an image to start</p>
-                </div>
-              ) : processedImageData ? (
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-border/60 overflow-hidden">
-                    <img
-                      src={processedImageData}
-                      alt="Processed"
-                      className="w-full h-auto"
-                    />
-                  </div>
-
-                  <button
-                    onClick={handleDownload}
-                    className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download Cleaned Image
-                  </button>
-
-                  <button
-                    onClick={handleReset}
-                    className="w-full rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-2.5"
-                  >
-                    Continue Editing
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <canvas
-                    ref={canvasRef}
-                    onMouseDown={handleCanvasMouseDown}
-                    onMouseMove={handleCanvasMouseMove}
-                    onMouseUp={handleCanvasMouseUp}
-                    onMouseLeave={handleCanvasMouseUp}
-                    style={{
-                      maxWidth: '100%',
-                      height: 'auto',
-                      cursor: 'crosshair',
-                      borderRadius: '0.75rem',
-                      display: 'block',
-                      border: '1px solid var(--border)',
-                    }}
-                    className="border border-border rounded-xl"
-                  />
-                  <p className="text-sm text-muted-foreground text-center">
-                    {rect ? 'Selection defined {"→"} click "Remove Watermark"' : 'Drag to draw a rectangle over the watermark'}
-                  </p>
-                </div>
-              )}
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showPreview}
+                  onChange={(e) => setShowPreview(e.target.checked)}
+                  className="rounded"
+                />
+                <span className="text-xs font-medium text-foreground">Show selection preview</span>
+              </label>
             </div>
+          )}
 
-            {/* CTA */}
-            {image && (
-              <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center mt-4">
-                <h3 className="text-base font-bold text-foreground mb-1">Need advanced tools?</h3>
-                <p className="text-sm text-muted-foreground">Explore our premium features {"→"}</p>
+          {/* Instructions */}
+          {image && (
+            <>
+              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
+                <h3 className="text-sm font-semibold text-foreground mb-3">How to use</h3>
+                <ol className="text-xs text-muted-foreground space-y-2 list-decimal list-inside">
+                  <li>Select rectangle or brush mode</li>
+                  <li>Draw over the watermark area</li>
+                  <li>Click "Remove Watermark"</li>
+                  <li>Download your cleaned image</li>
+                </ol>
+              </div>
+
+              {/* Actions */}
+              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-2">
+                <button
+                  onClick={handleRemoveWatermark}
+                  disabled={!rect && !brushPath}
+                  className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Remove Watermark
+                </button>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={undo}
+                    disabled={historyIndex <= 0}
+                    className="h-10 rounded-xl border border-border bg-muted text-foreground font-medium text-sm flex items-center justify-center gap-1 hover:bg-muted/80 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Undo2 className="w-4 h-4" />
+                    Undo
+                  </button>
+                  <button
+                    onClick={redo}
+                    disabled={historyIndex >= history.length - 1}
+                    className="h-10 rounded-xl border border-border bg-muted text-foreground font-medium text-sm flex items-center justify-center gap-1 hover:bg-muted/80 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Redo2 className="w-4 h-4" />
+                    Redo
+                  </button>
+                </div>
+
+                <button
+                  onClick={handleReset}
+                  className="w-full rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-2.5 flex items-center justify-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Reset
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* Copyright Notice */}
+          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4">
+            <p className="text-xs text-muted-foreground">
+              Please ensure you have the right to modify these images.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Panel - Preview */}
+        <div className="lg:col-span-3">
+          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Preview</h3>
+
+            {!image ? (
+              <div className="rounded-xl border border-border/40 bg-muted/30 aspect-video flex items-center justify-center">
+                <p className="text-sm text-muted-foreground">Upload an image to start</p>
+              </div>
+            ) : processedImageData ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-border/60 overflow-hidden">
+                  <img src={processedImageData} alt="Processed" className="w-full h-auto" />
+                </div>
+
+                <button
+                  onClick={handleDownload}
+                  className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Cleaned Image
+                </button>
+
+                <button
+                  onClick={handleReset}
+                  className="w-full rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-2.5"
+                >
+                  Continue Editing
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <canvas
+                  ref={canvasRef}
+                  onMouseDown={handleCanvasMouseDown}
+                  onMouseMove={handleCanvasMouseMove}
+                  onMouseUp={handleCanvasMouseUp}
+                  onMouseLeave={handleCanvasMouseUp}
+                  style={{
+                    maxWidth: '100%',
+                    height: 'auto',
+                    cursor: mode === 'brush' ? 'crosshair' : 'crosshair',
+                    borderRadius: '0.75rem',
+                    display: 'block',
+                    border: '1px solid var(--border)',
+                  }}
+                  className="border border-border rounded-xl"
+                />
+                <p className="text-sm text-muted-foreground text-center">
+                  {mode === 'brush'
+                    ? brushPath
+                      ? 'Brush path defined — click "Remove Watermark"'
+                      : 'Click and drag to draw brush selection'
+                    : rect
+                    ? 'Selection defined — click "Remove Watermark"'
+                    : 'Drag to draw a rectangle over the watermark'}
+                </p>
               </div>
             )}
           </div>
+
+          {/* CTA */}
+          {image && (
+            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center mt-4">
+              <h3 className="text-base font-bold text-foreground mb-1">Need advanced tools?</h3>
+              <p className="text-sm text-muted-foreground">Explore our premium features {"->"}< /p>
+            </div>
+          )}
         </div>
       </div>
+    </div>
   );
 };
 

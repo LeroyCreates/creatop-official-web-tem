@@ -37,6 +37,10 @@ const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then(m => ({ default: m.LibraryPage })));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 
+// Referral & Invite system
+const ReferralPage = lazy(() => import("./pages/ReferralPage"));
+const InviteLandingPage = lazy(() => import("./pages/InviteLandingPage"));
+
 // Free tools
 const FreeToolsIndex = lazy(() => import("./pages/FreeToolsIndex"));
 const FT_BackgroundRemover = lazy(() => import("./pages/free-tools/BackgroundRemover"));
@@ -76,6 +80,9 @@ const App = () => (
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/auth/callback" element={<AuthCallback />} />
+                    {/* Referral & Invite system */}
+                    <Route path="/referral" element={<ReferralPage />} />
+                    <Route path="/invite" element={<InviteLandingPage />} />
                     {/* Legacy redirects kept for backwards compat */}
                     <Route path="/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
                     <Route path="/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />

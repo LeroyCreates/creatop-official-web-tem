@@ -266,6 +266,10 @@ export const Navbar = () => {
         {/* Right side */}
         <div className="flex items-center gap-3">
           {isAuthenticated && user ? (
+            <>
+            <div className="hidden md:flex">
+              <LanguageSwitcher />
+            </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="hidden items-center justify-center rounded-full border border-border bg-background p-0.5 transition hover:bg-muted md:flex">
@@ -303,6 +307,7 @@ export const Navbar = () => {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            </>
           ) : (
             <>
               <div className="hidden md:flex">
@@ -422,9 +427,6 @@ export const Navbar = () => {
                           🪙 {balance} Credits
                         </div>
                       )}
-                      <div className="mt-2">
-                        <LanguageSwitcher mobile />
-                      </div>
                       <div className="mt-2 px-2">
                         <LocalizedLink to="/settings" onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
@@ -438,10 +440,8 @@ export const Navbar = () => {
                     </>
                   ) : (
                     <>
-                      <div className="px-2">
-                        <LanguageSwitcher />
-                      </div>
-                      <Button className="w-full rounded-full shadow-lg shadow-primary/20" onClick={() => { setMobileOpen(false); handleGetStarted(); }}>
+                      <LanguageSwitcher mobile />
+                      <Button className="w-full rounded-full shadow-lg shadow-primary/20 mt-1" onClick={() => { setMobileOpen(false); handleGetStarted(); }}>
                         Get started
                       </Button>
                     </>

@@ -730,57 +730,37 @@ const SettingsPage = () => {
                   onClick={() => window.open('https://creatop.ai/guides', '_blank')}
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
-                      <HelpCircle className="h-4 w-4 text-blue-500" />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">{t.helpCenter}</div>
-                      <div className="text-xs text-muted-foreground">{t.helpDesc}</div>
-                    </div>
+                  <div className="text-left">
+                    <div className="text-sm font-medium text-foreground">{t.helpCenter}</div>
+                    <div className="text-xs text-muted-foreground">{t.helpDesc}</div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition shrink-0" />
                 </button>
 
                 <button
-                  onClick={() => window.open('mailto:support@creatop.ai', '_blank')}
+                  onClick={() => window.open('mailto:support@razestar.com', '_blank')}
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
-                      <MessageSquare className="h-4 w-4 text-amber-500" />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">{t.sendFeedback}</div>
-                      <div className="text-xs text-muted-foreground">{t.feedbackDesc}</div>
-                    </div>
+                  <div className="text-left">
+                    <div className="text-sm font-medium text-foreground">{t.sendFeedback}</div>
+                    <div className="text-xs text-muted-foreground">{t.feedbackDesc}</div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition shrink-0" />
                 </button>
 
                 <button
                   onClick={() => navigate('/privacy')}
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-                      <Shield className="h-4 w-4 text-emerald-500" />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-medium text-foreground">{t.privacyPolicy}</div>
-                      <div className="text-xs text-muted-foreground">{t.privacyDesc}</div>
-                    </div>
+                  <div className="text-left">
+                    <div className="text-sm font-medium text-foreground">{t.privacyPolicy}</div>
+                    <div className="text-xs text-muted-foreground">{t.privacyDesc}</div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition shrink-0" />
                 </button>
 
                 <div className="py-3.5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-                      <Info className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground">{t.version}</span>
-                  </div>
+                  <span className="text-sm font-medium text-foreground">{t.version}</span>
                   <span className="text-sm text-muted-foreground">1.2.0</span>
                 </div>
 

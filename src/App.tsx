@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BillingProvider } from "@/contexts/BillingContext";
@@ -128,23 +128,19 @@ const AppRoutes = () => (
   </Routes>
 );
 
-/** Wrapper that syncs URL language prefix with LanguageContext */
-const LangPrefixRoute = () => {
-  const { lang } = useParams<{ lang: string }>();
+/** Wrapper that reads language from URL pathname and syncs with context */
+const LangAwareRoutes = () => {
+  const location = useLocation();
+  // Extract the first path segment to check if it's a language prefix
+  const firstSegment = location.pathname.split("/").filter(Boolean)[0];
+  const isLangRoute = firstSegment && SUPPORTED_PREFIXES.includes(firstSegment) && firstSegment !== "en";
   return (
     <>
-      <LangSync urlLang={lang} />
+      <LangSync urlLang={isLangRoute ? firstSegment : undefined} />
       <AppRoutes />
     </>
   );
 };
-
-const DefaultRoute = () => (
-  <>
-    <LangSync />
-    <AppRoutes />
-  </>
-);
 
 const App = () => (
   <HelmetProvider>
@@ -162,10 +158,10 @@ const App = () => (
                   <Routes>
                     {/* Language-prefixed routes: /zh/*, /ja/*, /fr/*, etc. */}
                     {SUPPORTED_PREFIXES.filter(p => p !== "en").map(prefix => (
-                      <Route key={prefix} path={`/${prefix}/*`} element={<LangPrefixRoute />} />
+                      <Route key={prefix} path={`/${prefix}/*`} element={<LangAwareRoutes />} />
                     ))}
                     {/* Default routes (English, no prefix) */}
-                    <Route path="/*" element={<DefaultRoute />} />
+                    <Route path="/*" element={<LangAwareRoutes />} />
                   </Routes>
                 </Suspense>
                 <MobileBottomBar />

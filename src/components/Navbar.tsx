@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -120,16 +121,16 @@ export const Navbar = () => {
     >
       <div className="container mx-auto flex h-20 items-center justify-between gap-6 px-4 lg:px-20">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 transition-opacity hover:opacity-85">
+        <LocalizedLink to="/" className="flex items-center gap-3 transition-opacity hover:opacity-85">
           <img src="/logo.png" alt="Creatop.ai" className="h-10 w-10 object-contain" />
           <div className="text-lg font-semibold leading-none text-foreground">Creatop.ai</div>
-        </Link>
+        </LocalizedLink>
 
         {/* Desktop nav */}
         <div className="hidden items-center gap-1 lg:flex">
-          <Link to="/" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
+          <LocalizedLink to="/" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
             Home
-          </Link>
+          </LocalizedLink>
 
           {/* Free Tool dropdown */}
           <div className="relative" data-navbar-dropdown>
@@ -145,7 +146,7 @@ export const Navbar = () => {
                 <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">TikTok Tools</p>
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(0, 8).map((item) => (
-                    <Link
+                    <LocalizedLink
                       key={item.href}
                       to={item.href}
                       onClick={() => analytics.navLinkClick(item.label, item.href, 'free_tool')}
@@ -158,14 +159,14 @@ export const Navbar = () => {
                         <div className="text-[13px] font-semibold text-foreground leading-snug">{item.label}</div>
                         <div className="text-[10px] leading-tight text-muted-foreground">{item.description}</div>
                       </div>
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
                 <div className="my-1.5 border-t border-border" />
                 <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Creator Tools</p>
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(8).map((item) => (
-                    <Link
+                    <LocalizedLink
                       key={item.href}
                       to={item.href}
                       onClick={() => analytics.navLinkClick(item.label, item.href, 'free_tool')}
@@ -178,35 +179,35 @@ export const Navbar = () => {
                         <div className="text-[13px] font-semibold text-foreground leading-snug">{item.label}</div>
                         <div className="text-[10px] leading-tight text-muted-foreground">{item.description}</div>
                       </div>
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
                 <div className="my-1.5 border-t border-border" />
-                <Link
+                <LocalizedLink
                   to="/free-tools"
                   onClick={() => { setOpenDropdown(null); analytics.navLinkClick("View All Free Tools", "/free-tools", "free_tool"); }}
                   className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[12px] font-semibold text-primary transition-all hover:bg-primary/10"
                 >
                   View All Free Tools {"→"}
-                </Link>
+                </LocalizedLink>
               </div>
             )}
           </div>
 
-          {/* Featured Tool dropdown */}
+          {/* Pro Tool dropdown */}
           <div className="relative" data-navbar-dropdown>
             <button
               onClick={() => toggleDropdown("tools")}
               className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              Featured Tool
+              Pro Tool
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "tools" ? "rotate-180" : ""}`} />
             </button>
             {openDropdown === "tools" && (
               <div className="absolute left-0 top-full mt-2 w-72 animate-fade-in rounded-2xl border border-border bg-popover p-2 shadow-xl">
                 <div className="flex flex-col gap-1">
                   {toolItems.map((item) => (
-                    <Link
+                    <LocalizedLink
                       key={item.slug}
                       to={(item as any).href || `/tools/${item.slug}/use`}
                       onClick={() => analytics.navLinkClick(item.label, (item as any).href || `/tools/${item.slug}/use`, 'featured_tool')}
@@ -219,13 +220,13 @@ export const Navbar = () => {
                         <div className="text-sm font-semibold text-foreground leading-snug">{item.label}</div>
                         <div className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{item.description}</div>
                       </div>
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
                 <div className="mt-1 border-t border-border pt-1">
-                  <Link to="/tools" className="block rounded-lg px-3 py-2 text-center text-xs font-medium text-primary transition hover:bg-primary/5">
+                  <LocalizedLink to="/tools" className="block rounded-lg px-3 py-2 text-center text-xs font-medium text-primary transition hover:bg-primary/5">
                     View all tools →
-                  </Link>
+                  </LocalizedLink>
                 </div>
               </div>
             )}
@@ -243,7 +244,7 @@ export const Navbar = () => {
             {openDropdown === "resources" && (
               <div className="absolute left-0 top-full mt-2 w-64 animate-fade-in rounded-xl border border-border bg-popover p-2 shadow-lg">
                 {resourceItems.map((item) => (
-                  <Link key={item.to} to={item.to} onClick={() => analytics.navLinkClick(item.label, item.to, 'resources')} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
+                  <LocalizedLink key={item.to} to={item.to} onClick={() => analytics.navLinkClick(item.label, item.to, 'resources')} className="flex items-start gap-3 rounded-lg p-3 transition hover:bg-muted">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                       <item.icon className="h-4 w-4" />
                     </div>
@@ -251,7 +252,7 @@ export const Navbar = () => {
                       <div className="text-sm font-medium text-foreground">{item.label}</div>
                       <div className="text-xs text-muted-foreground">{item.description}</div>
                     </div>
-                  </Link>
+                  </LocalizedLink>
                 ))}
               </div>
             )}
@@ -325,9 +326,9 @@ export const Navbar = () => {
             </SheetTrigger>
             <SheetContent side="right" className="w-80 overflow-y-auto">
               <div className="mt-8 flex flex-col gap-2">
-                <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px] flex items-center">
+                <LocalizedLink to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px] flex items-center">
                   Home
-                </Link>
+                </LocalizedLink>
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
@@ -337,10 +338,10 @@ export const Navbar = () => {
                   <CollapsibleContent>
                     <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
                       {freeToolItems.map((item) => (
-                        <Link key={item.href} to={item.href} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                        <LocalizedLink key={item.href} to={item.href} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
                           <item.icon className="h-4 w-4" />
                           {item.label}
-                        </Link>
+                        </LocalizedLink>
                       ))}
                     </div>
                   </CollapsibleContent>
@@ -348,20 +349,30 @@ export const Navbar = () => {
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
-                    Featured Tool
+                    Pro Tool
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
-                    <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
+                    <div className="ml-4 flex flex-col gap-0.5 border-l-2 border-border pl-3">
                       {toolItems.map((item) => (
-                        <Link key={item.slug} to={(item as any).href || `/tools/${item.slug}/use`} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
-                          <item.icon className="h-4 w-4" />
-                          {item.label}
-                        </Link>
+                        <LocalizedLink
+                          key={item.slug}
+                          to={(item as any).href || `/tools/${item.slug}/use`}
+                          onClick={() => setMobileOpen(false)}
+                          className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-muted"
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                            <item.icon className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-semibold text-foreground leading-snug">{item.label}</div>
+                            <div className="text-[10px] leading-tight text-muted-foreground truncate">{item.description}</div>
+                          </div>
+                        </LocalizedLink>
                       ))}
-                      <Link to="/tools" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-xs font-medium text-primary transition hover:bg-primary/5">
+                      <LocalizedLink to="/tools" onClick={() => setMobileOpen(false)} className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[12px] font-semibold text-primary transition hover:bg-primary/10 mt-0.5">
                         View all tools →
-                      </Link>
+                      </LocalizedLink>
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
@@ -374,10 +385,10 @@ export const Navbar = () => {
                   <CollapsibleContent>
                     <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
                       {resourceItems.map((item) => (
-                        <Link key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                        <LocalizedLink key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
                           <item.icon className="h-4 w-4" />
                           {item.label}
-                        </Link>
+                        </LocalizedLink>
                       ))}
                     </div>
                   </CollapsibleContent>
@@ -411,14 +422,15 @@ export const Navbar = () => {
                           🪙 {balance} Credits
                         </div>
                       )}
-                      <Button variant="secondary" className="w-full justify-start mt-2" onClick={() => { setMobileOpen(false); navigate("/library"); }}>
-                        <FileText className="mr-2 h-4 w-4" /> Library
-                      </Button>
-                      <Button variant="secondary" className="w-full justify-start mt-2" onClick={() => { setMobileOpen(false); navigate("/settings"); }}>
-                        <Settings className="mr-2 h-4 w-4" /> Settings
-                      </Button>
+                      <div className="mt-2">
+                        <LanguageSwitcher mobile />
+                      </div>
                       <div className="mt-2 px-2">
-                        <LanguageSwitcher />
+                        <LocalizedLink to="/settings" onClick={() => setMobileOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
+                          <Settings className="h-4 w-4 text-muted-foreground" />
+                          Settings
+                        </LocalizedLink>
                       </div>
                       <Button variant="outline" className="w-full rounded-full mt-2" onClick={() => { setMobileOpen(false); logout(); }}>
                         <LogOut className="mr-2 h-4 w-4" /> Log out

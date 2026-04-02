@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBilling } from "@/contexts/BillingContext";
@@ -24,6 +24,9 @@ import { billingService, type CreditsTransaction, type PayOrder } from "@/servic
 import { planService, type PlanProduct, type CreditPack } from "@/services/planService";
 import { paymentService } from "@/services/paymentService";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 
 /* ── Helpers ── */
 function fmtCredits(val: number | null | undefined): string {
@@ -194,9 +197,33 @@ const SettingsPage = () => {
   const [activeSection, setActiveSection] = useState('account');
   const t = useSettingsText(language);
 
+  // Mobile tab scroll fade
+  const tabScrollRef = useRef<HTMLDivElement>(null);
+  const [isTabScrollEnd, setIsTabScrollEnd] = useState(false);
+
+  // Plans carousel dot indicator
+  const plansScrollRef = useRef<HTMLDivElement>(null);
+  const [activePlanDot, setActivePlanDot] = useState(0);
+
   useEffect(() => {
     if (isAuthenticated) loadBillingData();
   }, [isAuthenticated, language]);
+
+  // Auto-scroll plans carousel to Standard card on mobile
+  useEffect(() => {
+    const el = plansScrollRef.current;
+    if (!el || displayPlans.length === 0) return;
+    const standardIdx = displayPlans.findIndex(p =>
+      /standard|标准/i.test(p.planName || '')
+    );
+    const targetIdx = standardIdx >= 0 ? standardIdx : 0;
+    if (targetIdx > 0) {
+      const cardWidth = el.scrollWidth / displayPlans.length;
+      el.scrollLeft = cardWidth * targetIdx;
+      setActivePlanDot(targetIdx);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plans]);
 
   const loadBillingData = async () => {
     setLoadingData(true);
@@ -303,24 +330,39 @@ const SettingsPage = () => {
         </div>
 
         {/* ── Mobile Tab Navigation ── */}
-        <div className="md:hidden flex gap-1 overflow-x-auto pb-4 -mx-1 px-1 scrollbar-none">
-          {NAV_ITEMS.map(item => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition shrink-0 ${
-                  activeSection === item.id
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="md:hidden relative overflow-hidden mb-1">
+          <div
+            ref={tabScrollRef}
+            onScroll={() => {
+              const el = tabScrollRef.current;
+              if (!el) return;
+              setIsTabScrollEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+            }}
+            className="flex gap-1 overflow-x-auto pb-4 -mx-1 px-1 scrollbar-none"
+          >
+            {NAV_ITEMS.map(item => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition shrink-0 ${
+                    activeSection === item.id
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+          {/* Right fade gradient — hints at more tabs to scroll */}
+          <div
+            className={`pointer-events-none absolute right-0 top-0 bottom-4 w-12 transition-opacity duration-200 ${isTabScrollEnd ? 'opacity-0' : 'opacity-100'}`}
+            style={{ background: 'linear-gradient(to right, transparent, hsl(var(--background)))' }}
+          />
         </div>
 
         <div className="flex gap-8">
@@ -478,7 +520,17 @@ const SettingsPage = () => {
                   {loadingData && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* Carousel wrapper: horizontal scroll on mobile, grid on sm+ */}
+                <div
+                  ref={plansScrollRef}
+                  onScroll={() => {
+                    const el = plansScrollRef.current;
+                    if (!el || displayPlans.length === 0) return;
+                    const cardWidth = el.scrollWidth / displayPlans.length;
+                    setActivePlanDot(Math.min(displayPlans.length - 1, Math.round(el.scrollLeft / cardWidth)));
+                  }}
+                  className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-1 -mx-1 px-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none lg:grid-cols-3 sm:gap-3 sm:pb-0 sm:mx-0 sm:px-0"
+                >
                   {displayPlans.map((p) => {
                     const price = Number(p.discountPrice ?? p.price) || 0;
                     const origPrice = Number(p.price) || 0;
@@ -486,7 +538,7 @@ const SettingsPage = () => {
                     const isActive = planRoleName?.toLowerCase() === p.planName?.toLowerCase();
 
                     return (
-                      <div key={p.id} className={`relative rounded-xl border-2 p-4 flex flex-col justify-between transition-all ${
+                      <div key={p.id} className={`relative rounded-xl border-2 p-4 flex flex-col justify-between transition-all min-w-[248px] snap-start shrink-0 sm:min-w-0 sm:snap-align-none sm:shrink ${
                         isActive
                           ? 'border-primary bg-primary/5 shadow-sm'
                           : 'border-border/50 hover:border-primary/30 hover:shadow-sm'
@@ -540,6 +592,20 @@ const SettingsPage = () => {
                     );
                   })}
                 </div>
+
+                {/* Carousel dot indicators — mobile only */}
+                {displayPlans.length > 1 && (
+                  <div className="flex justify-center gap-1.5 mt-2.5 sm:hidden">
+                    {displayPlans.map((_, i) => (
+                      <div
+                        key={i}
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          activePlanDot === i ? 'w-5 bg-primary' : 'w-2 bg-muted-foreground/30'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
 
                 {/* Enterprise */}
                 {enterprisePlan && (
@@ -634,15 +700,16 @@ const SettingsPage = () => {
 
               <div className="rounded-xl border border-border bg-card px-5 divide-y divide-border/50">
                 <SettingsRow label={t.language} description="">
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value as Language)}
-                    className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring transition min-w-[140px]"
-                  >
-                    {(Object.entries(LANGUAGES) as [Language, string][]).map(([code, label]) => (
-                      <option key={code} value={code}>{label}</option>
-                    ))}
-                  </select>
+                  <Select value={language} onValueChange={(v) => setLanguage(v as Language)}>
+                    <SelectTrigger className="min-w-[160px] h-9 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.entries(LANGUAGES) as [Language, string][]).map(([code, label]) => (
+                        <SelectItem key={code} value={code}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </SettingsRow>
 
                 <SettingsRow label={t.creditAlerts} description={t.creditAlertsDesc}>
@@ -716,6 +783,17 @@ const SettingsPage = () => {
                   </div>
                   <span className="text-sm text-muted-foreground">1.2.0</span>
                 </div>
+
+                {/* Mobile Log out button — shown only on mobile, desktop uses sidebar */}
+                <button
+                  onClick={logout}
+                  className="md:hidden flex items-center gap-3 w-full py-3.5 text-sm font-medium text-destructive hover:bg-destructive/5 rounded-lg transition-colors -mx-1 px-1 border-t border-border/30"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+                    <LogOut className="h-4 w-4 text-destructive" />
+                  </div>
+                  {t.logout}
+                </button>
               </div>
             </section>
 

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BillingProvider } from "@/contexts/BillingContext";
@@ -11,7 +11,10 @@ import { Suspense, lazy, useEffect } from "react";
 import { LoginModal } from "@/components/LoginModal";
 import { ResourcesLayout } from "@/components/ResourcesLayout";
 import { FreeToolLayout } from "@/components/FreeToolLayout";
+import { MobileBottomBar } from "@/components/MobileBottomBar";
+import { LangSync } from "@/components/LangSync";
 import { analytics } from "@/services/analyticsService";
+import { SUPPORTED_PREFIXES } from "@/utils/i18n";
 import Index from "./pages/Index";
 
 /** Fires analytics.pageView on every SPA route change */
@@ -64,6 +67,85 @@ const RouteLoader = () => (
   <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Loading…</div>
 );
 
+/** All application routes (shared between default and language-prefixed paths) */
+const AppRoutes = () => (
+  <Routes>
+    <Route path="/" element={<Index />} />
+    <Route path="/auth/callback" element={<AuthCallback />} />
+    {/* Referral & Invite system */}
+    <Route path="/referral" element={<ReferralPage />} />
+    <Route path="/invite" element={<InviteLandingPage />} />
+    {/* Legacy redirects kept for backwards compat */}
+    <Route path="/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
+    <Route path="/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
+    <Route path="/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
+    <Route path="/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
+    {/* Canonical /resources/* routes */}
+    <Route path="/resources" element={<ResourcesPage />} />
+    <Route path="/resources/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
+    <Route path="/resources/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
+    <Route path="/resources/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
+    <Route path="/resources/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
+    <Route path="/resources/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
+    <Route path="/resources/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
+    <Route path="/resources/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
+    <Route path="/resources/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
+    <Route path="/resources/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
+    <Route path="/resources/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
+    {/* Old flat routes still work (sidebar added) */}
+    <Route path="/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
+    <Route path="/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
+    <Route path="/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
+    <Route path="/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
+    <Route path="/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
+    <Route path="/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
+    {/* Free tools */}
+    <Route path="/free-tools" element={<FreeToolsIndex />} />
+    <Route path="/free-tools/background-remover" element={<FreeToolLayout toolSlug="background-remover"><FT_BackgroundRemover /></FreeToolLayout>} />
+    <Route path="/free-tools/image-compressor" element={<FreeToolLayout toolSlug="image-compressor"><FT_ImageCompressor /></FreeToolLayout>} />
+    <Route path="/free-tools/watermark-remover" element={<FreeToolLayout toolSlug="watermark-remover"><FT_WatermarkRemover /></FreeToolLayout>} />
+    <Route path="/free-tools/thumbnail-maker" element={<FreeToolLayout toolSlug="thumbnail-maker"><FT_ThumbnailMaker /></FreeToolLayout>} />
+    <Route path="/free-tools/color-palette-generator" element={<FreeToolLayout toolSlug="color-palette-generator"><FT_ColorPaletteGenerator /></FreeToolLayout>} />
+    <Route path="/free-tools/video-to-gif" element={<FreeToolLayout toolSlug="video-to-gif"><FT_VideoToGif /></FreeToolLayout>} />
+    <Route path="/free-tools/character-counter" element={<FreeToolLayout toolSlug="character-counter"><FT_CharacterCounter /></FreeToolLayout>} />
+    <Route path="/free-tools/hashtag-generator" element={<FreeToolLayout toolSlug="hashtag-generator"><FT_HashtagGenerator /></FreeToolLayout>} />
+    <Route path="/free-tools/username-generator" element={<FreeToolLayout toolSlug="username-generator"><FT_UsernameGenerator /></FreeToolLayout>} />
+    <Route path="/free-tools/best-time-to-post" element={<FreeToolLayout toolSlug="best-time-to-post"><FT_BestTimeToPost /></FreeToolLayout>} />
+    <Route path="/free-tools/engagement-calculator" element={<FreeToolLayout toolSlug="engagement-calculator"><FT_EngagementCalculator /></FreeToolLayout>} />
+    <Route path="/free-tools/script-timer" element={<FreeToolLayout toolSlug="script-timer"><FT_ScriptTimer /></FreeToolLayout>} />
+    <Route path="/free-tools/utm-builder" element={<FreeToolLayout toolSlug="utm-builder"><FT_UtmBuilder /></FreeToolLayout>} />
+    <Route path="/free-tools/banned-words-checker" element={<FreeToolLayout toolSlug="banned-words-checker"><FT_BannedWordsChecker /></FreeToolLayout>} />
+
+    <Route path="/tools" element={<ToolsPage />} />
+    <Route path="/tools/:slug" element={<ToolDetailPage />} />
+    <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
+    <Route path="/library" element={<LibraryPage />} />
+    <Route path="/settings" element={<SettingsPage />} />
+    <Route path="/privacy" element={<Privacy />} />
+    <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
+    <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
+
+/** Wrapper that syncs URL language prefix with LanguageContext */
+const LangPrefixRoute = () => {
+  const { lang } = useParams<{ lang: string }>();
+  return (
+    <>
+      <LangSync urlLang={lang} />
+      <AppRoutes />
+    </>
+  );
+};
+
+const DefaultRoute = () => (
+  <>
+    <LangSync />
+    <AppRoutes />
+  </>
+);
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -78,63 +160,15 @@ const App = () => (
                 <RouteTracker />
                 <Suspense fallback={<RouteLoader />}>
                   <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/auth/callback" element={<AuthCallback />} />
-                    {/* Referral & Invite system */}
-                    <Route path="/referral" element={<ReferralPage />} />
-                    <Route path="/invite" element={<InviteLandingPage />} />
-                    {/* Legacy redirects kept for backwards compat */}
-                    <Route path="/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
-                    <Route path="/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
-                    <Route path="/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
-                    <Route path="/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
-                    {/* Canonical /resources/* routes */}
-                    <Route path="/resources" element={<ResourcesPage />} />
-                    <Route path="/resources/blog" element={<ResourcesLayout><CollectionPage collection="blog" /></ResourcesLayout>} />
-                    <Route path="/resources/blog/:slug" element={<ResourcesLayout><ContentArticlePage collection="blog" /></ResourcesLayout>} />
-                    <Route path="/resources/guides" element={<ResourcesLayout><CollectionPage collection="guides" /></ResourcesLayout>} />
-                    <Route path="/resources/guides/:slug" element={<ResourcesLayout><ContentArticlePage collection="guides" /></ResourcesLayout>} />
-                    <Route path="/resources/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
-                    <Route path="/resources/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
-                    <Route path="/resources/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
-                    <Route path="/resources/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
-                    <Route path="/resources/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
-                    <Route path="/resources/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
-                    {/* Old flat routes still work (sidebar added) */}
-                    <Route path="/templates" element={<ResourcesLayout><CollectionPage collection="templates" /></ResourcesLayout>} />
-                    <Route path="/templates/:slug" element={<ResourcesLayout><ContentArticlePage collection="templates" /></ResourcesLayout>} />
-                    <Route path="/compare" element={<ResourcesLayout><CollectionPage collection="compare" /></ResourcesLayout>} />
-                    <Route path="/compare/:slug" element={<ResourcesLayout><ContentArticlePage collection="compare" /></ResourcesLayout>} />
-                    <Route path="/examples" element={<ResourcesLayout><CollectionPage collection="examples" /></ResourcesLayout>} />
-                    <Route path="/examples/:slug" element={<ResourcesLayout><ContentArticlePage collection="examples" /></ResourcesLayout>} />
-                    {/* Free tools */}
-                    <Route path="/free-tools" element={<FreeToolsIndex />} />
-                    <Route path="/free-tools/background-remover" element={<FreeToolLayout toolSlug="background-remover"><FT_BackgroundRemover /></FreeToolLayout>} />
-                    <Route path="/free-tools/image-compressor" element={<FreeToolLayout toolSlug="image-compressor"><FT_ImageCompressor /></FreeToolLayout>} />
-                    <Route path="/free-tools/watermark-remover" element={<FreeToolLayout toolSlug="watermark-remover"><FT_WatermarkRemover /></FreeToolLayout>} />
-                    <Route path="/free-tools/thumbnail-maker" element={<FreeToolLayout toolSlug="thumbnail-maker"><FT_ThumbnailMaker /></FreeToolLayout>} />
-                    <Route path="/free-tools/color-palette-generator" element={<FreeToolLayout toolSlug="color-palette-generator"><FT_ColorPaletteGenerator /></FreeToolLayout>} />
-                    <Route path="/free-tools/video-to-gif" element={<FreeToolLayout toolSlug="video-to-gif"><FT_VideoToGif /></FreeToolLayout>} />
-                    <Route path="/free-tools/character-counter" element={<FreeToolLayout toolSlug="character-counter"><FT_CharacterCounter /></FreeToolLayout>} />
-                    <Route path="/free-tools/hashtag-generator" element={<FreeToolLayout toolSlug="hashtag-generator"><FT_HashtagGenerator /></FreeToolLayout>} />
-                    <Route path="/free-tools/username-generator" element={<FreeToolLayout toolSlug="username-generator"><FT_UsernameGenerator /></FreeToolLayout>} />
-                    <Route path="/free-tools/best-time-to-post" element={<FreeToolLayout toolSlug="best-time-to-post"><FT_BestTimeToPost /></FreeToolLayout>} />
-                    <Route path="/free-tools/engagement-calculator" element={<FreeToolLayout toolSlug="engagement-calculator"><FT_EngagementCalculator /></FreeToolLayout>} />
-                    <Route path="/free-tools/script-timer" element={<FreeToolLayout toolSlug="script-timer"><FT_ScriptTimer /></FreeToolLayout>} />
-                    <Route path="/free-tools/utm-builder" element={<FreeToolLayout toolSlug="utm-builder"><FT_UtmBuilder /></FreeToolLayout>} />
-                    <Route path="/free-tools/banned-words-checker" element={<FreeToolLayout toolSlug="banned-words-checker"><FT_BannedWordsChecker /></FreeToolLayout>} />
-
-                    <Route path="/tools" element={<ToolsPage />} />
-                    <Route path="/tools/:slug" element={<ToolDetailPage />} />
-                    <Route path="/tools/:slug/use" element={<ToolWorkspacePage />} />
-                    <Route path="/library" element={<LibraryPage />} />
-                    <Route path="/settings" element={<SettingsPage />} />
-                    <Route path="/privacy" element={<Privacy />} />
-                    <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
-                    <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
-                    <Route path="*" element={<NotFound />} />
+                    {/* Language-prefixed routes: /zh/*, /ja/*, /fr/*, etc. */}
+                    {SUPPORTED_PREFIXES.filter(p => p !== "en").map(prefix => (
+                      <Route key={prefix} path={`/${prefix}/*`} element={<LangPrefixRoute />} />
+                    ))}
+                    {/* Default routes (English, no prefix) */}
+                    <Route path="/*" element={<DefaultRoute />} />
                   </Routes>
                 </Suspense>
+                <MobileBottomBar />
               </BrowserRouter>
             </TooltipProvider>
           </BillingProvider>

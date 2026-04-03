@@ -20,67 +20,11 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
 
-const tools = [
-  {
-    slug: "video-analyzer",
-    title: "Video Analyzer",
-    tagline: "Decode winning patterns from any TikTok video",
-    description:
-      "Paste any TikTok URL and get an AI-powered breakdown of hooks, pacing, visual style, and engagement triggers.",
-    icon: Search,
-    gradient: "from-primary to-primary-glow",
-    highlights: [
-      "Hook & opening analysis in seconds",
-      "Pacing and transition breakdown",
-      "Engagement trigger detection",
-      "Competitor style comparison",
-    ],
-  },
-  {
-    slug: "script-generator",
-    title: "Script Generator",
-    tagline: "Turn insights into shoot-ready scripts",
-    description:
-      "Generate complete TikTok scripts with proven hooks, compelling body copy, and effective CTAs tailored to your niche.",
-    icon: FileText,
-    gradient: "from-accent to-primary",
-    highlights: [
-      "Niche-specific hook generation",
-      "Multiple format support",
-      "Trend-aware content creation",
-      "A/B script variations",
-    ],
-  },
-  {
-    slug: "deep-chat",
-    title: "Deep Chat",
-    tagline: "Your AI content strategist",
-    description:
-      "Have in-depth conversations about TikTok strategy with an AI that understands the platform inside out.",
-    icon: MessageCircle,
-    gradient: "from-primary-glow to-accent",
-    highlights: [
-      "Personalized strategy sessions",
-      "Trend timing predictions",
-      "Audience growth advice",
-      "Monetization playbooks",
-    ],
-  },
-  {
-    slug: "banned-words",
-    title: "Banned Words Checker",
-    tagline: "Keep your content safe from shadow bans",
-    description:
-      "Scan your scripts and captions for words and phrases that could trigger TikTok's content filters or reduce your reach.",
-    icon: ShieldAlert,
-    gradient: "from-destructive/80 to-primary",
-    highlights: [
-      "Real-time script scanning",
-      "Up-to-date banned word database",
-      "Safe alternative suggestions",
-      "Multi-language support",
-    ],
-  },
+const toolMeta = [
+  { slug: "video-analyzer" as const, icon: Search, gradient: "from-primary to-primary-glow" },
+  { slug: "script-generator" as const, icon: FileText, gradient: "from-accent to-primary" },
+  { slug: "deep-chat" as const, icon: MessageCircle, gradient: "from-primary-glow to-accent" },
+  { slug: "banned-words" as const, icon: ShieldAlert, gradient: "from-destructive/80 to-primary" },
 ];
 
 const ToolsPage = () => {
@@ -88,11 +32,16 @@ const ToolsPage = () => {
   const heroReveal = useScrollReveal({ threshold: 0.1 });
   const listReveal = useScrollReveal({ threshold: 0.05 });
 
+  const tools = toolMeta.map((meta) => ({
+    ...meta,
+    ...(t.toolDefinitions as any)[meta.slug],
+  }));
+
   return (
     <>
       <SEOHead
-        title="AI Tools for TikTok Creators — Creatop.ai"
-        description="Powerful AI tools to analyze viral TikTok videos, generate scripts, check banned words, and get expert content strategy advice."
+        title={(t.toolsPage as any).seoTitle || "AI Tools for TikTok Creators — Creatop.ai"}
+        description={(t.toolsPage as any).seoDescription || "Powerful AI tools to analyze viral TikTok videos, generate scripts, check banned words, and get expert content strategy advice."}
       />
       <Navbar />
       <main className="grain-overlay min-h-screen pt-20">

@@ -13,79 +13,19 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
 
-const toolData: Record<
-  string,
-  {
-    title: string;
-    tagline: string;
-    description: string;
-    features: string[];
-    icon: typeof Search;
-    gradient: string;
-  }
-> = {
-  "video-analyzer": {
-    title: "Video Analyzer",
-    tagline: "Decode what makes TikTok videos go viral",
-    description:
-      "Paste any TikTok URL and let AI break down the hook, pacing, visual style, audio choice, and engagement triggers. Understand the exact patterns behind top-performing content so you can replicate success.",
-    features: [
-      "Hook analysis — identify what captures attention in the first 3 seconds",
-      "Pacing breakdown — understand rhythm and scene transitions",
-      "Engagement triggers — discover CTAs, comments bait, and share hooks",
-      "Competitor benchmarking — compare your style against viral creators",
-    ],
-    icon: Search,
-    gradient: "from-primary to-primary-glow",
-  },
-  "script-generator": {
-    title: "Script Generator",
-    tagline: "Turn insights into shoot-ready scripts",
-    description:
-      "Generate complete TikTok scripts with proven hooks, compelling body copy, and effective CTAs — all tailored to your niche and style. Stop staring at a blank page.",
-    features: [
-      "Niche-specific hooks — optimized for your content category",
-      "Multiple script formats — talking head, voiceover, skit, tutorial",
-      "Trend integration — weave trending sounds and topics naturally",
-      "A/B variations — get multiple options to test what resonates",
-    ],
-    icon: FileText,
-    gradient: "from-accent to-primary",
-  },
-  "deep-chat": {
-    title: "Deep Chat",
-    tagline: "Your AI content strategist",
-    description:
-      "Have in-depth conversations about your TikTok strategy with an AI that understands the platform inside out. Get personalized advice on content calendars, trend timing, audience growth, and monetization.",
-    features: [
-      "Strategy sessions — plan your content calendar with AI guidance",
-      "Trend analysis — understand what's about to blow up",
-      "Audience insights — learn what your target viewers want",
-      "Growth playbooks — get step-by-step plans for your goals",
-    ],
-    icon: MessageCircle,
-    gradient: "from-primary-glow to-accent",
-  },
-  "banned-words": {
-    title: "Banned Words Checker",
-    tagline: "Keep your content safe from shadow bans",
-    description:
-      "Scan your scripts and captions for words and phrases that could trigger TikTok's content filters or reduce your reach. Stay compliant and maximize your visibility.",
-    features: [
-      "Real-time script scanning — paste your text and get instant feedback",
-      "Up-to-date banned word database — continuously updated with latest TikTok policies",
-      "Safe alternative suggestions — get recommended replacements for flagged words",
-      "Multi-language support — check content in multiple languages",
-    ],
-    icon: ShieldAlert,
-    gradient: "from-destructive/80 to-primary",
-  },
+const toolMeta: Record<string, { icon: typeof Search; gradient: string }> = {
+  "video-analyzer": { icon: Search, gradient: "from-primary to-primary-glow" },
+  "script-generator": { icon: FileText, gradient: "from-accent to-primary" },
+  "deep-chat": { icon: MessageCircle, gradient: "from-primary-glow to-accent" },
+  "banned-words": { icon: ShieldAlert, gradient: "from-destructive/80 to-primary" },
 };
 
 const ToolDetailPage = () => {
   const { t } = useLanguage();
   const { slug } = useParams<{ slug: string }>();
-  const tool = slug ? toolData[slug] : null;
+  const meta = slug ? toolMeta[slug] : null;
+  const toolDef = slug ? (t.toolDefinitions as any)[slug] : null;
+  const tool = meta && toolDef ? { ...meta, ...toolDef } : null;
 
   useEffect(() => {
     if (slug) analytics.toolDetailView(slug);

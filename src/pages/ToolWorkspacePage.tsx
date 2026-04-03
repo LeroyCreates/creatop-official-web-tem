@@ -1,9 +1,10 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -47,68 +48,45 @@ import {
   UtmBuilder, ScriptTimer,
 } from '@/pages/free-tools';
 
-/* ────────── Operation hints per tool ────────── */
-const TOOL_HINTS: Record<string, string> = {
-  'video-analyzer': 'Paste a TikTok video URL or upload a video file to get started',
-  'script-generator': 'Fill in your product details or pick from library and generate a script',
-  'deep-chat': 'Ask any content strategy question below',
-  'video-download': 'Save TikTok videos without watermark — up to 5 videos per day, completely free',
-  'audio-extract': 'Extract audio from any TikTok video as a WAV file — unlimited and always free',
-  'banned-words': 'Paste your text or video URL to scan for restricted content',
-  'engagement-calculator': 'Calculate your TikTok engagement rate and compare with industry benchmarks',
-  'banned-words-basic': 'Quick check if a word or phrase is restricted on TikTok',
-  'hashtag-generator': 'Get optimized hashtag combinations for your TikTok niche',
-  'best-time-to-post': 'Find the best times to post on TikTok based on your niche',
-  'username-generator': 'Generate creative and available TikTok username ideas',
-  'character-counter': 'Count characters for TikTok captions, bios, and comments',
-  'background-remover': 'Remove image backgrounds — perfect for TikTok Shop product photos',
-  'watermark-remover': 'Remove watermarks from images using smart pixel interpolation',
-  'image-compressor': 'Compress images while maintaining quality — supports batch processing',
-  'video-to-gif': 'Extract frames from video clips to create animated previews',
-  'thumbnail-maker': 'Create eye-catching thumbnails for TikTok, YouTube, and Instagram',
-  'color-palette': 'Extract color palettes from images and generate harmonious color schemes',
-  'utm-builder': 'Build trackable URLs with UTM parameters for TikTok campaigns',
-  'script-timer': 'Estimate video duration from your script — supports English and Chinese',
-};
-
-/* ────────── Tab config ────────── */
-/* Featured Tool sidebar tabs — 4 buttons, no gap */
-const FEATURED_TABS = [
-  { key: 'video-analyzer', label: 'Analysis', icon: Search },
-  { key: 'script-generator', label: 'Scripts', icon: FileText },
-  { key: 'banned-words', label: 'Checks', icon: ShieldAlert },
-  { key: 'library', label: 'Library', icon: Library },
+/* ────────── Tab config (structural data only — labels resolved from translations) ────────── */
+/* Tab label keys map to t.workspace.tabs[labelKey] */
+const FEATURED_TABS_STRUCT = [
+  { key: 'video-analyzer', labelKey: 'analysis', icon: Search },
+  { key: 'script-generator', labelKey: 'scripts', icon: FileText },
+  { key: 'banned-words', labelKey: 'checks', icon: ShieldAlert },
+  { key: 'library', labelKey: 'library', icon: Library },
 ] as const;
 
-/* Free Tool sidebar tabs */
-const FREE_TABS = [
-  { key: 'video-download', label: 'Video Download', icon: Download },
-  { key: 'audio-extract', label: 'Audio Extract', icon: Volume2 },
-  { key: 'engagement-calculator', label: 'Engagement Calc', icon: TrendingUp },
-  { key: 'banned-words-basic', label: 'Word Checker', icon: ShieldAlert },
-  { key: 'hashtag-generator', label: 'Hashtag Gen', icon: Compass },
-  { key: 'best-time-to-post', label: 'Best Time', icon: BarChart3 },
-  { key: 'username-generator', label: 'Username Gen', icon: Users },
-  { key: 'character-counter', label: 'Char Counter', icon: FileText },
-  { key: 'background-remover', label: 'BG Remover', icon: Wand2 },
-  { key: 'watermark-remover', label: 'Watermark', icon: Trash },
-  { key: 'image-compressor', label: 'Compressor', icon: Zap },
-  { key: 'video-to-gif', label: 'Video→GIF', icon: Play },
-  { key: 'thumbnail-maker', label: 'Thumbnail', icon: Eye },
-  { key: 'color-palette', label: 'Colors', icon: Lightbulb },
-  { key: 'utm-builder', label: 'UTM Builder', icon: Target },
-  { key: 'script-timer', label: 'Script Timer', icon: Pen },
+const FREE_TABS_STRUCT = [
+  { key: 'video-download', labelKey: 'videoDownload', icon: Download },
+  { key: 'audio-extract', labelKey: 'audioExtract', icon: Volume2 },
+  { key: 'engagement-calculator', labelKey: 'engagementCalc', icon: TrendingUp },
+  { key: 'banned-words-basic', labelKey: 'wordChecker', icon: ShieldAlert },
+  { key: 'hashtag-generator', labelKey: 'hashtagGen', icon: Compass },
+  { key: 'best-time-to-post', labelKey: 'bestTime', icon: BarChart3 },
+  { key: 'username-generator', labelKey: 'usernameGen', icon: Users },
+  { key: 'character-counter', labelKey: 'charCounter', icon: FileText },
+  { key: 'background-remover', labelKey: 'bgRemover', icon: Wand2 },
+  { key: 'watermark-remover', labelKey: 'watermark', icon: Trash },
+  { key: 'image-compressor', labelKey: 'compressor', icon: Zap },
+  { key: 'video-to-gif', labelKey: 'videoToGif', icon: Play },
+  { key: 'thumbnail-maker', labelKey: 'thumbnail', icon: Eye },
+  { key: 'color-palette', labelKey: 'colors', icon: Lightbulb },
+  { key: 'utm-builder', labelKey: 'utmBuilder', icon: Target },
+  { key: 'script-timer', labelKey: 'scriptTimer', icon: Pen },
 ] as const;
 
 /* All tabs combined for type inference and panel mapping */
-const TABS = [...FEATURED_TABS, ...FREE_TABS, { key: 'settings', label: 'Settings', icon: Settings }] as const;
+const ALL_TABS_STRUCT = [...FEATURED_TABS_STRUCT, ...FREE_TABS_STRUCT, { key: 'settings', labelKey: 'settings', icon: Settings }] as const;
 
-type TabKey = (typeof TABS)[number]['key'];
+type TabKey = (typeof ALL_TABS_STRUCT)[number]['key'];
 
-const FREE_TOOL_KEYS = new Set(FREE_TABS.map(t => t.key));
+const FREE_TOOL_KEYS = new Set(FREE_TABS_STRUCT.map(t => t.key));
 
 /* ────────── Video Analyzer ────────── */
 const VideoAnalyzerPanel = () => {
+  const { t } = useLanguage();
+  const w = t.workspace?.videoAnalyzer || {} as any;
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VideoAnalysisResult | null>(null);
@@ -215,7 +193,7 @@ const VideoAnalyzerPanel = () => {
   const copySceneText = (scene: VideoAnalysisResult['sceneBreakdown'][0]) => {
     const text = `[${scene.timeRange}]\nScene: ${scene.sceneDescription}\nAction: ${scene.characterActions || ''}\nDialogue: ${scene.originalDialogue || ''}\nTips: ${scene.productionTips || ''}`;
     navigator.clipboard.writeText(text);
-    toast({ title: 'Scene copied' });
+    toast({ title: w.sceneCopied || 'Scene copied' });
   };
 
   const analyze = useCallback(async () => {
@@ -233,7 +211,7 @@ const VideoAnalyzerPanel = () => {
       } else if (inputMode === 'url' && url.trim()) {
         data = await analyzeVideoByUrl(url.trim(), 'en-US', analysisMode, analysisConfig);
       } else {
-        toast({ title: 'Please provide a video URL or upload a file', variant: 'destructive' });
+        toast({ title: w.provideVideoOrFile || 'Please provide a video URL or upload a file', variant: 'destructive' });
         setLoading(false);
         return;
       }
@@ -256,7 +234,7 @@ const VideoAnalyzerPanel = () => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 100 * 1024 * 1024) {
-        toast({ title: 'File too large', description: 'Maximum size is 100MB', variant: 'destructive' });
+        toast({ title: w.fileTooLarge || 'File too large', description: w.fileTooLargeDesc || 'Maximum size is 100MB', variant: 'destructive' });
         return;
       }
       setUploadFile(file);
@@ -322,7 +300,7 @@ const VideoAnalyzerPanel = () => {
         {inputMode === 'url' ? (
           <div className="relative px-4 pt-3.5 pb-2">
             <input
-              placeholder="Paste any TikTok video URL..."
+              placeholder={w.pasteUrl || "Paste any TikTok video URL..."}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && analyze()}
@@ -350,8 +328,8 @@ const VideoAnalyzerPanel = () => {
             ) : (
               <div className="flex flex-col items-center gap-0.5">
                 <Upload className="h-5 w-5 text-muted-foreground/40 mb-1" />
-                <p className="text-xs text-muted-foreground">Drop video or click to browse</p>
-                <p className="text-[10px] text-muted-foreground/50">MP4 · MOV · WebM · max 100MB</p>
+                <p className="text-xs text-muted-foreground">{w.dropOrBrowse || 'Drop video or click to browse'}</p>
+                <p className="text-[10px] text-muted-foreground/50">{w.fileFormats || 'MP4 · MOV · WebM · max 100MB'}</p>
               </div>
             )}
           </div>
@@ -364,10 +342,10 @@ const VideoAnalyzerPanel = () => {
           <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
             <button onClick={() => setInputMode('url')}
               className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputMode === 'url' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-            ><Search className="h-3 w-3" />URL</button>
+            ><Search className="h-3 w-3" />{w.url || 'URL'}</button>
             <button onClick={() => { setInputMode('file'); fileInputRef.current?.click(); }}
               className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${inputMode === 'file' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-            ><Upload className="h-3 w-3" />File</button>
+            ><Upload className="h-3 w-3" />{w.file || 'File'}</button>
           </div>
 
           <div className="h-3 w-px bg-border/60 mx-0.5" />
@@ -375,8 +353,8 @@ const VideoAnalyzerPanel = () => {
           {/* Standard / Deep */}
           <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px">
             {([
-              { mode: 'standard' as const, label: 'Std', cr: CREDITS_MAP.VIDEO_ANALYSIS },
-              { mode: 'deep' as const, label: 'Deep', cr: CREDITS_MAP.VIDEO_ANALYSIS_DEEP },
+              { mode: 'standard' as const, label: w.std || 'Std', cr: CREDITS_MAP.VIDEO_ANALYSIS },
+              { mode: 'deep' as const, label: w.deep || 'Deep', cr: CREDITS_MAP.VIDEO_ANALYSIS_DEEP },
             ]).map(({ mode, label, cr }) => (
               <button key={mode} onClick={() => setAnalysisMode(mode)}
                 className={`btn-press flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md transition-all duration-100 ${analysisMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
@@ -406,8 +384,8 @@ const VideoAnalyzerPanel = () => {
         }`}
       >
         {loading
-          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Analyzing...</span></>
-          : <><Search className="h-4 w-4" /><span>Analyze Video</span></>
+          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>{w.analyzing || 'Analyzing...'}</span></>
+          : <><Search className="h-4 w-4" /><span>{w.analyzeVideo || 'Analyze Video'}</span></>
         }
       </button>
 
@@ -424,18 +402,18 @@ const VideoAnalyzerPanel = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-foreground text-sm leading-snug">
-                  {analysisProgress < 15 ? 'Scanning your video link...' :
-                   analysisProgress < 30 ? 'AI is watching every frame...' :
-                   analysisProgress < 55 ? 'AI is spotting patterns & hooks...' :
-                   analysisProgress < 75 ? 'AI is thinking deeply...' :
-                   analysisProgress < 90 ? 'Writing your report...' : 'Almost there...'}
+                  {analysisProgress < 15 ? (w.scanningLink || 'Scanning your video link...') :
+                   analysisProgress < 30 ? (w.watchingFrames || 'AI is watching every frame...') :
+                   analysisProgress < 55 ? (w.spottingPatterns || 'AI is spotting patterns & hooks...') :
+                   analysisProgress < 75 ? (w.thinkingDeeply || 'AI is thinking deeply...') :
+                   analysisProgress < 90 ? (w.writingReport || 'Writing your report...') : (w.almostThere || 'Almost there...')}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {analysisProgress < 15 ? 'Fetching video metadata' :
-                   analysisProgress < 30 ? 'Processing video content' :
-                   analysisProgress < 55 ? 'Analyzing engagement triggers' :
-                   analysisProgress < 75 ? 'Extracting deep insights' :
-                   analysisProgress < 90 ? 'Structuring your report' : (analysisMode === 'deep' ? 'Deep mode · almost done' : 'Standard mode · almost done')}
+                  {analysisProgress < 15 ? (w.fetchingMetadata || 'Fetching video metadata') :
+                   analysisProgress < 30 ? (w.processingContent || 'Processing video content') :
+                   analysisProgress < 55 ? (w.analyzingTriggers || 'Analyzing engagement triggers') :
+                   analysisProgress < 75 ? (w.extractingInsights || 'Extracting deep insights') :
+                   analysisProgress < 90 ? (w.structuringReport || 'Structuring your report') : (analysisMode === 'deep' ? (w.deepModeAlmostDone || 'Deep mode · almost done') : (w.standardModeAlmostDone || 'Standard mode · almost done'))}
                 </p>
               </div>
               <span className="text-sm font-bold text-primary shrink-0">{Math.round(analysisProgress)}%</span>
@@ -450,11 +428,11 @@ const VideoAnalyzerPanel = () => {
             {/* Step dots */}
             <div className="flex items-center justify-between px-1">
               {[
-                { label: 'Scan', threshold: 0 },
-                { label: 'Watch', threshold: 15 },
-                { label: 'Patterns', threshold: 30 },
-                { label: 'Insights', threshold: 55 },
-                { label: 'Report', threshold: 75 },
+                { label: w.scan || 'Scan', threshold: 0 },
+                { label: w.watch || 'Watch', threshold: 15 },
+                { label: w.patterns || 'Patterns', threshold: 30 },
+                { label: w.insights || 'Insights', threshold: 55 },
+                { label: w.report || 'Report', threshold: 75 },
               ].map((step, i) => (
                 <div key={i} className="flex flex-col items-center gap-1">
                   <div className={`h-1.5 w-1.5 rounded-full transition-all duration-500 ${analysisProgress > step.threshold ? 'bg-primary scale-125' : 'bg-primary/20'}`} />
@@ -500,39 +478,39 @@ const VideoAnalyzerPanel = () => {
             <div className="flex items-center gap-3">
               <div className="rounded-xl bg-primary/10 p-2.5"><Video className="h-5 w-5 text-primary" /></div>
               <div>
-                <h3 className="text-base font-bold text-foreground">Analysis Complete</h3>
-                <p className="text-xs text-muted-foreground">{analysisMode === 'deep' ? 'Deep Analysis' : 'Standard'} {result.videoDuration ? `· ${result.videoDuration}s` : ''}</p>
+                <h3 className="text-base font-bold text-foreground">{w.analysisComplete || 'Analysis Complete'}</h3>
+                <p className="text-xs text-muted-foreground">{analysisMode === 'deep' ? (w.deepAnalysis || 'Deep Analysis') : (w.standard || 'Standard')} {result.videoDuration ? `· ${result.videoDuration}s` : ''}</p>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={handleExportExcel} className="rounded-xl">
-              <FileDown className="h-3.5 w-3.5 mr-1.5" /> Export
+              <FileDown className="h-3.5 w-3.5 mr-1.5" /> {w.export || 'Export'}
             </Button>
           </div>
 
           {/* ===== VIDEO OVERVIEW — full-width card (matches extension layout) ===== */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 lg:p-8 space-y-5">
-            <h3 className="text-xl font-bold text-foreground">{result.videoOverview?.title || 'Video Analysis'}</h3>
+            <h3 className="text-xl font-bold text-foreground">{result.videoOverview?.title || (w.videoAnalysis || 'Video Analysis')}</h3>
 
             {/* Performance Metrics — 2×2 grid */}
             {result.videoOverview.performance && (
               <div className="rounded-xl border border-border/40 bg-muted/20 px-4 py-3">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-2">Data Performance</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-2">{w.dataPerformance || 'Data Performance'}</span>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/20 px-2 py-1.5 text-center">
                     <div className="text-sm font-bold text-blue-600 truncate">{result.videoOverview.performance.views}</div>
-                    <div className="text-[9px] text-blue-500/70 mt-0.5">Views</div>
+                    <div className="text-[9px] text-blue-500/70 mt-0.5">{w.views || 'Views'}</div>
                   </div>
                   <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/20 px-2 py-1.5 text-center">
                     <div className="text-sm font-bold text-red-500 truncate">{result.videoOverview.performance.likes}</div>
-                    <div className="text-[9px] text-red-400/70 mt-0.5">Likes</div>
+                    <div className="text-[9px] text-red-400/70 mt-0.5">{w.likes || 'Likes'}</div>
                   </div>
                   <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 px-2 py-1.5 text-center">
                     <div className="text-sm font-bold text-emerald-600 truncate">{result.videoOverview.performance.comments}</div>
-                    <div className="text-[9px] text-emerald-500/70 mt-0.5">Comments</div>
+                    <div className="text-[9px] text-emerald-500/70 mt-0.5">{w.comments || 'Comments'}</div>
                   </div>
                   <div className="rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/20 px-2 py-1.5 text-center">
                     <div className="text-sm font-bold text-purple-600 truncate">{result.videoOverview.performance.shares}</div>
-                    <div className="text-[9px] text-purple-500/70 mt-0.5">Shares</div>
+                    <div className="text-[9px] text-purple-500/70 mt-0.5">{w.shares || 'Shares'}</div>
                   </div>
                 </div>
               </div>
@@ -540,7 +518,7 @@ const VideoAnalyzerPanel = () => {
 
             {/* Core Analysis header + tags */}
             <div className="flex items-center justify-between">
-              <span className="text-base font-bold text-foreground">Core Analysis</span>
+              <span className="text-base font-bold text-foreground">{w.coreAnalysis || 'Core Analysis'}</span>
               <div className="flex flex-wrap gap-1.5">
                 {result.videoOverview.contentTags.map((tag, i) => (
                   <Badge key={i} variant="outline" className="text-[11px] rounded-full border-primary/40 text-primary font-medium">{tag}</Badge>
@@ -553,13 +531,13 @@ const VideoAnalyzerPanel = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {result.videoOverview.contentFormat && (
                   <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/40 dark:border-amber-800/30 px-5 py-3">
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-1">Content Format</span>
+                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-1">{w.contentFormat || 'Content Format'}</span>
                     <span className="text-sm font-semibold text-foreground">{result.videoOverview.contentFormat}</span>
                   </div>
                 )}
                 {result.videoOverview.narrativeFramework && (
                   <div className="rounded-xl bg-violet-50/50 dark:bg-violet-950/10 border border-violet-200/40 dark:border-violet-800/30 px-5 py-3">
-                    <span className="text-[10px] font-bold text-violet-600 uppercase tracking-wider block mb-1">Narrative Framework</span>
+                    <span className="text-[10px] font-bold text-violet-600 uppercase tracking-wider block mb-1">{w.narrativeFramework || 'Narrative Framework'}</span>
                     <span className="text-sm font-semibold text-foreground">{result.videoOverview.narrativeFramework}</span>
                   </div>
                 )}
@@ -568,13 +546,13 @@ const VideoAnalyzerPanel = () => {
 
             {/* Key Highlights */}
             <div className="rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200/30 dark:border-amber-800/20 p-5">
-              <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-2">Key Highlights</span>
+              <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block mb-2">{w.keyHighlights || 'Key Highlights'}</span>
               <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.coreHotspots}</p>
             </div>
 
             {/* Popular Factors */}
             <div className="rounded-xl bg-blue-50/40 dark:bg-blue-950/10 border border-blue-200/30 dark:border-blue-800/20 p-5">
-              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block mb-2">Popular Factors</span>
+              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block mb-2">{w.popularFactors || 'Popular Factors'}</span>
               <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.popularFactors}</p>
             </div>
 
@@ -583,7 +561,7 @@ const VideoAnalyzerPanel = () => {
               <div className="rounded-xl bg-teal-50/40 dark:bg-teal-950/10 border border-teal-200/30 dark:border-teal-800/20 p-5">
                 <div className="flex items-center gap-1.5 mb-2">
                   <Zap className="h-3.5 w-3.5 text-teal-600" />
-                  <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wider">Hook Analysis</span>
+                  <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wider">{w.hookAnalysis || 'Hook Analysis'}</span>
                 </div>
                 <p className="text-sm text-foreground/85 leading-relaxed">{result.videoOverview.hookAnalysis}</p>
               </div>
@@ -596,14 +574,14 @@ const VideoAnalyzerPanel = () => {
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6 space-y-5">
             <div className="flex items-center gap-2">
               <div className="rounded-lg bg-emerald-500/10 p-1.5"><Lightbulb className="h-4 w-4 text-emerald-600" /></div>
-              <h3 className="text-base font-bold text-foreground">Video Suggestions</h3>
+              <h3 className="text-base font-bold text-foreground">{w.videoSuggestions || 'Video Suggestions'}</h3>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
               {/* Key Highlights — green */}
               {result.videoSuggestions.strengths.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Key Highlights</span>
+                  <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">{w.keyHighlights || 'Key Highlights'}</span>
                   {result.videoSuggestions.strengths.map((s, i) => (
                     <div key={i} className="flex items-center gap-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/15 border border-emerald-200/30 px-4 py-3">
                       <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
@@ -616,7 +594,7 @@ const VideoAnalyzerPanel = () => {
               {/* Product Selling Points — purple */}
               {result.videoSuggestions.productHighlights.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider">Product Selling Points</span>
+                  <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider">{w.productSellingPoints || 'Product Selling Points'}</span>
                   {result.videoSuggestions.productHighlights.map((s, i) => (
                     <div key={i} className="flex items-center gap-2.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/15 border border-purple-200/30 px-4 py-3">
                       <span className="h-2 w-2 rounded-full bg-purple-500 shrink-0" />
@@ -629,7 +607,7 @@ const VideoAnalyzerPanel = () => {
               {/* Professional Optimizations — blue */}
               {result.videoSuggestions.optimizationAdvice.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Professional Optimizations</span>
+                  <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">{w.professionalOptimizations || 'Professional Optimizations'}</span>
                   {result.videoSuggestions.optimizationAdvice.map((adv, i) => (
                     <div key={i} className="rounded-xl bg-blue-50/60 dark:bg-blue-950/15 border border-blue-200/30 px-4 py-3 space-y-1">
                       <div className="flex items-start gap-2">
@@ -649,8 +627,8 @@ const VideoAnalyzerPanel = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-1.5"><BarChart3 className="h-4 w-4 text-primary" /></div>
-                <h3 className="text-base font-bold text-foreground">Scene Breakdown</h3>
-                <span className="text-xs text-muted-foreground">{result.sceneBreakdown.length} scenes</span>
+                <h3 className="text-base font-bold text-foreground">{w.sceneBreakdown || 'Scene Breakdown'}</h3>
+                <span className="text-xs text-muted-foreground">{result.sceneBreakdown.length} {w.scenes || 'scenes'}</span>
               </div>
               <div className="space-y-4">
                 {result.sceneBreakdown.map((scene, i) => (
@@ -685,17 +663,17 @@ const VideoAnalyzerPanel = () => {
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-1.5"><BookOpen className="h-4 w-4 text-primary" /></div>
-                <h3 className="text-base font-bold text-foreground">Deep Insights</h3>
+                <h3 className="text-base font-bold text-foreground">{w.deepInsights || 'Deep Insights'}</h3>
               </div>
               <p className="text-sm text-foreground/85 whitespace-pre-wrap leading-relaxed">{result.deepInsights.comprehensiveAnalysis}</p>
               {result.deepInsights.competitiveAnalysis && (
-                <InsightBlock icon={Target} title="Competitive Analysis" accentColor="primary">{result.deepInsights.competitiveAnalysis}</InsightBlock>
+                <InsightBlock icon={Target} title={w.competitiveAnalysis || "Competitive Analysis"} accentColor="primary">{result.deepInsights.competitiveAnalysis}</InsightBlock>
               )}
               {result.deepInsights.audiencePsychology && (
-                <InsightBlock icon={Users} title="Audience Psychology" accentColor="blue">{result.deepInsights.audiencePsychology}</InsightBlock>
+                <InsightBlock icon={Users} title={w.audiencePsychology || "Audience Psychology"} accentColor="blue">{result.deepInsights.audiencePsychology}</InsightBlock>
               )}
               {result.deepInsights.creativeMethodology && (
-                <InsightBlock icon={Lightbulb} title="Creative Methodology" accentColor="emerald">{result.deepInsights.creativeMethodology}</InsightBlock>
+                <InsightBlock icon={Lightbulb} title={w.creativeMethodology || "Creative Methodology"} accentColor="emerald">{result.deepInsights.creativeMethodology}</InsightBlock>
               )}
             </div>
           )}
@@ -705,23 +683,23 @@ const VideoAnalyzerPanel = () => {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Pen className="h-4 w-4 text-muted-foreground" />
-                <h3 className="text-sm font-bold text-foreground">Video Notes</h3>
+                <h3 className="text-sm font-bold text-foreground">{w.videoNotes || 'Video Notes'}</h3>
               </div>
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
                 if (editingNotes) {
                   localStorage.setItem(`creatop_notes_${url}`, notes);
-                  toast({ title: 'Notes saved' });
+                  toast({ title: w.notesSaved || 'Notes saved' });
                 }
                 setEditingNotes(!editingNotes);
               }}>
-                {editingNotes ? <><Save className="h-3 w-3 mr-1" />Save</> : <><Pen className="h-3 w-3 mr-1" />Edit</>}
+                {editingNotes ? <><Save className="h-3 w-3 mr-1" />{w.save || 'Save'}</> : <><Pen className="h-3 w-3 mr-1" />{w.edit || 'Edit'}</>}
               </Button>
             </div>
             {editingNotes ? (
-              <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Add your notes about this video..." rows={3} className="resize-none" />
+              <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder={w.addNotes || "Add your notes about this video..."} rows={3} className="resize-none" />
             ) : (
               <p className="text-sm text-muted-foreground rounded-lg bg-muted/30 px-3 py-2.5 min-h-[40px]">
-                {notes || 'No notes yet, click edit to add notes'}
+                {notes || (w.noNotesYet || 'No notes yet, click edit to add notes')}
               </p>
             )}
           </div>
@@ -729,13 +707,13 @@ const VideoAnalyzerPanel = () => {
           {/* Bottom Action Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <Button onClick={handleOneClickScript} className="rounded-xl h-10 bg-gradient-to-r from-purple-600 to-primary text-white font-semibold shadow-md">
-              <Wand2 className="h-4 w-4 mr-1.5" />One-Click Script
+              <Wand2 className="h-4 w-4 mr-1.5" />{w.oneClickScript || 'One-Click Script'}
             </Button>
             <Button variant="outline" className="rounded-xl h-10" onClick={() => setShowInlineChat(!showInlineChat)}>
-              <MessageCircle className="h-4 w-4 mr-1.5" />Deep Chat
+              <MessageCircle className="h-4 w-4 mr-1.5" />{w.deepChat || 'Deep Chat'}
             </Button>
             <Button variant="outline" className="rounded-xl h-10" onClick={handleExportExcel}>
-              <FileDown className="h-4 w-4 mr-1.5" />Export Excel
+              <FileDown className="h-4 w-4 mr-1.5" />{w.exportExcel || 'Export Excel'}
             </Button>
             {/* Video Download — Feature 7 */}
             {result.videoPlayUrl && (
@@ -749,13 +727,13 @@ const VideoAnalyzerPanel = () => {
                 analytics.videoDownload('analyzer', 'video');
                 toast({ title: 'Download started' });
               }}>
-                <Download className="h-4 w-4 mr-1.5" />Video
+                <Download className="h-4 w-4 mr-1.5" />{w.video || 'Video'}
               </Button>
             )}
             {/* Audio Extract — Feature 5 */}
             {result.videoPlayUrl && (
               <Button variant="outline" className="rounded-xl h-10" onClick={async () => {
-                toast({ title: 'Extracting audio...' });
+                toast({ title: w.extractingAudio || 'Extracting audio...' });
                 const audioResult = await audioExtractor.extractAudioFromVideoUrl(
                   result.videoPlayUrl!, `${result.videoOverview?.title || 'audio'}_${Date.now()}.wav`
                 );
@@ -767,11 +745,11 @@ const VideoAnalyzerPanel = () => {
                   toast({ title: 'Audio extraction failed', description: audioResult.error, variant: 'destructive' });
                 }
               }}>
-                <Music className="h-4 w-4 mr-1.5" />Audio
+                <Music className="h-4 w-4 mr-1.5" />{w.audio || 'Audio'}
               </Button>
             )}
             <Button variant="outline" className="rounded-xl h-10" onClick={handleReanalyze}>
-              <RotateCcw className="h-4 w-4 mr-1.5" />Re-analyze
+              <RotateCcw className="h-4 w-4 mr-1.5" />{w.reAnalyze || 'Re-analyze'}
             </Button>
           </div>
 
@@ -791,12 +769,12 @@ const VideoAnalyzerPanel = () => {
               <div className="max-h-[350px] overflow-y-auto px-4 py-3 space-y-2">
                 {inlineChatMessages.length === 0 && (
                   <div className="text-center py-6 space-y-3">
-                    <p className="text-sm font-semibold text-foreground">I'm your TikTok content strategist</p>
-                    <p className="text-xs text-muted-foreground">Based on the analysis I can help with:</p>
+                    <p className="text-sm font-semibold text-foreground">{w.imStrategist || "I'm your TikTok content strategist"}</p>
+                    <p className="text-xs text-muted-foreground">{w.basedOnAnalysis || 'Based on the analysis I can help with:'}</p>
                     <div className="text-xs text-muted-foreground space-y-1">
-                      <p>· Deep content strategy insights</p>
-                      <p>· Precise audience profiling</p>
-                      <p>· Professional optimization recommendations</p>
+                      <p>{w.deepStrategyInsights || '· Deep content strategy insights'}</p>
+                      <p>{w.preciseAudienceProfiling || '· Precise audience profiling'}</p>
+                      <p>{w.proOptimizationRecs || '· Professional optimization recommendations'}</p>
                     </div>
                   </div>
                 )}
@@ -820,14 +798,14 @@ const VideoAnalyzerPanel = () => {
                   <div className="flex justify-start">
                     <div className="bg-muted rounded-xl px-3 py-2 flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">AI Assistant</span>
+                      <span className="text-xs text-muted-foreground">{w.aiAssistant || 'AI Assistant'}</span>
                     </div>
                   </div>
                 )}
               </div>
               <div className="border-t border-border/40 p-3 space-y-2">
                 <div className="flex gap-2">
-                  <Input placeholder="Ask about this video..." value={inlineChatInput} onChange={e => setInlineChatInput(e.target.value)}
+                  <Input placeholder={w.askAboutVideo || "Ask about this video..."} value={inlineChatInput} onChange={e => setInlineChatInput(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendInlineChat()} className="flex-1 h-9" />
                   <Button onClick={sendInlineChat} disabled={inlineChatLoading || !inlineChatInput.trim()} size="sm" className="rounded-lg px-4 shrink-0">
                     <Send className="h-3.5 w-3.5" />
@@ -836,7 +814,7 @@ const VideoAnalyzerPanel = () => {
                 {/* Quick Prompts */}
                 {inlineChatMessages.length === 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {['How can I raise this video\'s views?', 'Who is the ideal audience?', 'Any better content ideas?'].map((q) => (
+                    {[w.quickPrompt1 || 'How can I raise this video\'s views?', w.quickPrompt2 || 'Who is the ideal audience?', w.quickPrompt3 || 'Any better content ideas?'].map((q) => (
                       <button key={q} onClick={() => { setInlineChatInput(q); }} className="text-[11px] text-muted-foreground border border-border/60 rounded-full px-3 py-1 hover:bg-muted/50 hover:text-foreground transition">
                         {q}
                       </button>
@@ -856,6 +834,8 @@ const VideoAnalyzerPanel = () => {
 
 /* ────────── Script Generator ────────── */
 const ScriptGeneratorPanel = () => {
+  const { t } = useLanguage();
+  const ws = t.workspace?.scriptGenerator || {} as any;
   const [productInfo, setProductInfo] = useState<ProductInfo>({
     name: '', features: '', category: '', audience: '', notes: '', frameworkType: 'Hook-Body-CTA',
   });
@@ -917,7 +897,7 @@ const ScriptGeneratorPanel = () => {
   const generate = useCallback(async () => {
     if (!isAuthenticated) { setShowLoginModal(true); return; }
     if (!productInfo.name.trim()) {
-      toast({ title: 'Please enter product name', variant: 'destructive' });
+      toast({ title: ws.enterProductName || 'Please enter product name', variant: 'destructive' });
       return;
     }
     if (!ensureCredits('SCRIPT_GENERATION')) return;
@@ -994,9 +974,9 @@ const ScriptGeneratorPanel = () => {
         <div className="flex items-center gap-1.5 px-3 pt-3 pb-2">
           <div className="flex rounded-lg bg-muted/50 p-0.5 gap-px flex-1">
             {([
-              { mode: 'original' as ScriptMode, label: 'Original' },
-              { mode: 'reference' as ScriptMode, label: 'Reference' },
-              { mode: 'custom' as ScriptMode, label: 'Custom' },
+              { mode: 'original' as ScriptMode, label: ws.original || 'Original' },
+              { mode: 'reference' as ScriptMode, label: ws.reference || 'Reference' },
+              { mode: 'custom' as ScriptMode, label: ws.custom || 'Custom' },
             ]).map(({ mode, label }) => (
               <button key={mode} onClick={() => setScriptMode(mode)}
                 className={`btn-press flex-1 py-1.5 text-[11px] font-medium rounded-md transition-all duration-100 ${scriptMode === mode ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
@@ -1006,16 +986,16 @@ const ScriptGeneratorPanel = () => {
           {scriptMode === 'original' && (
             <button onClick={loadLastAnalysis}
               className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            ><RotateCcw className="h-3 w-3" />Last</button>
+            ><RotateCcw className="h-3 w-3" />{ws.last || 'Last'}</button>
           )}
           {scriptMode === 'reference' && (
             <button onClick={() => setScriptPickerOpen(true)}
               className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            ><Library className="h-3 w-3" />Script</button>
+            ><Library className="h-3 w-3" />{ws.script || 'Script'}</button>
           )}
           <button onClick={() => setProductPickerOpen(true)}
             className="btn-press flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-          ><Package className="h-3 w-3" />Library</button>
+          ><Package className="h-3 w-3" />{ws.libraryBtn || 'Library'}</button>
         </div>
 
         {/* Mode-specific extra input */}
@@ -1040,14 +1020,14 @@ const ScriptGeneratorPanel = () => {
                 className="btn-press w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/60 py-5 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/[0.02] transition-all duration-150"
               >
                 <Library className="h-5 w-5" />
-                <span className="text-xs font-medium">Pick a script from Library</span>
+                <span className="text-xs font-medium">{ws.pickScriptFromLibrary || 'Pick a script from Library'}</span>
               </button>
             )}
           </div>
         )}
         {scriptMode === 'custom' && (
           <div className="px-3 pb-2">
-            <Textarea placeholder="Describe your custom script framework..." value={customFramework} onChange={(e) => setCustomFramework(e.target.value)}
+            <Textarea placeholder={ws.describeCustomFramework || "Describe your custom script framework..."} value={customFramework} onChange={(e) => setCustomFramework(e.target.value)}
               className="border-border/50 resize-none bg-muted/20 text-sm" rows={3} />
           </div>
         )}
@@ -1057,8 +1037,8 @@ const ScriptGeneratorPanel = () => {
         {/* Form fields — compact */}
         <div className="p-3 space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <Input placeholder="Product name *" value={productInfo.name} onChange={(e) => update('name', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
-            <Input placeholder="Category (e.g. Beauty, Tech...)" value={productInfo.category} onChange={(e) => { update('category', e.target.value); const rec = getRecommendedFramework(e.target.value); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
+            <Input placeholder={ws.productName || "Product name *"} value={productInfo.name} onChange={(e) => update('name', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+            <Input placeholder={ws.category || "Category (e.g. Beauty, Tech...)"} value={productInfo.category} onChange={(e) => { update('category', e.target.value); const rec = getRecommendedFramework(e.target.value); if (rec !== productInfo.frameworkType) update('frameworkType', rec); }}
               className="h-9 text-sm bg-muted/20 border-border/50" />
           </div>
           {/* Category quick-select — single scrollable row */}
@@ -1073,19 +1053,19 @@ const ScriptGeneratorPanel = () => {
             })}
           </div>
 
-          <Textarea placeholder="Key features & selling points..." value={productInfo.features} onChange={(e) => update('features', e.target.value)}
+          <Textarea placeholder={ws.keyFeatures || "Key features & selling points..."} value={productInfo.features} onChange={(e) => update('features', e.target.value)}
             className="resize-none bg-muted/20 border-border/50 text-sm" rows={2} />
 
           <Collapsible>
-            <CollapsibleTrigger className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors">+ More options</CollapsibleTrigger>
+            <CollapsibleTrigger className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors">{ws.moreOptions || '+ More options'}</CollapsibleTrigger>
             <CollapsibleContent className="mt-2 space-y-2">
               <div className="grid grid-cols-2 gap-2">
-                <Input placeholder="Target audience" value={productInfo.audience} onChange={(e) => update('audience', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
-                <Input placeholder="Brand name" value={productInfo.brandName || ''} onChange={(e) => update('brandName', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder={ws.targetAudience || "Target audience"} value={productInfo.audience} onChange={(e) => update('audience', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder={ws.brandName || "Brand name"} value={productInfo.brandName || ''} onChange={(e) => update('brandName', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Input placeholder="Price (e.g. $19.99)" value={productInfo.price || ''} onChange={(e) => update('price', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
-                <Input placeholder="Style / constraints" value={productInfo.notes} onChange={(e) => update('notes', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder={ws.price || "Price (e.g. $19.99)"} value={productInfo.price || ''} onChange={(e) => update('price', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
+                <Input placeholder={ws.styleConstraints || "Style / constraints"} value={productInfo.notes} onChange={(e) => update('notes', e.target.value)} className="h-9 text-sm bg-muted/20 border-border/50" />
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -1119,8 +1099,8 @@ const ScriptGeneratorPanel = () => {
         }`}
       >
         {loading
-          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
-          : <><Send className="h-4 w-4" /><span>Generate Script</span></>
+          ? <><Loader2 className="h-4 w-4 animate-spin" /><span>{ws.generating || 'Generating...'}</span></>
+          : <><Send className="h-4 w-4" /><span>{ws.generateScript || 'Generate Script'}</span></>
         }
       </button>
       {error && <p className="text-sm font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-lg border border-destructive/20">{error}</p>}
@@ -1134,7 +1114,7 @@ const ScriptGeneratorPanel = () => {
             <div className="flex gap-1.5">
               <Button variant="outline" size="sm" onClick={copyScript} className="rounded-xl h-8">
                 {copied ? <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? (ws.copied || 'Copied') : (ws.copy || 'Copy')}
               </Button>
               <Button variant="outline" size="sm" onClick={downloadScript} className="rounded-xl h-8">
                 <Download className="h-3.5 w-3.5" />
@@ -1148,10 +1128,10 @@ const ScriptGeneratorPanel = () => {
           {/* Score rings */}
           <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-6">
             <div className="flex items-center justify-center gap-8 sm:gap-12">
-              <ScoreRing value={result.scriptContent.metadata.viralScore} max={10} label="Viral" color="text-primary" />
-              <ScoreRing value={result.scriptContent.metadata.conversionScore} max={10} label="Conversion" color="text-emerald-500" />
+              <ScoreRing value={result.scriptContent.metadata.viralScore} max={10} label={ws.viral || "Viral"} color="text-primary" />
+              <ScoreRing value={result.scriptContent.metadata.conversionScore} max={10} label={ws.conversion || "Conversion"} color="text-emerald-500" />
               {result.scriptContent.metadata.qualityScore !== undefined && (
-                <ScoreRing value={result.scriptContent.metadata.qualityScore} max={100} label="Quality" color="text-amber-500" />
+                <ScoreRing value={result.scriptContent.metadata.qualityScore} max={100} label={ws.quality || "Quality"} color="text-amber-500" />
               )}
             </div>
             {result.categoryOptimization.contentStrategy && (
@@ -1200,7 +1180,7 @@ const ScriptGeneratorPanel = () => {
           {/* Execution guidance — 2 columns */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-3">
-              <h5 className="text-sm font-semibold text-foreground">Shooting & Editing</h5>
+              <h5 className="text-sm font-semibold text-foreground">{ws.shootingEditing || 'Shooting & Editing'}</h5>
               <ul className="space-y-2">
                 {result.executionGuidance.shootingTips.map((t, i) => (
                   <li key={`s-${i}`} className="text-xs text-muted-foreground flex items-start gap-2"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />{t}</li>
@@ -1211,7 +1191,7 @@ const ScriptGeneratorPanel = () => {
               </ul>
             </div>
             <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-3">
-              <h5 className="text-sm font-semibold text-foreground">Publish Strategy</h5>
+              <h5 className="text-sm font-semibold text-foreground">{ws.publishStrategy || 'Publish Strategy'}</h5>
               <div>
                 <span className="text-[10px] font-semibold text-muted-foreground uppercase">Caption</span>
                 <p className="text-xs text-foreground mt-0.5">{result.executionGuidance.publishStrategy.caption}</p>
@@ -1497,6 +1477,8 @@ const FreeToolsPanel = () => {
 
 /* ────────── Deep Chat ────────── */
 const DeepChatPanel = () => {
+  const { t } = useLanguage();
+  const dc = t.workspace?.deepChat || {} as any;
   const { ensureCredits, refreshBalance } = useBilling();
   const { isAuthenticated, setShowLoginModal } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -1550,7 +1532,7 @@ const DeepChatPanel = () => {
         <div className="border-b border-border px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-primary" />
-            <span className="font-semibold text-foreground">Deep Chat</span>
+            <span className="font-semibold text-foreground">{dc.title || 'Deep Chat'}</span>
             <Badge variant="outline" className="text-xs">{CREDITS_MAP.DEEP_CHAT} CR/msg</Badge>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1967,6 +1949,15 @@ const ToolWorkspacePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, setShowLoginModal } = useAuth();
+  const { t } = useLanguage();
+  const wk = (t.workspace || {}) as any;
+  const tabLabels = wk.tabs || {} as any;
+  const sidebarSections = wk.sidebarSections || {} as any;
+
+  // Build translated tabs from structural constants
+  const FEATURED_TABS = FEATURED_TABS_STRUCT.map(s => ({ ...s, label: tabLabels[s.labelKey] || s.labelKey }));
+  const FREE_TABS = FREE_TABS_STRUCT.map(s => ({ ...s, label: tabLabels[s.labelKey] || s.labelKey }));
+  const TOOL_HINTS: Record<string, string> = wk.toolHints || {};
 
   const initialTab = (slug && PANEL_MAP[slug] ? slug : 'video-analyzer') as TabKey;
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
@@ -2027,13 +2018,13 @@ const ToolWorkspacePage = () => {
             {isFreeTab ? (
               /* Free Tools sidebar */
               <>
-                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Media Tools</p>
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">{sidebarSections.mediaTools || 'Media Tools'}</p>
                 {FREE_TABS.slice(0, 2).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
                 <div className="my-2 border-t border-border/40" />
-                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">TikTok Tools</p>
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">{sidebarSections.tiktokTools || 'TikTok Tools'}</p>
                 {FREE_TABS.slice(2, 8).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
                 <div className="my-2 border-t border-border/40" />
-                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Creator Tools</p>
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">{sidebarSections.creatorTools || 'Creator Tools'}</p>
                 {FREE_TABS.slice(8).map((tab) => <SidebarButton key={tab.key} tab={tab} />)}
               </>
             ) : (
@@ -2075,91 +2066,10 @@ const ToolWorkspacePage = () => {
 
           <div className="mx-auto max-w-3xl lg:max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:px-8 pb-20 lg:pb-6">
             {showOnboarding && (() => {
-              const bannerMap: Record<string, { title: string; body: string }> = {
-                'video-analyzer': {
-                  title: 'Deep Video Analysis',
-                  body: 'Paste a TikTok video URL or upload a file to decode hooks, structure, pacing, and engagement patterns. Get actionable breakdowns you can apply to your next script. Standard analysis costs 20 credits, Deep analysis costs 40 credits.',
-                },
-                'script-generator': {
-                  title: 'AI Script Rewriter',
-                  body: 'Turn any trending video into a product-ready script. Fill in your product details, select a tone, and generate optimized hooks and CTAs in one click. Each generation costs 20 credits.',
-                },
-                'banned-words': {
-                  title: 'Smart Safety Check',
-                  body: 'Paste your script or video URL to auto-scan for banned words, policy violations, and platform-specific content risks before you publish. Each scan costs 8 credits.',
-                },
-                'deep-chat': {
-                  title: 'AI Content Strategist',
-                  body: 'Ask any content strategy question — from hook ideas and script angles to audience targeting and posting cadence. Get answers grounded in TikTok Shop best practices. Each message costs 5 credits.',
-                },
-                'video-download': {
-                  title: 'Video Download — Free & Watermark-Free',
-                  body: 'Paste any TikTok video URL and your download starts immediately. Up to 5 videos per day, completely free — no account or credits required.',
-                },
-                'audio-extract': {
-                  title: 'Audio Extract — Unlimited & Always Free',
-                  body: 'Paste a TikTok video URL and we\'ll extract the background audio as a WAV file in one step. No daily limit, no credits needed — just paste and extract.',
-                },
-                'engagement-calculator': {
-                  title: 'Engagement Rate Calculator',
-                  body: 'Enter your video stats to calculate engagement rate, compare against TikTok benchmarks, and estimate TikTok Shop earnings potential.',
-                },
-                'banned-words-basic': {
-                  title: 'Banned Word Checker',
-                  body: 'Scan your captions and scripts for words that may trigger TikTok\'s content filter. Catch risky phrases before you post.',
-                },
-                'hashtag-generator': {
-                  title: 'Hashtag Generator',
-                  body: 'Get optimized hashtag sets for your niche — grouped by trending, growing, and long-tail categories to maximize discoverability.',
-                },
-                'best-time-to-post': {
-                  title: 'Best Time to Post',
-                  body: 'See a heatmap of peak engagement hours by niche and timezone. Find the optimal posting windows for your audience.',
-                },
-                'username-generator': {
-                  title: 'Username Generator',
-                  body: 'Generate creative, available-style usernames from your keywords. Choose Professional, Creative, Fun, or Minimal styles.',
-                },
-                'character-counter': {
-                  title: 'Character Counter',
-                  body: 'Real-time character, word, and reading time stats for TikTok captions, bios, comments, and usernames — with platform limit warnings.',
-                },
-                'background-remover': {
-                  title: 'Background Remover',
-                  body: 'Remove image backgrounds with one click — perfect for TikTok Shop product photos. Upload an image and click the color you want to remove.',
-                },
-                'watermark-remover': {
-                  title: 'Watermark Remover',
-                  body: 'Draw a rectangle over any watermark to remove it using pixel interpolation. Works best on simple, uniform backgrounds.',
-                },
-                'image-compressor': {
-                  title: 'Image Compressor',
-                  body: 'Batch compress up to 10 images at once. Choose quality level and output format (JPEG, PNG, or WebP) to reduce file size.',
-                },
-                'video-to-gif': {
-                  title: 'Video to GIF / Frames',
-                  body: 'Extract frames from any video file. Set start/end time, frame rate, and width to create GIF-ready image sequences.',
-                },
-                'thumbnail-maker': {
-                  title: 'Thumbnail Maker',
-                  body: 'Create eye-catching thumbnails for TikTok, YouTube, and Instagram. Choose a template, upload a background, and add text overlays.',
-                },
-                'color-palette': {
-                  title: 'Color Palette Generator',
-                  body: 'Extract dominant colors from any image or generate random harmonious palettes. Copy HEX, RGB, or HSL values instantly.',
-                },
-                'utm-builder': {
-                  title: 'UTM Link Builder',
-                  body: 'Build trackable campaign URLs with UTM parameters. Use TikTok quick-fill templates for bio, comment, shop, and ad links.',
-                },
-                'script-timer': {
-                  title: 'Script Timer',
-                  body: 'Paste your script to estimate video duration at different speaking speeds. See which TikTok format (15s / 60s / 3min / 10min) it fits.',
-                },
-              };
-              const banner = bannerMap[activeTab] ?? {
+              const translatedBannerMap = (wk.bannerMap || {}) as Record<string, { title: string; body: string }>;
+              const banner = translatedBannerMap[activeTab] ?? translatedBannerMap['default'] ?? {
                 title: 'Welcome to Creatop Tools',
-                body: 'Analyze TikTok videos, generate scripts, check for banned words, and chat with AI — all in one place. AI tools use a small number of credits per use: a standard video analysis uses 20 credits, deep analysis 40, script generation 20, content checks 8, and AI chat 5 per message. Video downloads and audio extraction are always free.',
+                body: 'Analyze TikTok videos, generate scripts, check for banned words, and chat with AI — all in one place.',
               };
               return (
                 <Card className="mb-4 p-4 bg-primary/5 border-primary/20 relative">

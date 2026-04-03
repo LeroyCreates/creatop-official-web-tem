@@ -1,10 +1,11 @@
-import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
+import { SEOHead } from "@/components/SEOHead";
 import { ArrowRight, Sparkles, ChevronDown, Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { FREE_TOOLS_SEO, TOOL_RELATED_ARTICLES, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FreeToolLayoutProps {
   toolSlug: string;
@@ -31,6 +32,7 @@ const FAQItem = ({ faq, isOpen, onToggle }: { faq: FreeToolFAQ; isOpen: boolean;
 
 /* ─── Main Layout Component ─── */
 export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
+  const { t } = useLanguage();
   const config = FREE_TOOLS_SEO[toolSlug];
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
 
@@ -139,46 +141,33 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
     <>
       <Navbar />
       {/* ─── SEO Head ─── */}
-      <Helmet>
-        <html lang="en" />
-        <title>{config.title}</title>
-        <meta name="description" content={config.description} />
-        <meta name="keywords" content={config.keywords.join(", ")} />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={canonicalUrl} />
-
-        {/* Open Graph */}
-        <meta property="og:title" content={config.title} />
-        <meta property="og:description" content={config.description} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:site_name" content="Creatop.ai" />
-        <meta property="og:image" content={`${baseUrl}/og-image.png`} />
-        <meta property="og:image:alt" content={config.h1} />
-
-        {/* Twitter Card */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={config.title} />
-        <meta name="twitter:description" content={config.description} />
-        <meta name="twitter:image" content={`${baseUrl}/og-image.png`} />
-        <meta name="twitter:site" content="@creatop_ai" />
-
-        {/* Structured Data */}
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
-        {howToSchema && <script type="application/ld+json">{JSON.stringify(howToSchema)}</script>}
-        <script type="application/ld+json">{JSON.stringify(ratingSchema)}</script>
-      </Helmet>
+      <SEOHead
+        title={config.title}
+        description={config.description}
+        canonical={`/free-tools/${config.slug}`}
+        keywords={config.keywords}
+        ogImage={`${baseUrl}/og-image.png`}
+        breadcrumbs={[
+          { name: "Home", url: "/" },
+          { name: "Free Tools", url: "/free-tools" },
+          { name: config.h1, url: `/free-tools/${config.slug}` },
+        ]}
+        structuredData={[
+          softwareAppSchema,
+          faqSchema,
+          ...(howToSchema ? [howToSchema] : []),
+          ratingSchema,
+        ]}
+      />
 
       <div className="min-h-screen bg-background pt-20">
         {/* ─── Breadcrumb Navigation ─── */}
         <nav className="border-b border-border/40 bg-muted/20" aria-label="Breadcrumb">
           <div className="max-w-5xl mx-auto px-4 py-3">
             <ol className="flex items-center gap-2 text-sm text-muted-foreground">
-              <li><Link to="/" className="hover:text-foreground transition-colors">Home</Link></li>
+              <li><LocalizedLink to="/" className="hover:text-foreground transition-colors">{t.freeToolLayout.home}</LocalizedLink></li>
               <li className="text-muted-foreground/50">/</li>
-              <li><Link to="/free-tools" className="hover:text-foreground transition-colors">Free Tools</Link></li>
+              <li><LocalizedLink to="/free-tools" className="hover:text-foreground transition-colors">{t.freeToolLayout.freeTools}</LocalizedLink></li>
               <li className="text-muted-foreground/50">/</li>
               <li className="text-foreground font-medium truncate">{config.h1}</li>
             </ol>
@@ -194,7 +183,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         {config.howToSteps?.length > 0 && (
           <section className="border-t border-border/40">
             <div className="max-w-3xl mx-auto px-4 py-12">
-              <h2 className="text-xl font-semibold mb-6">How to Use {config.h1}</h2>
+              <h2 className="text-xl font-semibold mb-6">{t.freeToolLayout.howToUse} {config.h1}</h2>
               <ol className="space-y-4">
                 {config.howToSteps.map((step, i) => (
                   <li key={i} id={`step-${i + 1}`} className="flex gap-4 items-start">
@@ -218,7 +207,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
             <div className="max-w-3xl mx-auto px-4 py-12">
               <div className="flex items-center gap-2 mb-6">
                 <Lightbulb className="h-5 w-5 text-violet-500" />
-                <h2 className="text-xl font-semibold">Pro Tips</h2>
+                <h2 className="text-xl font-semibold">{t.freeToolLayout.proTips}</h2>
               </div>
               <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-3">
                 {config.tips.map((tip, i) => (
@@ -235,7 +224,7 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         {/* ─── FAQ Section ─── */}
         <section className="border-t border-border/40 bg-muted/10">
           <div className="max-w-3xl mx-auto px-4 py-12">
-            <h2 className="text-xl font-semibold mb-6">Frequently Asked Questions</h2>
+            <h2 className="text-xl font-semibold mb-6">{t.freeToolLayout.faq}</h2>
             <div className="space-y-2">
               {config.faqs.map((faq, index) => (
                 <FAQItem
@@ -253,17 +242,17 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         {(TOOL_RELATED_ARTICLES[toolSlug]?.length ?? 0) > 0 && (
           <section className="border-t border-border/40">
             <div className="max-w-3xl mx-auto px-4 py-12">
-              <h2 className="text-xl font-semibold mb-6">Related Reading</h2>
+              <h2 className="text-xl font-semibold mb-6">{t.freeToolLayout.relatedReading}</h2>
               <ul className="space-y-3">
                 {TOOL_RELATED_ARTICLES[toolSlug].map((article) => (
                   <li key={article.href}>
-                    <Link
+                    <LocalizedLink
                       to={article.href}
                       className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-violet-600 transition-colors"
                     >
                       <ArrowRight className="h-3 w-3 shrink-0 text-violet-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                       <span className="group-hover:underline">{article.title}</span>
-                    </Link>
+                    </LocalizedLink>
                   </li>
                 ))}
               </ul>
@@ -276,12 +265,12 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
           <div className="max-w-3xl mx-auto px-4 py-10 text-center">
             <Sparkles className="h-8 w-8 mx-auto mb-3 text-violet-500" />
             <p className="text-lg font-medium mb-4">{config.ctaText}</p>
-            <Link
+            <LocalizedLink
               to={config.ctaLink}
               className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium"
             >
-              Try Free <ArrowRight className="h-4 w-4" />
-            </Link>
+              {t.freeToolLayout.tryFree} <ArrowRight className="h-4 w-4" />
+            </LocalizedLink>
           </div>
         </section>
 
@@ -289,10 +278,10 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         {relatedTools.length > 0 && (
           <section className="border-t border-border/40">
             <div className="max-w-5xl mx-auto px-4 py-12">
-              <h2 className="text-xl font-semibold mb-6">Related Free Tools</h2>
+              <h2 className="text-xl font-semibold mb-6">{t.freeToolLayout.relatedFreeTools}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {relatedTools.map((tool) => (
-                  <Link
+                  <LocalizedLink
                     key={tool.slug}
                     to={`/free-tools/${tool.slug}`}
                     className="group block p-5 rounded-xl border border-border/50 hover:border-violet-500/30 hover:bg-violet-500/5 transition-all"
@@ -301,16 +290,16 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
                       {tool.h1}
                     </h3>
                     <p className="text-xs text-muted-foreground line-clamp-2">{tool.intro}</p>
-                  </Link>
+                  </LocalizedLink>
                 ))}
               </div>
               <div className="mt-6 text-center">
-                <Link
+                <LocalizedLink
                   to="/free-tools"
                   className="text-sm text-violet-600 hover:text-violet-700 font-medium inline-flex items-center gap-1"
                 >
-                  View All Free Tools <ArrowRight className="h-3 w-3" />
-                </Link>
+                  {t.freeToolLayout.viewAllFreeTools} <ArrowRight className="h-3 w-3" />
+                </LocalizedLink>
               </div>
             </div>
           </section>

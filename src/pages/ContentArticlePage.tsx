@@ -7,9 +7,11 @@ import { getContentBySlug, getRelatedContent } from "@/content";
 import type { ContentCollection } from "@/content/types";
 import { format } from "date-fns";
 import { ArrowRight, CalendarDays, Clock3, ExternalLink, Link2 } from "lucide-react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { useEffect, useRef } from "react";
 import { analytics } from "@/services/analyticsService";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ContentArticlePageProps {
   collection: ContentCollection;
@@ -98,6 +100,7 @@ const authoritySources = [
 ];
 
 export default function ContentArticlePage({ collection }: ContentArticlePageProps) {
+  const { t } = useLanguage();
   const { slug } = useParams();
   const item = slug ? getContentBySlug(collection, slug) : undefined;
 
@@ -131,7 +134,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
   const related = getRelatedContent(item, 4);
   const playbook = collectionPlaybooks[item.collection];
   const breadcrumbs = [
-    { name: "Home", url: "/" },
+    { name: t.articlePage.home, url: "/" },
     { name: item.collectionLabel, url: `/${item.collection}` },
     { name: item.title, url: item.recommendedUrl },
   ];
@@ -159,9 +162,9 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
           <section className="container mx-auto px-6 lg:px-20">
             <div className="mx-auto max-w-4xl">
               <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                <Link to={`/${item.collection}`} className="rounded-full bg-primary/10 px-3 py-1 font-medium text-primary">
+                <LocalizedLink to={`/${item.collection}`} className="rounded-full bg-primary/10 px-3 py-1 font-medium text-primary">
                   {item.collectionLabel}
-                </Link>
+                </LocalizedLink>
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays className="h-4 w-4" />
                   {format(new Date(item.publishedAt), "MMMM d, yyyy")}
@@ -196,45 +199,45 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
               {(item.collection === "templates" || item.collection === "compare" || item.collection === "examples") && (
                 <Card className="rounded-[2rem] border border-primary/20 bg-primary/5 p-6 shadow-sm sm:p-8">
                   <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                    <Link2 className="h-4 w-4" />
-                    Next best step
+                    <LocalizedLink2 className="h-4 w-4" />
+                    {t.articlePage.nextBestStep}
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Do not stop at this page. Use the next asset in the workflow.</h2>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     {item.collection === "templates" && (
                       <>
-                        <Link to="/examples" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        <LocalizedLink to="/examples" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">See working examples</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">Open example pages to see how this template should sound in real scripts, proof blocks, and category-specific use cases.</p>
-                        </Link>
-                        <Link to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        </LocalizedLink>
+                        <LocalizedLink to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">Turn it into output</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">Use Creatop tools to move from framework to actual script drafts, creator briefs, and faster production loops.</p>
-                        </Link>
+                        </LocalizedLink>
                       </>
                     )}
                     {item.collection === "compare" && (
                       <>
-                        <Link to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        <LocalizedLink to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">Use a reusable template</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">Once the decision is clearer, move into templates so the team can actually execute instead of staying at evaluation level.</p>
-                        </Link>
-                        <Link to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        </LocalizedLink>
+                        <LocalizedLink to="/tools" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">Try the product workflow</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">The strongest compare pages should end with action. Test the workflow directly inside Creatop after reading the comparison.</p>
-                        </Link>
+                        </LocalizedLink>
                       </>
                     )}
                     {item.collection === "examples" && (
                       <>
-                        <Link to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        <LocalizedLink to="/templates" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">Steal the structure</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">Move from inspiration to execution by opening templates that turn these patterns into reusable frameworks.</p>
-                        </Link>
-                        <Link to="/guides" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
+                        </LocalizedLink>
+                        <LocalizedLink to="/guides" className="rounded-2xl border border-border/70 bg-white p-5 transition hover:border-primary/40 hover:bg-primary/5">
                           <div className="text-sm font-medium text-primary">Learn the workflow</div>
                           <p className="mt-2 text-sm leading-7 text-muted-foreground">If you need the process behind the example, jump into guides for scripting, briefing, QA, and creative operations.</p>
-                        </Link>
+                        </LocalizedLink>
                       </>
                     )}
                   </div>
@@ -255,7 +258,7 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
                 </ul>
                 <div className="mt-6">
                   <Button asChild variant="outline">
-                    <Link to={playbook.ctaHref} onClick={() => analytics.articleCtaClick(item.slug, item.collection, playbook.ctaLabel)}>{playbook.ctaLabel}</Link>
+                    <LocalizedLink to={playbook.ctaHref} onClick={() => analytics.articleCtaClick(item.slug, item.collection, playbook.ctaLabel)}>{playbook.ctaLabel}</LocalizedLink>
                   </Button>
                 </div>
               </Card>
@@ -263,8 +266,8 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
 
             <aside className="space-y-6">
               <Card className="rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,rgba(124,58,237,0.08),rgba(255,255,255,1))] p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Build faster with Creatop</div>
-                <h2 className="mt-3 text-2xl font-semibold">Turn winning TikTok patterns into repeatable scripts.</h2>
+                <div className="text-sm font-medium text-primary">{t.articlePage.buildFaster}</div>
+                <h2 className="mt-3 text-2xl font-semibold">{t.articlePage.buildFasterDesc}</h2>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
                   Analyze viral videos, generate product scripts, structure creator briefs, and move from research to posting faster.
                 </p>
@@ -275,17 +278,17 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Add Creatop to Chrome
+                      {t.articlePage.addToChrome}
                     </a>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link to="/resources">Browse the full library</Link>
+                    <LocalizedLink to="/resources">{t.articlePage.browseLibrary}</LocalizedLink>
                   </Button>
                 </div>
               </Card>
 
               <Card className="rounded-[2rem] border border-border/70 p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Authority signals</div>
+                <div className="text-sm font-medium text-primary">{t.articlePage.authoritySources}</div>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
                   Use selective external references to make guides, comparisons, and editorial pages more cite-worthy — not more bloated.
                 </p>
@@ -306,18 +309,18 @@ export default function ContentArticlePage({ collection }: ContentArticlePagePro
               </Card>
 
               <Card className="rounded-[2rem] border border-border/70 p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Related reading</div>
+                <div className="text-sm font-medium text-primary">{t.articlePage.relatedReading}</div>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">Move through the library in a clearer path: trend → workflow → template → example → decision.</p>
                 <div className="mt-4 space-y-4">
                   {related.map((entry) => (
-                    <Link key={entry.slug} to={entry.recommendedUrl} className="group block rounded-2xl border border-border/70 p-4 transition hover:border-primary/40 hover:bg-primary/5">
+                    <LocalizedLink key={entry.slug} to={entry.recommendedUrl} className="group block rounded-2xl border border-border/70 p-4 transition hover:border-primary/40 hover:bg-primary/5">
                       <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{entry.collectionLabel}</div>
                       <div className="mt-2 text-base font-semibold text-foreground group-hover:text-primary">{entry.title}</div>
                       <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                         <span>{entry.readTime}</span>
                         <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 group-hover:text-primary" />
                       </div>
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
               </Card>

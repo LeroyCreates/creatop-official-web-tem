@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library, Download, Volume2, TrendingUp, Hash, Clock, User, Type, Wand2, Eraser, Zap, Film, Image, Palette, Link as LinkIcon, Timer, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { analytics } from "@/services/analyticsService";
 
@@ -48,6 +49,7 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, user, balance, logout, setShowLoginModal } = useAuth();
+  const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -129,7 +131,7 @@ export const Navbar = () => {
         {/* Desktop nav */}
         <div className="hidden items-center gap-1 lg:flex">
           <LocalizedLink to="/" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-            Home
+            {t.navbar.home}
           </LocalizedLink>
 
           {/* Free Tool dropdown */}
@@ -138,7 +140,7 @@ export const Navbar = () => {
               onClick={() => toggleDropdown("free")}
               className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              Free Tool
+              {t.navbar.freeTools}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "free" ? "rotate-180" : ""}`} />
             </button>
             {openDropdown === "free" && (
@@ -200,7 +202,7 @@ export const Navbar = () => {
               onClick={() => toggleDropdown("tools")}
               className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              Pro Tool
+              {t.navbar.proTools}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "tools" ? "rotate-180" : ""}`} />
             </button>
             {openDropdown === "tools" && (
@@ -238,7 +240,7 @@ export const Navbar = () => {
               onClick={() => toggleDropdown("resources")}
               className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              Resources
+              {t.navbar.resources}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDropdown === "resources" ? "rotate-180" : ""}`} />
             </button>
             {openDropdown === "resources" && (
@@ -259,7 +261,7 @@ export const Navbar = () => {
           </div>
 
           <button onClick={() => handleAnchorClick("pricing")} className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-            Pricing
+            {t.navbar.pricing}
           </button>
         </div>
 
@@ -317,7 +319,7 @@ export const Navbar = () => {
                 className="btn-shine btn-press hidden rounded-full shadow-lg shadow-primary/20 md:inline-flex"
                 onClick={handleGetStarted}
               >
-                Get started
+                {t.navbar.getStarted}
               </Button>
             </>
           )}
@@ -332,12 +334,12 @@ export const Navbar = () => {
             <SheetContent side="right" className="w-80 overflow-y-auto">
               <div className="mt-8 flex flex-col gap-2">
                 <LocalizedLink to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px] flex items-center">
-                  Home
+                  {t.navbar.home}
                 </LocalizedLink>
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
-                    Free Tool
+                    {t.navbar.freeTools}
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>

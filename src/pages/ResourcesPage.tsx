@@ -3,7 +3,8 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { ContentCard } from "@/components/ContentCard";
 import { allContent, getCollectionCounts, getFeaturedContent, getRecentContent, getContentByCollection } from "@/content";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const collectionCards = [
   {
@@ -54,6 +55,7 @@ const collectionCards = [
 ] as const;
 
 export default function ResourcesPage() {
+  const { t } = useLanguage();
   const counts = getCollectionCounts();
   const featured = [
     ...getFeaturedContent("blog", 2),
@@ -145,39 +147,39 @@ export default function ResourcesPage() {
           <section className="container mx-auto px-6 lg:px-20">
             <div className="mx-auto max-w-4xl text-center">
               <div className="mb-6 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
-                Resources Hub
+                {t.resourcesPage.badge}
               </div>
               <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                A resource library built around how TikTok Shop teams actually work.
+                {t.resourcesPage.title}
               </h1>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-                Use templates when you need a starting point, guides when you need a process, examples when you need pattern recognition, and comparisons when you need a decision.
+                {t.resourcesPage.subtitle}
               </p>
             </div>
 
             <div className="mt-10 grid gap-4 md:grid-cols-3 xl:grid-cols-6">
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Total resources</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.totalResources}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.total}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Templates</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.templates}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.templates}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Guides</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.guides}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.guides}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Compare</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.compare}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.compare}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Examples</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.examples}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.examples}</div>
               </div>
               <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm">
-                <div className="text-sm text-muted-foreground">Blog</div>
+                <div className="text-sm text-muted-foreground">{t.resourcesPage.blog}</div>
                 <div className="mt-2 text-3xl font-semibold">{counts.blog}</div>
               </div>
             </div>
@@ -185,8 +187,8 @@ export default function ResourcesPage() {
 
           <section className="container mx-auto mt-16 px-6 lg:px-20">
             <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Choose the right content type for the job</h2>
-              <p className="mt-2 text-muted-foreground">This library is organized by search intent and operator workflow, not just by topic.</p>
+              <h2 className="text-2xl font-semibold">{t.resourcesPage.chooseTitle}</h2>
+              <p className="mt-2 text-muted-foreground">{t.resourcesPage.chooseDesc}</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {collectionCards.map((card) => (
@@ -199,9 +201,9 @@ export default function ResourcesPage() {
                   </div>
                   <h3 className="mt-3 text-xl font-semibold">{card.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-muted-foreground">{card.description}</p>
-                  <Link to={card.href} className="mt-5 inline-flex text-sm font-medium text-primary hover:underline">
+                  <LocalizedLink to={card.href} className="mt-5 inline-flex text-sm font-medium text-primary hover:underline">
                     {card.cta}
-                  </Link>
+                  </LocalizedLink>
                 </div>
               ))}
             </div>
@@ -210,10 +212,10 @@ export default function ResourcesPage() {
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-semibold">Featured resources</h2>
-                <p className="mt-2 text-muted-foreground">Start with the highest-leverage pages for scripts, hooks, workflows, and creative decisions.</p>
+                <h2 className="text-2xl font-semibold">{t.resourcesPage.featured}</h2>
+                <p className="mt-2 text-muted-foreground">{t.resourcesPage.featuredDesc}</p>
               </div>
-              <Link to="/tools" className="text-sm font-medium text-primary hover:underline">Try the product tools</Link>
+              <LocalizedLink to="/tools" className="text-sm font-medium text-primary hover:underline">{t.resourcesPage.tryTools}</LocalizedLink>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
               {featured.map((item) => (
@@ -224,8 +226,8 @@ export default function ResourcesPage() {
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Browse by type</h2>
-              <p className="mt-2 text-muted-foreground">Each content type has a different job in the research → scripting → decision → execution flow.</p>
+              <h2 className="text-2xl font-semibold">{t.resourcesPage.browseByType}</h2>
+              <p className="mt-2 text-muted-foreground">{t.resourcesPage.browseByTypeDesc}</p>
             </div>
             <div className="space-y-10">
               {libraryByCollection.map((group) => (
@@ -235,9 +237,9 @@ export default function ResourcesPage() {
                       <div className="text-sm font-medium text-primary">{group.title}</div>
                       <h3 className="mt-2 text-2xl font-semibold">{group.count} pages in {group.title}</h3>
                     </div>
-                    <Link to={group.href} className="text-sm font-medium text-primary hover:underline">
+                    <LocalizedLink to={group.href} className="text-sm font-medium text-primary hover:underline">
                       Open {group.title.toLowerCase()}
-                    </Link>
+                    </LocalizedLink>
                   </div>
                   <div className="mt-6 grid gap-6 lg:grid-cols-3">
                     {group.items.length > 0 ? (
@@ -260,8 +262,8 @@ export default function ResourcesPage() {
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Latest additions</h2>
-              <p className="mt-2 text-muted-foreground">Fresh pages for search discovery, internal linking, and buyer education.</p>
+              <h2 className="text-2xl font-semibold">{t.resourcesPage.latestAdditions}</h2>
+              <p className="mt-2 text-muted-foreground">{t.resourcesPage.latestAdditionsDesc}</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
               {recent.map((item) => (
@@ -273,18 +275,18 @@ export default function ResourcesPage() {
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,rgba(124,58,237,0.08),rgba(255,255,255,1))] p-8 shadow-sm lg:p-10">
               <div className="max-w-3xl">
-                <div className="text-sm font-medium text-primary">Authority layer</div>
-                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Make the library rank better by making it cite-worthy and link-worthy.</h2>
+                <div className="text-sm font-medium text-primary">{t.resourcesPage.authorityLayer}</div>
+                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{t.resourcesPage.authorityLayerDesc}</h2>
                 <p className="mt-4 text-base leading-8 text-muted-foreground">
                   The strongest resource hubs do not just publish more pages. They create clearer page roles, tighter internal links, stronger examples, and reference-worthy insights that other operators actually want to cite.
                 </p>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <div className="rounded-3xl border border-border/70 bg-white/80 p-5">
-                    <div className="text-sm font-medium text-primary">Internal links</div>
+                    <div className="text-sm font-medium text-primary">{t.resourcesPage.internalLinks}</div>
                     <p className="mt-2 text-sm leading-7 text-muted-foreground">Connect blog → guide → template → example → tool so users and search engines both understand the next best step.</p>
                   </div>
                   <div className="rounded-3xl border border-border/70 bg-white/80 p-5">
-                    <div className="text-sm font-medium text-primary">External authority</div>
+                    <div className="text-sm font-medium text-primary">{t.resourcesPage.externalAuthority}</div>
                     <p className="mt-2 text-sm leading-7 text-muted-foreground">Add selective citations, publish compare pages worth referencing, and create assets strong enough for newsletters, communities, and workflow roundups to link to.</p>
                   </div>
                 </div>
@@ -294,8 +296,8 @@ export default function ResourcesPage() {
 
           <section className="container mx-auto mt-20 px-6 lg:px-20">
             <div className="mb-8">
-              <h2 className="text-2xl font-semibold">Everything in the library</h2>
-              <p className="mt-2 text-muted-foreground">A full index of Creatop’s current resource footprint across content types.</p>
+              <h2 className="text-2xl font-semibold">{t.resourcesPage.everything}</h2>
+              <p className="mt-2 text-muted-foreground">{t.resourcesPage.everythingDesc}</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {allContent.map((item) => (

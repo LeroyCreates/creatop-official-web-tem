@@ -12,7 +12,7 @@ import {
   type GenerateContentRequest,
   type GeminiPart,
 } from './aiProxyClient';
-import { billingService } from '@/services/billingService';
+import { billingService, isDevBillingBypass } from '@/services/billingService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
 import { type CreditEvent } from '@/config/credits';
 
@@ -246,6 +246,22 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 /**
+ * Build the correct GeminiPart for video data based on file size.
+ * ≤20MB → inline_data (direct embedding, faster)
+ * >20MB → file_buffer (backend uploads to Gemini Files API first)
+ */
+const FILE_API_THRESHOLD = 20 * 1024 * 1024; // 20MB
+
+function buildVideoPart(base64Data: string, mimeType: string, sizeBytes: number): GeminiPart {
+  if (sizeBytes <= FILE_API_THRESHOLD) {
+    console.log('[VideoAnalyzer] Using inline_data (file ≤20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
+    return { inline_data: { mime_type: mimeType, data: base64Data } };
+  }
+  console.log('[VideoAnalyzer] Using file_buffer / Files API (file >20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
+  return { file_buffer: { data: base64Data, mimeType } };
+}
+
+/**
  * Download video from URL and convert to base64.
  * Returns { base64, mimeType } on success, or null if download fails (e.g. CORS).
  * Enforces a 50MB size limit (same as Chrome extension).
@@ -253,8 +269,8 @@ async function fileToBase64(file: File): Promise<string> {
 async function fetchVideoAsBase64(
   videoUrl: string,
   timeoutMs = 180_000
-): Promise<{ base64: string; mimeType: string } | null> {
-  const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
+): Promise<{ base64: string; mimeType: string; sizeBytes: number } | null> {
+  const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -268,7 +284,7 @@ async function fetchVideoAsBase64(
 
     const blob = await res.blob();
     if (blob.size > MAX_VIDEO_SIZE) {
-      console.warn('[VideoAnalyzer] Video too large:', (blob.size / 1024 / 1024).toFixed(1), 'MB (limit 50MB)');
+      console.warn('[VideoAnalyzer] Video too large:', (blob.size / 1024 / 1024).toFixed(1), 'MB (limit 100MB)');
       return null;
     }
 
@@ -283,7 +299,7 @@ async function fetchVideoAsBase64(
     const base64 = btoa(binary);
 
     console.log('[VideoAnalyzer] Video downloaded:', (blob.size / 1024 / 1024).toFixed(1), 'MB, mimeType:', mimeType);
-    return { base64, mimeType };
+    return { base64, mimeType, sizeBytes: blob.size };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       console.warn('[VideoAnalyzer] Video download timed out');
@@ -305,10 +321,13 @@ export async function analyzeVideoByUrl(
   mode: AnalysisMode = 'standard',
   config: AnalysisConfig = DEFAULT_ANALYSIS_CONFIG
 ): Promise<VideoAnalysisResult> {
+  const isLocal = isDevBillingBypass();
   const creditEvent: CreditEvent = mode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
-  const { sufficient } = await billingService.ensureCredits(creditEvent);
-  if (!sufficient) {
-    throw new Error(`Insufficient credits for ${mode} analysis.`);
+  if (!isLocal) {
+    const { sufficient } = await billingService.ensureCredits(creditEvent);
+    if (!sufficient) {
+      throw new Error(`Insufficient credits for ${mode} analysis.`);
+    }
   }
 
   // Step 1: Fetch video metadata via TikHub
@@ -363,12 +382,11 @@ export async function analyzeVideoByUrl(
     if (metaParts.length > 0) metaSummary += `\nVideo metadata: ${metaParts.join(', ')}.`;
   }
 
-  // Build request parts — include video binary when available (via inline_data, same as file upload path)
+  // Build request parts — include video binary when available
+  // ≤20MB: inline_data (direct), >20MB: file_buffer (backend → Gemini Files API)
   const requestParts: GeminiPart[] = [];
   if (videoData) {
-    requestParts.push({
-      inline_data: { mime_type: videoData.mimeType, data: videoData.base64 },
-    });
+    requestParts.push(buildVideoPart(videoData.base64, videoData.mimeType, videoData.sizeBytes));
   }
   requestParts.push({ text: metaSummary });
   requestParts.push({ text: prompt });
@@ -430,8 +448,8 @@ export async function analyzeVideoByUrl(
     parsed.videoDuration = videoDuration;
     parsed.shareUrl = shareUrl;
 
-    // Charge credits
-    await billingService.charge(creditEvent);
+    // Charge credits (skip on localhost for testing)
+    if (!isLocal) await billingService.charge(creditEvent);
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {
@@ -483,10 +501,13 @@ export async function analyzeVideoByFile(
   mode: AnalysisMode = 'standard',
   config: AnalysisConfig = DEFAULT_ANALYSIS_CONFIG
 ): Promise<VideoAnalysisResult> {
+  const isLocal = isDevBillingBypass();
   const creditEvent: CreditEvent = mode === 'deep' ? 'VIDEO_ANALYSIS_DEEP' : 'VIDEO_ANALYSIS';
-  const { sufficient } = await billingService.ensureCredits(creditEvent);
-  if (!sufficient) {
-    throw new Error(`Insufficient credits for ${mode} analysis.`);
+  if (!isLocal) {
+    const { sufficient } = await billingService.ensureCredits(creditEvent);
+    if (!sufficient) {
+      throw new Error(`Insufficient credits for ${mode} analysis.`);
+    }
   }
 
   // Validate file
@@ -496,7 +517,7 @@ export async function analyzeVideoByFile(
     throw new Error('Unsupported file format. Please upload MP4, MOV, WebM, or MKV.');
   }
   if (file.size > MAX_SIZE) {
-    throw new Error('File too large. Maximum size is 100MB.');
+    throw new Error('文件太大了，请上传小于 100MB 的视频文件。/ File too large. Please upload a video smaller than 100MB.');
   }
 
   console.log('[VideoAnalyzer] Processing file upload:', file.name, file.size, file.type);
@@ -515,7 +536,7 @@ export async function analyzeVideoByFile(
   const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
 
   const parts: GeminiPart[] = [
-    { inline_data: { mime_type: file.type, data: base64Data } },
+    buildVideoPart(base64Data, file.type, file.size),
     { text: `Uploaded video file: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB, ${file.type})${videoDuration > 0 ? `, Duration: ${videoDuration}s` : ''}` },
     { text: prompt },
   ];
@@ -552,8 +573,8 @@ export async function analyzeVideoByFile(
     const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
     parsed.videoDuration = videoDuration;
 
-    // Charge credits
-    await billingService.charge(creditEvent);
+    // Charge credits (skip on localhost for testing)
+    if (!isLocal) await billingService.charge(creditEvent);
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {

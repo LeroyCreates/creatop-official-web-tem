@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const Footer = () => {
+  const { t } = useLanguage();
   return (
     <footer className="border-t border-border/70 bg-secondary text-secondary-foreground pb-safe">
       <div className="container mx-auto px-6 py-16 lg:px-20">
@@ -14,22 +16,22 @@ export const Footer = () => {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Product</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">{t.footer.product}</h3>
             <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
               <li>
-                <Link to="/" className="transition hover:text-white">
-                  Homepage
-                </Link>
+                <LocalizedLink to="/" className="transition hover:text-white">
+                  {t.footer.homepage}
+                </LocalizedLink>
               </li>
               <li>
-                <Link to="/tools" className="transition hover:text-white">
-                  AI Tools
-                </Link>
+                <LocalizedLink to="/tools" className="transition hover:text-white">
+                  {t.footer.aiTools}
+                </LocalizedLink>
               </li>
               <li>
-                <Link to="/free-tools" className="transition hover:text-white">
-                  Free Tools
-                </Link>
+                <LocalizedLink to="/free-tools" className="transition hover:text-white">
+                  {t.footer.freeTools}
+                </LocalizedLink>
               </li>
               <li>
                 <a
@@ -38,53 +40,53 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   className="transition hover:text-white"
                 >
-                  Chrome Extension
+                  {t.footer.chromeExtension}
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Free Tools</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">{t.footer.freeToolsTitle}</h3>
             <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
-              <li><Link to="/free-tools/background-remover" className="transition hover:text-white">Background Remover</Link></li>
-              <li><Link to="/free-tools/image-compressor" className="transition hover:text-white">Image Compressor</Link></li>
-              <li><Link to="/free-tools/hashtag-generator" className="transition hover:text-white">Hashtag Generator</Link></li>
-              <li><Link to="/free-tools/engagement-calculator" className="transition hover:text-white">Engagement Calculator</Link></li>
-              <li><Link to="/free-tools/banned-words-checker" className="transition hover:text-white">Banned Words Checker</Link></li>
-              <li><Link to="/free-tools/best-time-to-post" className="transition hover:text-white">Best Time to Post</Link></li>
-              <li><Link to="/free-tools/video-to-gif" className="transition hover:text-white">Video to GIF</Link></li>
+              <li><LocalizedLink to="/free-tools/background-remover" className="transition hover:text-white">Background Remover</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/image-compressor" className="transition hover:text-white">Image Compressor</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/hashtag-generator" className="transition hover:text-white">Hashtag Generator</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/engagement-calculator" className="transition hover:text-white">Engagement Calculator</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/banned-words-checker" className="transition hover:text-white">Banned Words Checker</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/best-time-to-post" className="transition hover:text-white">Best Time to Post</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/video-to-gif" className="transition hover:text-white">Video to GIF</LocalizedLink></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Content</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">{t.footer.content}</h3>
             <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
               <li>
-                <Link to="/blog" className="transition hover:text-white">
-                  Blog
-                </Link>
+                <LocalizedLink to="/blog" className="transition hover:text-white">
+                  {t.footer.blog}
+                </LocalizedLink>
               </li>
               <li>
-                <Link to="/guides" className="transition hover:text-white">
-                  Guides
-                </Link>
+                <LocalizedLink to="/guides" className="transition hover:text-white">
+                  {t.footer.guides}
+                </LocalizedLink>
               </li>
               <li>
-                <Link to="/templates" className="transition hover:text-white">
-                  Templates
-                </Link>
+                <LocalizedLink to="/templates" className="transition hover:text-white">
+                  {t.footer.templates}
+                </LocalizedLink>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">Company</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">{t.footer.company}</h3>
             <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
               <li>
-                <Link to="/privacy" className="transition hover:text-white">
-                  Privacy policy
-                </Link>
+                <LocalizedLink to="/privacy" className="transition hover:text-white">
+                  {t.footer.privacyPolicy}
+                </LocalizedLink>
               </li>
               <li>
                 <a href="mailto:support@razestar.com" className="transition hover:text-white">
@@ -95,7 +97,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-6 text-sm text-secondary-foreground/65">© 2026 Razestar Tech. All rights reserved.</div>
+        <div className="mt-12 border-t border-white/10 pt-6 text-sm text-secondary-foreground/65">{t.footer.copyright}</div>
       </div>
     </footer>
   );

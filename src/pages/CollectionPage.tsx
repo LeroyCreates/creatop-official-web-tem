@@ -3,7 +3,8 @@ import { SEOHead } from "@/components/SEOHead";
 import { ContentCard } from "@/components/ContentCard";
 import { collectionMeta, getContentByCollection, getFeaturedContent } from "@/content";
 import type { ContentCollection } from "@/content/types";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CollectionPageProps {
   collection: ContentCollection;
@@ -65,6 +66,7 @@ const collectionSummaries: Record<
 };
 
 export default function CollectionPage({ collection }: CollectionPageProps) {
+  const { t } = useLanguage();
   const meta = collectionMeta[collection];
   const summary = collectionSummaries[collection];
   const allItems = getContentByCollection(collection);
@@ -73,7 +75,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
   const restItems = allItems.filter((item) => item.slug !== heroItem?.slug);
 
   const breadcrumbs = [
-    { name: "Home", url: "/" },
+    { name: t.collectionPage.home, url: "/" },
     { name: meta.title, url: `/${collection}` },
   ];
 
@@ -101,7 +103,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
               <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary/50" />
-                  {allItems.length} pages
+                  {allItems.length} {t.collectionPage.pages}
                 </span>
                 <span>{summary.searchIntent}</span>
               </div>
@@ -112,13 +114,13 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div>{heroItem ? <ContentCard item={heroItem} variant="hero" /> : null}</div>
               <div className="rounded-[2rem] border border-border/70 bg-card p-6 shadow-sm">
-                <div className="text-sm font-medium text-primary">Collection role</div>
+                <div className="text-sm font-medium text-primary">{t.collectionPage.collectionRole}</div>
                 <h2 className="mt-3 text-2xl font-semibold">{summary.bestFor}</h2>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">{summary.layoutNote}</p>
                 <div className="mt-6">
-                  <Link to={summary.nextHref} className="text-sm font-medium text-primary hover:underline">
+                  <LocalizedLink to={summary.nextHref} className="text-sm font-medium text-primary hover:underline">
                     {summary.nextLabel}
-                  </Link>
+                  </LocalizedLink>
                 </div>
               </div>
             </div>
@@ -131,12 +133,12 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
           <section className="container mx-auto mt-8 px-6 lg:px-20">
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <div className="text-sm font-medium text-primary">More in {meta.title}</div>
+                <div className="text-sm font-medium text-primary">{t.collectionPage.moreIn} {meta.title}</div>
                 <h2 className="mt-2 text-2xl font-semibold">Explore the rest of this collection</h2>
               </div>
-              <Link to="/resources" className="text-sm font-medium text-primary hover:underline">
-                Back to resources hub
-              </Link>
+              <LocalizedLink to="/resources" className="text-sm font-medium text-primary hover:underline">
+                {t.collectionPage.backToResources}
+              </LocalizedLink>
             </div>
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {restItems.map((item) => (

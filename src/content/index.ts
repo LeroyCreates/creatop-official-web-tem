@@ -1,12 +1,32 @@
 import { contentLibrary } from "@/content/content-library";
 import { autoArticles } from "@/content/auto-articles";
 import type { ContentCollection, ContentItem } from "@/content/types";
+import type { Language } from "@/contexts/LanguageContext";
 
 export const allContent = [...contentLibrary, ...autoArticles]
   .filter((item): item is ContentItem => item != null)
   .sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
+
+/** Get the effective language of a content item (defaults to "en") */
+function contentLang(item: ContentItem): Language {
+  return item.language || "en";
+}
+
+/**
+ * Get content filtered by language.
+ * Falls back to English if no content exists for the requested language.
+ */
+export function getContentForLanguage(lang: Language, collection?: ContentCollection): ContentItem[] {
+  const source = collection ? allContent.filter(i => i.collection === collection) : allContent;
+  const langContent = source.filter(i => contentLang(i) === lang);
+  // Fall back to English if no translated content exists
+  if (langContent.length === 0 && lang !== "en") {
+    return source.filter(i => contentLang(i) === "en");
+  }
+  return langContent.length > 0 ? langContent : source.filter(i => contentLang(i) === "en");
+}
 
 export const collectionMeta: Record<
   ContentCollection,
@@ -69,11 +89,23 @@ export function getContentByCollection(collection: ContentCollection) {
   return allContent.filter((item) => item.collection === collection);
 }
 
-export function getContentBySlug(collection: ContentCollection, slug: string) {
+export function getContentBySlug(collection: ContentCollection, slug: string, lang?: Language) {
+  // Try to find content in the requested language first
+  if (lang) {
+    const langMatch = allContent.find(
+      (item) => item.collection === collection && item.slug === slug && contentLang(item) === lang
+    );
+    if (langMatch) return langMatch;
+  }
+  // Fall back to English or any available version
   return allContent.find((item) => item.collection === collection && item.slug === slug);
 }
 
-export function getContentBySlugAnyCollection(slug: string) {
+export function getContentBySlugAnyCollection(slug: string, lang?: Language) {
+  if (lang) {
+    const langMatch = allContent.find((item) => item.slug === slug && contentLang(item) === lang);
+    if (langMatch) return langMatch;
+  }
   return allContent.find((item) => item.slug === slug);
 }
 
@@ -81,9 +113,12 @@ export function getContentByRecommendedUrl(url: string) {
   return allContent.find((item) => item.recommendedUrl === url);
 }
 
-export function getFeaturedContent(collection?: ContentCollection, limit = 6) {
+export function getFeaturedContent(collection?: ContentCollection, limit = 6, lang?: Language) {
   const source = collection ? getContentByCollection(collection) : allContent;
-  return source.filter((item) => item.featured).slice(0, limit);
+  const filtered = lang
+    ? source.filter(i => contentLang(i) === lang || contentLang(i) === "en")
+    : source;
+  return filtered.filter((item) => item.featured).slice(0, limit);
 }
 
 export function getRecentContent(limit = 6) {

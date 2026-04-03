@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { SEOHead } from "@/components/SEOHead";
 import { Features } from "@/components/Features";
 import { FAQ } from "@/components/FAQ";
@@ -11,37 +11,12 @@ import { Card } from "@/components/ui/card";
 import heroIllustration from "@/assets/hero-illustration.png";
 import { Zap, TrendingUp, Target, Star, FileText, Compass, GitCompareArrows, BookOpen, Users, Clock, Award, Wand2, Hash, Image, ArrowRight } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 
 const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/creatop-free-tiktok-video/delhbcobkiagflejjaipegpoeoghpelj";
 
-const socialProofStats = [
-  { value: 5000, suffix: "+", label: "Scripts generated", icon: FileText },
-  { value: 10, suffix: "x", label: "Faster production", icon: Clock },
-  { value: 50, suffix: "+", label: "Teams using Creatop", icon: Users },
-  { value: 4.9, suffix: "★", label: "Chrome Web Store", icon: Award },
-];
-
-const workflow = [
-  {
-    step: "01",
-    title: "Find a winning angle",
-    description: "Analyze top-performing videos to extract hooks, proof structures, and offer logic from live market signals.",
-    icon: Target,
-  },
-  {
-    step: "02",
-    title: "Generate scripts & briefs",
-    description: "Convert winning patterns into shoot-ready scripts and creator briefs in under 2 minutes.",
-    icon: Zap,
-  },
-  {
-    step: "03",
-    title: "Test, learn, repeat",
-    description: "Build a library of proven playbooks. Reuse winners and iterate faster every cycle.",
-    icon: TrendingUp,
-  },
-];
+const workflowIcons = [Target, Zap, TrendingUp];
 
 /* ── Animated counter hook ── */
 function useCountUp(target: number, isVisible: boolean, duration = 1800) {
@@ -87,6 +62,21 @@ function CountUpStat({ stat, isVisible, index }: { stat: typeof socialProofStats
 }
 
 export default function Index() {
+  const { t } = useLanguage();
+
+  const socialProofStats = [
+    { value: 5000, suffix: "+", label: t.indexPage.stat1, icon: FileText },
+    { value: 10, suffix: "x", label: t.indexPage.stat2, icon: Clock },
+    { value: 50, suffix: "+", label: t.indexPage.stat3, icon: Users },
+    { value: 4.9, suffix: "★", label: t.indexPage.stat4, icon: Award },
+  ];
+
+  const workflow = [
+    { step: "01", title: t.indexPage.step1Title, description: t.indexPage.step1Desc, icon: Target },
+    { step: "02", title: t.indexPage.step2Title, description: t.indexPage.step2Desc, icon: Zap },
+    { step: "03", title: t.indexPage.step3Title, description: t.indexPage.step3Desc, icon: TrendingUp },
+  ];
+
   const heroReveal = useScrollReveal({ threshold: 0.1 });
   const socialRef = useScrollReveal({ threshold: 0.3 });
   const workflowHeaderReveal = useScrollReveal({ threshold: 0.2 });
@@ -149,22 +139,22 @@ export default function Index() {
                 <div className="mb-6 h-1 w-12 rounded-full bg-gradient-to-r from-primary to-accent" />
 
                 <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.05]">
-                  Turn Content Into Revenue.
+                  {t.indexPage.heroTitle}
                 </h1>
 
                 <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-                  Creatop turns winning video patterns into shippable scripts, cleaner briefs, and repeatable execution for high-output growth teams.
+                  {t.indexPage.heroSubtitle}
                 </p>
 
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                   <Button asChild size="lg" className="btn-shine btn-press animate-pulse-glow h-12 rounded-full px-7 text-base shadow-lg shadow-primary/20">
-                    <Link to="/tools">
-                      Get started free
-                    </Link>
+                    <LocalizedLink to="/tools">
+                      {t.indexPage.heroCta}
+                    </LocalizedLink>
                   </Button>
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Also available as a{" "}
+                  {t.indexPage.chromeExtension?.split("→")[0]}
                   <a
                     href={CHROME_STORE_URL}
                     target="_blank"
@@ -174,12 +164,12 @@ export default function Index() {
                     Chrome extension →
                   </a>
                   {" · "}
-                  <Link
+                  <LocalizedLink
                     to="/free-tools"
                     className="underline underline-offset-2 transition hover:text-foreground"
                   >
-                    14 free creator tools →
-                  </Link>
+                    {t.indexPage.freeToolsLink}
+                  </LocalizedLink>
                 </p>
               </div>
 
@@ -210,9 +200,9 @@ export default function Index() {
           <section className="py-20 lg:py-28">
             <div className="container mx-auto px-6 lg:px-20">
               <div ref={workflowHeaderReveal.ref} className={`mx-auto mb-14 max-w-3xl text-center ${workflowHeaderReveal.className}`}>
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">How it works</div>
+                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">{t.indexPage.howItWorks}</div>
                 <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                  From insight to script in 3 steps.
+                  {t.indexPage.howItWorksSubtitle}
                 </h2>
               </div>
 
@@ -251,31 +241,24 @@ export default function Index() {
           <section className="py-20 lg:py-28">
             <div className="container mx-auto px-6 lg:px-20">
               <div ref={testimonialsHeaderReveal.ref} className={`mx-auto mb-14 max-w-3xl text-center ${testimonialsHeaderReveal.className}`}>
-                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">Testimonials</div>
+                <div className="text-sm font-medium uppercase tracking-[0.2em] text-primary">{t.indexPage.socialProofTitle}</div>
                 <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                  Loved by Creators. Trusted by Sellers.
+                  {t.testimonials.title}
                 </h2>
-                <p className="mt-4 text-lg text-muted-foreground">Brands and creators find growth solutions here</p>
+                <p className="mt-4 text-lg text-muted-foreground">{t.testimonials.subtitle}</p>
               </div>
               <div className="grid gap-6 lg:grid-cols-2 max-w-6xl mx-auto">
-                {[
-                  {
-                    name: "Alex T.",
-                    initial: "A",
-                    color: "bg-primary",
-                    role: "Cross-Border Tech Seller",
-                    quote: "Manual analysis took 2+ hours per video. With Creatop, I decode viral logic in minutes. Script output increased 10x.",
-                    badges: ["10x Faster Scripts", "80% Cost Reduction"],
-                  },
-                  {
-                    name: "Sarah M.",
-                    initial: "S",
-                    color: "bg-accent",
-                    role: "US Beauty Influencer",
-                    quote: "Used to rely on gut feeling. Creatop revealed the golden 3 seconds. One video earned $3000+ in commissions!",
-                    badges: ["$3000+ Per Video", "Traffic Breakthrough"],
-                  },
-                ].map((person, i) => {
+                {t.testimonials.items.map((item, i) => {
+                  const person = {
+                    name: item.name,
+                    initial: item.name[0],
+                    color: i === 0 ? "bg-primary" : "bg-accent",
+                    role: item.role,
+                    quote: item.quote,
+                    badges: item.tags,
+                  };
+                  return person;
+                }).map((person, i) => {
                   const reveal = testReveals[i];
                   return (
                     <Card
@@ -325,9 +308,9 @@ export default function Index() {
           <section className="py-10 lg:py-14 bg-muted/20">
             <div className="container mx-auto px-6 lg:px-20">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Free TikTok Creator Tools</h2>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.indexPage.freeToolsTitle}</h2>
                 <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
-                  14 free tools for TikTok creators and TikTok Shop sellers — no signup required. Remove backgrounds, generate hashtags, check banned words, calculate engagement rates, and optimize your posting schedule.
+                  {t.indexPage.freeToolsDesc}
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -341,7 +324,7 @@ export default function Index() {
                   { label: "Image Compressor", href: "/free-tools/image-compressor", icon: Wand2, desc: "Compress images up to 90% smaller" },
                   { label: "Video to GIF", href: "/free-tools/video-to-gif", icon: Image, desc: "Convert videos to high-quality GIFs" },
                 ].map((tool) => (
-                  <Link
+                  <LocalizedLink
                     key={tool.href}
                     to={tool.href}
                     className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-background p-4 transition-all hover:border-primary/30 hover:shadow-md"
@@ -351,16 +334,16 @@ export default function Index() {
                     </div>
                     <div className="text-sm font-semibold group-hover:text-primary transition-colors">{tool.label}</div>
                     <div className="text-xs text-muted-foreground">{tool.desc}</div>
-                  </Link>
+                  </LocalizedLink>
                 ))}
               </div>
               <div className="mt-6 text-center">
-                <Link
+                <LocalizedLink
                   to="/free-tools"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
                 >
-                  View all 14 free tools <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                  {t.indexPage.viewAllFreeTools} <ArrowRight className="h-3.5 w-3.5" />
+                </LocalizedLink>
               </div>
             </div>
           </section>
@@ -376,7 +359,7 @@ export default function Index() {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                     <BookOpen className="h-5 w-5 text-primary" />
                   </div>
-                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">Content Resources</span>
+                  <span className="text-base font-semibold tracking-tight text-foreground sm:text-lg">{t.indexPage.contentResources}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                   {[
@@ -385,14 +368,14 @@ export default function Index() {
                     { label: "Compare", href: "/compare", icon: GitCompareArrows },
                     { label: "Examples", href: "/examples", icon: BookOpen },
                   ].map((item) => (
-                    <Link
+                    <LocalizedLink
                       key={item.href}
                       to={item.href}
                       className="btn-press inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary hover:shadow-md"
                     >
                       <item.icon className="h-4 w-4" />
                       {item.label}
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
               </div>

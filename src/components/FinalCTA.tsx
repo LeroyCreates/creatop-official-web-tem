@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { analytics } from "@/services/analyticsService";
 
@@ -31,9 +31,9 @@ export const FinalCTA = () => {
           className="btn-shine btn-press bg-white text-primary hover:bg-white/90 text-lg px-8 py-5 sm:text-xl sm:px-12 sm:py-8 shadow-2xl hover-lift"
           asChild
         >
-          <Link to="/tools" onClick={() => analytics.ctaClick('explore_tools', 'final_cta', '/tools')}>
-            <span className="font-bold">Explore tools</span>
-          </Link>
+          <LocalizedLink to="/tools" onClick={() => analytics.ctaClick('explore_tools', 'final_cta', '/tools')}>
+            <span className="font-bold">{t.finalCTA.cta}</span>
+          </LocalizedLink>
         </Button>
 
         <p className="mt-4 text-sm text-white/70">

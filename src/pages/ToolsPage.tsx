@@ -1,5 +1,6 @@
 import { LocalizedLink } from "@/components/LocalizedLink";
 import { analytics } from "@/services/analyticsService";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -83,6 +84,7 @@ const tools = [
 ];
 
 const ToolsPage = () => {
+  const { t } = useLanguage();
   const heroReveal = useScrollReveal({ threshold: 0.1 });
   const listReveal = useScrollReveal({ threshold: 0.05 });
 
@@ -104,16 +106,13 @@ const ToolsPage = () => {
           <div ref={heroReveal.ref} className={`container mx-auto max-w-4xl text-center ${heroReveal.className}`}>
             <div className="mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 sm:px-4 sm:py-1.5 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              Your TikTok Creator Workspace
+              {t.toolsPage.badge}
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              All the AI tools you need,{" "}
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                in one place
-              </span>
+              {t.toolsPage.title}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-lg text-muted-foreground">
-              Analyze, create, strategize, and stay safe — everything to grow your TikTok presence.
+              {t.toolsPage.subtitle}
             </p>
           </div>
         </section>
@@ -187,7 +186,6 @@ const ToolsPage = () => {
         <section className="border-t border-border bg-muted/30 px-4 py-10 sm:py-12">
           <div className="container mx-auto max-w-2xl text-center">
             <p className="text-sm text-muted-foreground">
-              All tools are also available in our{" "}
               <a
                 href={CHROME_STORE_URL}
                 target="_blank"
@@ -195,7 +193,7 @@ const ToolsPage = () => {
                 className="inline-flex items-center gap-1 underline underline-offset-2 transition hover:text-foreground"
               >
                 <Chrome className="h-3.5 w-3.5" />
-                free Chrome extension →
+                {t.toolsPage.chromeExtLink}
               </a>
             </p>
           </div>

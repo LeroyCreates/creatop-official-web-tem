@@ -1,6 +1,8 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { useEffect } from "react";
 import { analytics } from "@/services/analyticsService";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -81,6 +83,7 @@ const toolData: Record<
 };
 
 const ToolDetailPage = () => {
+  const { t } = useLanguage();
   const { slug } = useParams<{ slug: string }>();
   const tool = slug ? toolData[slug] : null;
 
@@ -98,9 +101,9 @@ const ToolDetailPage = () => {
         <Navbar />
         <main className="flex min-h-screen items-center justify-center pt-20">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-foreground">Tool not found</h1>
+            <h1 className="text-2xl font-bold text-foreground">{t.toolDetailPage.toolNotFound}</h1>
             <Button asChild variant="outline" className="mt-4 rounded-full">
-              <Link to="/tools">← Back to Tools</Link>
+              <LocalizedLink to="/tools">{t.toolDetailPage.backToTools}</LocalizedLink>
             </Button>
           </div>
         </main>
@@ -121,10 +124,10 @@ const ToolDetailPage = () => {
       <main className="grain-overlay min-h-screen pt-20">
         {/* Breadcrumb */}
         <div className="container mx-auto px-4 pt-4 sm:pt-6">
-          <Link to="/tools" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
+          <LocalizedLink to="/tools" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" />
-            All Tools
-          </Link>
+            {t.toolDetailPage.allTools}
+          </LocalizedLink>
         </div>
 
         {/* Hero */}
@@ -149,7 +152,7 @@ const ToolDetailPage = () => {
         {/* Features */}
         <section className="px-3 sm:px-4 pb-12 sm:pb-16">
           <div ref={featuresReveal.ref} className={`container mx-auto max-w-2xl ${featuresReveal.className}`}>
-            <h2 className="mb-5 sm:mb-6 text-center text-lg sm:text-xl font-semibold text-foreground">What you'll get</h2>
+            <h2 className="mb-5 sm:mb-6 text-center text-lg sm:text-xl font-semibold text-foreground">{t.toolDetailPage.whatYouGet}</h2>
             <div className="grid gap-4 sm:gap-5">
               {tool.features.map((feature, i) => (
                 <div
@@ -170,22 +173,21 @@ const ToolDetailPage = () => {
         <section className="relative overflow-hidden border-t border-border px-4 py-14 sm:py-20">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-muted/30 to-primary/[0.03]" />
           <div ref={ctaReveal.ref} className={`relative container mx-auto max-w-lg text-center ${ctaReveal.className}`}>
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Try {tool.title} now</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground">{t.toolDetailPage.tryNow.replace('{tool}', tool.title)}</h2>
             <p className="mt-2 sm:mt-3 text-sm sm:text-base text-muted-foreground">
-              Use {tool.title} directly in your browser — no extension needed.
+              {t.toolDetailPage.tryNowDesc.replace('{tool}', tool.title)}
             </p>
             <div className="mt-6 sm:mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Button asChild size="lg" className="btn-shine btn-press w-full sm:w-auto rounded-full shadow-lg shadow-primary/20">
-                <Link to={`/tools/${slug}/use`} onClick={() => slug && analytics.toolUseClick(slug)}>
-                  Get Started <Sparkles className="ml-2 h-4 w-4" />
-                </Link>
+                <LocalizedLink to={`/tools/${slug}/use`} onClick={() => slug && analytics.toolUseClick(slug)}>
+                  {t.toolDetailPage.getStarted} <Sparkles className="ml-2 h-4 w-4" />
+                </LocalizedLink>
               </Button>
               <Button asChild variant="outline" size="lg" className="btn-press w-full sm:w-auto rounded-full">
-                <Link to="/tools">View all tools</Link>
+                <LocalizedLink to="/tools">{t.toolDetailPage.viewAllTools}</LocalizedLink>
               </Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              Also available in our{" "}
               <a
                 href={CHROME_STORE_URL}
                 target="_blank"
@@ -193,7 +195,7 @@ const ToolDetailPage = () => {
                 className="underline underline-offset-2 transition hover:text-foreground"
               >
                 <Chrome className="mr-1 inline h-3.5 w-3.5" />
-                free Chrome extension →
+                {t.toolDetailPage.chromeExtLink}
               </a>
             </p>
           </div>

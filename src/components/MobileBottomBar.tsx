@@ -2,14 +2,7 @@ import { useLocation } from "react-router-dom";
 import { LocalizedLink } from "@/components/LocalizedLink";
 import { Home, Wrench, Star, BookOpen, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-
-const BOTTOM_TABS = [
-  { label: "Home",       href: "/",            icon: Home     },
-  { label: "Free Tool",  href: "/free-tools",   icon: Wrench   },
-  { label: "Pro Tool",   href: "/tools",        icon: Star     },
-  { label: "Resource",   href: "/resources",    icon: BookOpen },
-  { label: "Settings",   href: "/settings",     icon: Settings },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Pages where the bottom bar should be hidden (e.g. full-screen tool workspaces)
 const HIDE_ON_PREFIXES = ["/tools/", "/pay-msg/", "/auth/"];
@@ -17,6 +10,15 @@ const HIDE_ON_PREFIXES = ["/tools/", "/pay-msg/", "/auth/"];
 export function MobileBottomBar() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
+
+  const BOTTOM_TABS = [
+    { label: t.mobileNav.home,      href: "/",            icon: Home     },
+    { label: t.mobileNav.freeTools,  href: "/free-tools",   icon: Wrench   },
+    { label: t.mobileNav.proTools,   href: "/tools",        icon: Star     },
+    { label: t.mobileNav.resources,  href: "/resources",    icon: BookOpen },
+    { label: t.mobileNav.settings,   href: "/settings",     icon: Settings },
+  ];
 
   const shouldHide = HIDE_ON_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
   if (shouldHide) return null;

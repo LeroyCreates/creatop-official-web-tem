@@ -1,5 +1,5 @@
 import type { ContentItem } from "@/content/types";
-import { Link } from "react-router-dom";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { format } from "date-fns";
 import { ArrowRight } from "lucide-react";
 
@@ -41,7 +41,7 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
 
   if (variant === "hero") {
     return (
-      <Link to={item.recommendedUrl} className="group block">
+      <LocalizedLink to={item.recommendedUrl} className="group block">
         <article className="relative grid gap-6 rounded-2xl border border-border/50 bg-gradient-to-br from-muted/60 via-background to-muted/30 p-8 transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-10">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -64,13 +64,13 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
           </div>
         </article>
-      </Link>
+      </LocalizedLink>
     );
   }
 
   if (variant === "collection") {
     return (
-      <Link to={item.recommendedUrl} className="group block h-full">
+      <LocalizedLink to={item.recommendedUrl} className="group block h-full">
         <article className="flex h-full flex-col rounded-3xl border border-border/70 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5">
           <div className="flex items-center justify-between gap-3">
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${tone.chip}`}>
@@ -85,12 +85,12 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
           </div>
         </article>
-      </Link>
+      </LocalizedLink>
     );
   }
 
   return (
-    <Link to={item.recommendedUrl} className="group block">
+    <LocalizedLink to={item.recommendedUrl} className="group block">
       <article className="border-b border-border/40 py-7 transition-colors duration-150">
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
           <span className={`rounded-full px-2.5 py-1 font-semibold uppercase tracking-[0.15em] ${tone.chip}`}>
@@ -113,6 +113,6 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
           <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
         </span>
       </article>
-    </Link>
+    </LocalizedLink>
   );
 }

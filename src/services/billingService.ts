@@ -74,6 +74,21 @@ export interface EnsureCreditsResult {
   balance: BalanceInfo;
 }
 
+// ─── Dev Billing Bypass ───
+// Toggle via browser console:  localStorage.setItem('CREATOP_DEV_SKIP_BILLING', '1')
+// Turn off:                    localStorage.removeItem('CREATOP_DEV_SKIP_BILLING')
+export function isDevBillingBypass(): boolean {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      window.location.hostname === 'localhost' &&
+      localStorage.getItem('CREATOP_DEV_SKIP_BILLING') === '1'
+    );
+  } catch {
+    return false;
+  }
+}
+
 // ─── Cache & Rate Limiting ───
 
 const BALANCE_CACHE_TTL_MS = 15_000;

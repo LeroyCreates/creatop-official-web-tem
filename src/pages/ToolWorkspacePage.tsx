@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { getLocalizedPath } from '@/utils/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -1949,7 +1950,7 @@ const ToolWorkspacePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, setShowLoginModal } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const wk = (t.workspace || {}) as any;
   const tabLabels = wk.tabs || {} as any;
   const sidebarSections = wk.sidebarSections || {} as any;
@@ -1973,10 +1974,10 @@ const ToolWorkspacePage = () => {
   const handleTabChange = useCallback((tab: TabKey) => {
     setActiveTab(tab);
     analytics.toolUse(tab);
-    if (tab === 'settings') { navigate('/settings', { replace: true }); return; }
-    if (tab === 'library') { navigate('/library', { replace: true }); return; }
-    navigate(`/tools/${tab}/use`, { replace: true });
-  }, [navigate]);
+    if (tab === 'settings') { navigate(getLocalizedPath('/settings', language), { replace: true }); return; }
+    if (tab === 'library') { navigate(getLocalizedPath('/library', language), { replace: true }); return; }
+    navigate(getLocalizedPath(`/tools/${tab}/use`, language), { replace: true });
+  }, [navigate, language]);
 
   // Listen for cross-panel tab change events (e.g. One-Click Script)
   useEffect(() => {

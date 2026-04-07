@@ -7,6 +7,8 @@
 import {
   proxyGeminiGenerate,
   proxyTikHubVideo,
+  proxyStartFileUpload,
+  proxyWaitFileReady,
   extractGeminiText,
   cleanJsonResponse,
   type GenerateContentRequest,
@@ -229,47 +231,30 @@ ${isChinese ? `🚨 **绝对必须遵守的强制要求**：
 }
 
 /**
- * Convert a File to base64 data URL for AI multimodal
+ * Convert a Blob/File to raw base64 (no data URL prefix).
+ * Used only for ≤20MB files that go via inline_data.
  */
-async function fileToBase64(file: File): Promise<string> {
+async function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result as string;
-      // Strip the data URL prefix to get just the base64
-      const base64 = result.split(',')[1];
-      resolve(base64);
+      resolve(result.split(',')[1]);
     };
     reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
 }
 
 /**
- * Build the correct GeminiPart for video data based on file size.
- * ≤20MB → inline_data (direct embedding, faster)
- * >20MB → file_buffer (backend uploads to Gemini Files API first)
+ * Download a video URL into a Blob (no base64 conversion).
+ * Keeping it as a Blob lets us stream-upload large files directly to Google
+ * without holding the 33%-inflated base64 in memory.
  */
-const FILE_API_THRESHOLD = 20 * 1024 * 1024; // 20MB
-
-function buildVideoPart(base64Data: string, mimeType: string, sizeBytes: number): GeminiPart {
-  if (sizeBytes <= FILE_API_THRESHOLD) {
-    console.log('[VideoAnalyzer] Using inline_data (file ≤20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
-    return { inline_data: { mime_type: mimeType, data: base64Data } };
-  }
-  console.log('[VideoAnalyzer] Using file_buffer / Files API (file >20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
-  return { file_buffer: { data: base64Data, mimeType } };
-}
-
-/**
- * Download video from URL and convert to base64.
- * Returns { base64, mimeType } on success, or null if download fails (e.g. CORS).
- * Enforces a 50MB size limit (same as Chrome extension).
- */
-async function fetchVideoAsBase64(
+async function fetchVideoBlob(
   videoUrl: string,
   timeoutMs = 180_000
-): Promise<{ base64: string; mimeType: string; sizeBytes: number } | null> {
+): Promise<{ blob: Blob; mimeType: string; sizeBytes: number } | null> {
   const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -289,17 +274,8 @@ async function fetchVideoAsBase64(
     }
 
     const mimeType = blob.type || 'video/mp4';
-    const arrayBuffer = await blob.arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-    let binary = '';
-    const chunkSize = 8192;
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-    }
-    const base64 = btoa(binary);
-
     console.log('[VideoAnalyzer] Video downloaded:', (blob.size / 1024 / 1024).toFixed(1), 'MB, mimeType:', mimeType);
-    return { base64, mimeType, sizeBytes: blob.size };
+    return { blob, mimeType, sizeBytes: blob.size };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       console.warn('[VideoAnalyzer] Video download timed out');
@@ -309,6 +285,97 @@ async function fetchVideoAsBase64(
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * Upload a blob directly to Gemini Files API using a backend-issued
+ * resumable upload session URL. Raw bytes go browser → Google CDN,
+ * bypassing our proxy entirely (zero egress bandwidth on our side).
+ */
+async function uploadBlobToGeminiFiles(
+  blob: Blob,
+  mimeType: string,
+  displayName: string
+): Promise<{ fileUri: string }> {
+  console.log('[VideoAnalyzer] Initiating Files API resumable upload:', displayName, (blob.size / 1024 / 1024).toFixed(1), 'MB');
+
+  // Step 1: backend creates the upload session (holds the API key server-side)
+  const { uploadUrl } = await proxyStartFileUpload({
+    mimeType,
+    sizeBytes: blob.size,
+    displayName,
+  });
+  console.log('[VideoAnalyzer] Got upload session URL from backend');
+
+  // Step 2: PUT raw binary directly to Google (session URL carries its own credential, no API key needed)
+  const uploadRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Length': String(blob.size),
+      'X-Goog-Upload-Offset': '0',
+      'X-Goog-Upload-Command': 'upload, finalize',
+    },
+    body: blob,
+  });
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text().catch(() => '');
+    throw new Error(`Direct upload to Google failed: HTTP ${uploadRes.status} ${errText.slice(0, 200)}`);
+  }
+  const uploadData = await uploadRes.json();
+  const fileName = uploadData?.file?.name;
+  let fileUri = uploadData?.file?.uri;
+  const state = uploadData?.file?.state;
+  if (!fileName || !fileUri) {
+    throw new Error('Files API upload response missing name/uri');
+  }
+  console.log('[VideoAnalyzer] Uploaded:', fileName, 'state:', state);
+
+  // Step 3: if still PROCESSING, let backend poll until ACTIVE
+  if (state !== 'ACTIVE') {
+    const ready = await proxyWaitFileReady({ name: fileName });
+    if (ready.uri) fileUri = ready.uri;
+    console.log('[VideoAnalyzer] File is now', ready.state);
+  }
+
+  return { fileUri };
+}
+
+/**
+ * Build the GeminiPart for a video blob using the optimal transport strategy.
+ *
+ * ≤20MB → inline_data (fast, direct embedding)
+ * >20MB → try direct Files API upload (zero backend bandwidth, recommended)
+ *         on failure → fall back to file_buffer (backend uploads for us)
+ *
+ * The fallback lets this code ship before the new backend endpoints are
+ * deployed — it auto-upgrades to the optimized path once
+ * /api/gemini/files/start-upload becomes available.
+ */
+const FILE_API_THRESHOLD = 20 * 1024 * 1024; // 20MB
+
+async function buildVideoPart(
+  blob: Blob,
+  mimeType: string,
+  displayName: string
+): Promise<GeminiPart> {
+  const sizeBytes = blob.size;
+
+  if (sizeBytes <= FILE_API_THRESHOLD) {
+    console.log('[VideoAnalyzer] Using inline_data (≤20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
+    const base64 = await blobToBase64(blob);
+    return { inline_data: { mime_type: mimeType, data: base64 } };
+  }
+
+  // >20MB: prefer direct upload to Files API
+  try {
+    const { fileUri } = await uploadBlobToGeminiFiles(blob, mimeType, displayName);
+    console.log('[VideoAnalyzer] Using file_data (direct Files API):', fileUri);
+    return { file_data: { file_uri: fileUri, mime_type: mimeType } };
+  } catch (err) {
+    console.warn('[VideoAnalyzer] Direct Files API upload failed, falling back to file_buffer:', err);
+    const base64 = await blobToBase64(blob);
+    return { file_buffer: { data: base64, mimeType } };
   }
 }
 
@@ -360,10 +427,10 @@ export async function analyzeVideoByUrl(
     console.warn('[VideoAnalyzer] TikHub fetch failed, proceeding with URL only:', err);
   }
 
-  // Step 2: Download actual video for visual analysis (like Chrome extension)
-  let videoData: { base64: string; mimeType: string } | null = null;
+  // Step 2: Download actual video for visual analysis
+  let videoData: { blob: Blob; mimeType: string; sizeBytes: number } | null = null;
   if (videoPlayUrl) {
-    videoData = await fetchVideoAsBase64(videoPlayUrl);
+    videoData = await fetchVideoBlob(videoPlayUrl);
   }
   if (!videoData) {
     console.warn('[VideoAnalyzer] Could not download video — AI will analyze without visual content');
@@ -383,10 +450,11 @@ export async function analyzeVideoByUrl(
   }
 
   // Build request parts — include video binary when available
-  // ≤20MB: inline_data (direct), >20MB: file_buffer (backend → Gemini Files API)
+  // ≤20MB: inline_data; >20MB: file_data (direct Files API) with file_buffer fallback
   const requestParts: GeminiPart[] = [];
   if (videoData) {
-    requestParts.push(buildVideoPart(videoData.base64, videoData.mimeType, videoData.sizeBytes));
+    const videoPart = await buildVideoPart(videoData.blob, videoData.mimeType, 'tiktok-video.mp4');
+    requestParts.push(videoPart);
   }
   requestParts.push({ text: metaSummary });
   requestParts.push({ text: prompt });
@@ -522,9 +590,6 @@ export async function analyzeVideoByFile(
 
   console.log('[VideoAnalyzer] Processing file upload:', file.name, file.size, file.type);
 
-  // Convert file to base64
-  const base64Data = await fileToBase64(file);
-
   // Get video duration from file (approximate via metadata)
   let videoDuration = 0;
   try {
@@ -535,8 +600,10 @@ export async function analyzeVideoByFile(
 
   const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
 
+  // File extends Blob, so we can pass it directly to buildVideoPart
+  const videoPart = await buildVideoPart(file, file.type, file.name);
   const parts: GeminiPart[] = [
-    buildVideoPart(base64Data, file.type, file.size),
+    videoPart,
     { text: `Uploaded video file: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB, ${file.type})${videoDuration > 0 ? `, Duration: ${videoDuration}s` : ''}` },
     { text: prompt },
   ];

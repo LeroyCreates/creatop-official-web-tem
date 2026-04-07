@@ -10,6 +10,7 @@ export interface GeminiPart {
   text?: string;
   inline_data?: { mime_type: string; data: string };
   file_buffer?: { data: string; mimeType: string };
+  file_data?: { file_uri: string; mime_type: string };
 }
 
 export interface GeminiContent {
@@ -138,6 +139,39 @@ export async function proxyGeminiGenerate(
     '/api/gemini/generate',
     payload,
     payload.timeoutMs
+  );
+}
+
+/**
+ * Ask backend to initiate a Gemini Files API resumable upload session.
+ * Returns a pre-signed uploadUrl that the browser can PUT raw bytes to
+ * WITHOUT needing the GEMINI_API_KEY (the session URL carries its own credential).
+ * This enables direct browser → Google uploads for large files (20MB–100MB),
+ * bypassing the proxy entirely and saving egress bandwidth.
+ */
+export async function proxyStartFileUpload(payload: {
+  mimeType: string;
+  sizeBytes: number;
+  displayName?: string;
+}): Promise<{ uploadUrl: string }> {
+  return postProxy<{ uploadUrl: string }>(
+    '/api/gemini/files/start-upload',
+    payload,
+    30_000
+  );
+}
+
+/**
+ * Ask backend to poll Gemini Files API until the uploaded file
+ * transitions from PROCESSING to ACTIVE (videos need a few seconds).
+ */
+export async function proxyWaitFileReady(payload: {
+  name: string;
+}): Promise<{ uri: string; state: string }> {
+  return postProxy<{ uri: string; state: string }>(
+    '/api/gemini/files/wait-ready',
+    payload,
+    120_000
   );
 }
 

@@ -2,42 +2,33 @@ import type { ContentItem } from "@/content/types";
 import { LocalizedLink } from "@/components/LocalizedLink";
 import { format } from "date-fns";
 import { ArrowRight } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ContentCardProps {
   item: ContentItem;
   variant?: "default" | "hero" | "collection";
 }
 
-const collectionTone: Record<ContentItem["collection"], { chip: string; badge: string; cta: string }> = {
-  blog: {
-    chip: "bg-primary/10 text-primary",
-    badge: "Editorial",
-    cta: "Read insight",
-  },
-  guides: {
-    chip: "bg-blue-500/10 text-blue-700",
-    badge: "Workflow guide",
-    cta: "Open guide",
-  },
-  templates: {
-    chip: "bg-emerald-500/10 text-emerald-700",
-    badge: "Reusable template",
-    cta: "Use template",
-  },
-  compare: {
-    chip: "bg-amber-500/10 text-amber-700",
-    badge: "Decision page",
-    cta: "See comparison",
-  },
-  examples: {
-    chip: "bg-fuchsia-500/10 text-fuchsia-700",
-    badge: "Real example",
-    cta: "Study example",
-  },
+const chipColor: Record<ContentItem["collection"], string> = {
+  blog: "bg-primary/10 text-primary",
+  guides: "bg-blue-500/10 text-blue-700",
+  templates: "bg-emerald-500/10 text-emerald-700",
+  compare: "bg-amber-500/10 text-amber-700",
+  examples: "bg-fuchsia-500/10 text-fuchsia-700",
 };
 
 export function ContentCard({ item, variant = "default" }: ContentCardProps) {
-  const tone = collectionTone[item.collection];
+  const { t } = useLanguage();
+  const tc = t.contentCard;
+  const toneMap = {
+    blog: { badge: tc.blog.badge, cta: tc.blog.cta },
+    guides: { badge: tc.guides.badge, cta: tc.guides.cta },
+    templates: { badge: tc.templates.badge, cta: tc.templates.cta },
+    compare: { badge: tc.compare.badge, cta: tc.compare.cta },
+    examples: { badge: tc.examples.badge, cta: tc.examples.cta },
+  };
+  const tone = toneMap[item.collection];
+  const chip = chipColor[item.collection];
 
   if (variant === "hero") {
     return (
@@ -45,9 +36,9 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
         <article className="relative grid gap-6 rounded-2xl border border-border/50 bg-gradient-to-br from-muted/60 via-background to-muted/30 p-8 transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-10">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-semibold uppercase tracking-[0.15em] text-primary">Featured</span>
+              <span className="font-semibold uppercase tracking-[0.15em] text-primary">{tc.featured}</span>
               <span className="text-border">·</span>
-              <span className={`rounded-full px-2.5 py-1 font-semibold ${tone.chip}`}>{tone.badge}</span>
+              <span className={`rounded-full px-2.5 py-1 font-semibold ${chip}`}>{tone.badge}</span>
               <span className="text-border">·</span>
               <time dateTime={item.publishedAt}>{format(new Date(item.publishedAt), "MMM d, yyyy")}</time>
             </div>
@@ -73,7 +64,7 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
       <LocalizedLink to={item.recommendedUrl} className="group block h-full">
         <article className="flex h-full flex-col rounded-3xl border border-border/70 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5">
           <div className="flex items-center justify-between gap-3">
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${tone.chip}`}>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${chip}`}>
               {tone.badge}
             </span>
             <span className="text-xs text-muted-foreground">{item.readTime}</span>
@@ -93,7 +84,7 @@ export function ContentCard({ item, variant = "default" }: ContentCardProps) {
     <LocalizedLink to={item.recommendedUrl} className="group block">
       <article className="border-b border-border/40 py-7 transition-colors duration-150">
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-          <span className={`rounded-full px-2.5 py-1 font-semibold uppercase tracking-[0.15em] ${tone.chip}`}>
+          <span className={`rounded-full px-2.5 py-1 font-semibold uppercase tracking-[0.15em] ${chip}`}>
             {item.collectionLabel}
           </span>
           <span className="text-border">·</span>

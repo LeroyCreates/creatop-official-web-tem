@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Carousel,
   CarouselContent,
@@ -99,6 +100,7 @@ const scriptTypes = [
 ];
 
 export const ScriptLibrary = () => {
+  const { t } = useLanguage();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
 
@@ -113,10 +115,10 @@ export const ScriptLibrary = () => {
       <div className="container px-4">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
-            📽️ 经典脚本案例库
+            {t.scriptLibrary.title}
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            深度拆解爆款视频脚本，学习顶尖创作者的分镜技巧
+            {t.scriptLibrary.subtitle}
           </p>
         </div>
 
@@ -144,10 +146,10 @@ export const ScriptLibrary = () => {
                     </div>
 
                     <div className="grid grid-cols-12 bg-muted/50 border-b border-border">
-                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">视频（分镜画面）</div>
-                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">画面描述</div>
-                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">文案</div>
-                      <div className="col-span-3 p-4 font-semibold text-sm">技巧拆解</div>
+                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">{t.scriptLibrary.colVideo}</div>
+                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">{t.scriptLibrary.colScene}</div>
+                      <div className="col-span-3 p-4 font-semibold text-sm border-r border-border">{t.scriptLibrary.colScript}</div>
+                      <div className="col-span-3 p-4 font-semibold text-sm">{t.scriptLibrary.colTechnique}</div>
                     </div>
 
                     <div className="max-h-[600px] overflow-y-auto">
@@ -157,7 +159,7 @@ export const ScriptLibrary = () => {
                             <div className={`grid gap-2 ${scene.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                               {scene.images.map((img, imgIndex) => (
                                 <div key={imgIndex} className="aspect-video bg-muted rounded-lg overflow-hidden border border-border">
-                                  <img src={img} alt={`场景 ${sceneIndex + 1}`} className="w-full h-full object-cover" />
+                                  <img src={img} alt={`${t.scriptLibrary.sceneLabel} ${sceneIndex + 1}`} className="w-full h-full object-cover" />
                                 </div>
                               ))}
                             </div>
@@ -194,7 +196,7 @@ export const ScriptLibrary = () => {
         </div>
 
         <div className="text-center">
-          <Button size="lg" className="shadow-lg">探索更多脚本案例</Button>
+          <Button size="lg" className="shadow-lg">{t.scriptLibrary.exploreMore}</Button>
         </div>
       </div>
     </section>

@@ -174,8 +174,14 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
           </div>
         </nav>
 
+        {/* ─── Page Header: H1 + Intro ─── */}
+        <header className="max-w-5xl mx-auto px-4 pt-8 pb-2">
+          <h1 className="text-2xl font-bold tracking-tight mb-3">{config.h1}</h1>
+          <p className="text-muted-foreground leading-relaxed max-w-2xl text-sm">{config.intro}</p>
+        </header>
+
         {/* ─── Main Tool Content ─── */}
-        <main className="max-w-5xl mx-auto px-4 py-8">
+        <main className="max-w-5xl mx-auto px-4 py-6">
           {children}
         </main>
 

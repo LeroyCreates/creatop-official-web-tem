@@ -56,7 +56,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free Social Media Character Counter",
     intro:
-      "Check character limits for TikTok captions, bios, Instagram posts, YouTube titles, and more. Paste your text and instantly see if it fits within platform limits.",
+      "Check character limits for TikTok captions, bios, Instagram posts, YouTube titles, and more — all in one place. Paste your text and instantly see how many characters you've used and how many remain. TikTok captions allow up to 2,200 characters, but viral posts typically stay under 150. Free, no signup required, works across every major social platform.",
     howToSteps: [
       { name: "Paste your text", text: "Copy and paste your TikTok caption, bio, or social media text into the input field." },
       { name: "Select the platform", text: "Choose the social media platform (TikTok, Instagram, YouTube, etc.) to see the relevant character limit." },
@@ -106,7 +106,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Hashtag Generator",
     intro:
-      "Find the best hashtags for your TikTok niche. Get trending, growing, and long-tail hashtag suggestions to maximize your video reach and discoverability.",
+      "Find the best hashtags for your TikTok niche. Get a curated mix of trending, growing, and long-tail hashtag suggestions to maximize your video reach and discoverability. Whether you're in beauty, food, fitness, tech, or TikTok Shop, this free generator surfaces the right tags to help your content land in front of the right audience — no signup required.",
     howToSteps: [
       { name: "Enter your niche", text: "Type your content niche (e.g., fitness, cooking, beauty) into the generator." },
       { name: "Browse suggestions", text: "Review the AI-generated hashtags sorted by reach, growth rate, and competition level." },
@@ -156,7 +156,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Username Generator",
     intro:
-      "Create unique, memorable TikTok usernames that match your brand. Enter your niche and style to get instant username ideas that stand out.",
+      "Create unique, memorable TikTok usernames that match your brand and niche. Enter your content category and style preferences to get instant handle ideas that are catchy, search-friendly, and available. Your username is the first thing potential followers see — make it reflect your content before you post a single video. Built for creators, sellers, and TikTok Shop teams.",
     howToSteps: [
       { name: "Enter your name or brand", text: "Type your real name, brand name, or a keyword related to your content niche." },
       { name: "Choose a style", text: "Select from creative styles like professional, playful, aesthetic, or catchy to match your brand vibe." },
@@ -206,7 +206,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Best Time to Post on TikTok",
     intro:
-      "Maximize your TikTok engagement with data-driven posting times. Select your timezone to see the optimal times and days to publish your videos.",
+      "Maximize your TikTok engagement with data-driven posting times. Select your timezone to see the optimal hours and days to publish your videos, based on when your target audience is most active on the platform. TikTok's algorithm rewards early engagement — timing your post correctly in the first two hours dramatically increases your chances of hitting the For You page.",
     howToSteps: [
       { name: "Select your timezone", text: "Choose your local timezone so the posting times are displayed accurately for your region." },
       { name: "Review the heatmap", text: "Check the weekly heatmap showing high, medium, and low engagement periods for each day." },
@@ -256,7 +256,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Engagement Rate Calculator",
     intro:
-      "Measure your TikTok performance with our free engagement rate calculator. Compare your results against industry benchmarks and find areas to improve.",
+      "Measure your TikTok performance with our free engagement rate calculator. Enter your likes, comments, shares, and follower count to get your exact engagement rate — then compare it against industry benchmarks for your niche. A healthy TikTok engagement rate sits between 4–18%. This tool shows exactly where you stand and what metrics to focus on.",
     howToSteps: [
       { name: "Enter your metrics", text: "Input your video views, likes, comments, shares, and saves from TikTok Analytics." },
       { name: "Calculate your rate", text: "Click calculate to instantly see your engagement rate as a percentage." },
@@ -306,7 +306,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Script Timer",
     intro:
-      "Plan your TikTok video length perfectly. Paste your script to see estimated duration at different speaking speeds. Ideal for 15-second, 30-second, and 60-second videos.",
+      "Plan your TikTok video length perfectly before you ever press record. Paste your script to see estimated read-aloud duration at slow, normal, and fast speaking speeds. Ideal for hitting 15-second, 30-second, 60-second, and 3-minute TikTok formats precisely. Stop over-running your time slot — know exactly how long your script runs before you film.",
     howToSteps: [
       { name: "Paste your script", text: "Copy and paste your TikTok video script or voiceover text into the input field." },
       { name: "Adjust speaking speed", text: "Select your speaking pace — slow (120 wpm), normal (150 wpm), or fast (180 wpm)." },
@@ -356,7 +356,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free UTM Link Builder for TikTok",
     intro:
-      "Create UTM tracking links to measure your TikTok campaign performance in Google Analytics. Pre-built templates for TikTok Shop, ads, and organic content.",
+      "Create UTM tracking links to accurately measure your TikTok campaign performance in Google Analytics or any analytics platform. Pre-built templates for TikTok Shop affiliate links, paid ads, and organic posts make setup instant. Stop guessing which videos drive sales — tag every link and see exactly where your traffic and conversions are coming from.",
     howToSteps: [
       { name: "Enter your URL", text: "Paste the destination URL you want to track (your website, landing page, or product link)." },
       { name: "Fill UTM parameters", text: "Set the source (tiktok), medium (social/paid), campaign name, and optional content identifier." },
@@ -406,7 +406,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Banned Words Checker",
     intro:
-      "Scan your TikTok scripts and captions for words that could trigger content suppression or shadowban. Protect your reach before you post.",
+      "Scan your TikTok scripts and captions for words that could trigger content suppression, reduced reach, or shadowban before you post. TikTok's algorithm quietly filters content containing flagged terms — often without notifying the creator. Paste your caption or script here to catch risky language across finance, health, and restricted product categories. Stay visible and protect your reach.",
     howToSteps: [
       { name: "Paste your content", text: "Copy your TikTok caption, script, or product description into the checker." },
       { name: "Run the scan", text: "Click scan to check your text against our database of TikTok banned and restricted words." },
@@ -456,7 +456,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free TikTok Thumbnail Maker",
     intro:
-      "Design scroll-stopping TikTok video covers in seconds. Add text, adjust brightness, apply blur effects, and export at perfect dimensions — no design skills required.",
+      "Design scroll-stopping TikTok video covers in seconds — entirely in your browser. Upload a still from your video, add bold text overlays, adjust brightness and contrast, apply background blur, and export at TikTok's exact recommended dimensions. No design skills required, no software to install. A great thumbnail dramatically increases click-through rate on your profile grid and search results.",
     howToSteps: [
       { name: "Upload your image", text: "Upload a video frame or image that you want to use as your TikTok thumbnail." },
       { name: "Add text overlays", text: "Add up to 3 text layers with customizable fonts, colors, and stroke effects." },
@@ -506,7 +506,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free AI Background Remover",
     intro:
-      "Remove image backgrounds instantly with AI. Perfect for TikTok Shop product photos, profile pictures, and social media content. One click, no signup, runs entirely in your browser.",
+      "Remove image backgrounds instantly with AI — one click, no signup, no data uploaded to any server. The entire process runs in your browser for maximum privacy and speed. Perfect for TikTok Shop product photos, creator profile pictures, and social media content. Supports PNG, JPG, and WebP files up to 50MB. Replace the removed background with any solid color or keep the transparent PNG.",
     howToSteps: [
       { name: "Upload your image", text: "Drag and drop or click to upload a PNG, JPEG, or WebP image (up to 4096x4096 pixels)." },
       { name: "Wait for AI processing", text: "The ONNX neural network runs in your browser to detect and separate the subject from the background." },
@@ -556,7 +556,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free Image Compressor",
     intro:
-      "Compress your images up to 90% smaller without visible quality loss. Perfect for optimizing TikTok Shop product images, social media posts, and web content.",
+      "Compress your images up to 90% smaller without visible quality loss — entirely in your browser, no upload needed. Perfect for optimizing TikTok Shop product listing images, social media posts, and website content where file size directly affects loading speed. TikTok Shop recommends product images under 500KB. Drag in your photo and download the optimized version in seconds.",
     howToSteps: [
       { name: "Upload images", text: "Drag and drop one or multiple images (JPEG, PNG, WebP) into the compressor." },
       { name: "Adjust quality", text: "Use the quality slider to balance file size and image quality. Default setting works well for most use cases." },
@@ -606,7 +606,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free Watermark Remover",
     intro:
-      "Remove watermarks from images with advanced multi-pass inpainting. Select the watermark area using brush or rectangle tools, and let AI reconstruct the original image.",
+      "Remove watermarks from your own images using advanced AI multi-pass inpainting that reconstructs the underlying content. Select the watermark area with a brush or rectangle tool and let the AI fill it naturally. Perfect for cleaning up branded screenshots, reclaiming your own product photos, or removing text overlays before repurposing content. Runs entirely in your browser — no account needed.",
     howToSteps: [
       { name: "Upload your image", text: "Upload the image containing the watermark you want to remove." },
       { name: "Select the watermark area", text: "Use the brush or rectangle tool to mark the watermark region you want to erase." },
@@ -656,7 +656,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free Color Palette Generator from Image",
     intro:
-      "Extract beautiful color palettes from any image using AI-powered K-means++ clustering. Get hex codes for dominant colors to maintain brand consistency across your content.",
+      "Extract beautiful color palettes from any image using AI-powered K-means++ clustering. Upload a product photo, lifestyle image, or brand kit to instantly get the dominant hex color codes. Perfect for maintaining visual consistency across your TikTok Shop store, video thumbnails, and social media posts. Copy any hex code with one click — no design software required.",
     howToSteps: [
       { name: "Upload an image", text: "Upload any photo, screenshot, or design file to extract its color palette." },
       { name: "Set the number of colors", text: "Choose how many dominant colors to extract — 4, 6, 8, or 10 colors." },
@@ -706,7 +706,7 @@ export const FREE_TOOLS_SEO: Record<string, FreeToolSEOConfig> = {
     ],
     h1: "Free Video to GIF Converter",
     intro:
-      "Convert your videos to high-quality GIFs with advanced dithering and color optimization. Trim, resize, and adjust frame rate — all in your browser, no upload needed.",
+      "Convert your videos to high-quality GIFs with advanced Floyd-Steinberg dithering and color optimization — entirely in your browser with no file upload required. Trim to the perfect loop, resize dimensions, and adjust frame rate for smooth playback. Ideal for product demo loops, reaction GIFs, and shareable short clips for TikTok, Instagram Stories, and messaging apps.",
     howToSteps: [
       { name: "Upload your video", text: "Select an MP4, WebM, or MOV video file from your device." },
       { name: "Trim the clip", text: "Set start and end times to select the exact portion you want to convert to GIF." },

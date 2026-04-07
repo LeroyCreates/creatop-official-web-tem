@@ -60,6 +60,7 @@ const FT_EngagementCalculator = lazy(() => import("./pages/free-tools/Engagement
 const FT_ScriptTimer = lazy(() => import("./pages/free-tools/ScriptTimer"));
 const FT_UtmBuilder = lazy(() => import("./pages/free-tools/UtmBuilder"));
 const FT_BannedWordsChecker = lazy(() => import("./pages/free-tools/BannedWordsBasicChecker"));
+const TikTokScriptGeneratorChatGPT = lazy(() => import("./pages/TikTokScriptGeneratorChatGPT"));
 
 const queryClient = new QueryClient();
 
@@ -124,6 +125,8 @@ const AppRoutes = () => (
     <Route path="/privacy" element={<Privacy />} />
     <Route path="/pay-msg/payment-success" element={<PaymentSuccess />} />
     <Route path="/pay-msg/payment-cancel" element={<PaymentCancel />} />
+    {/* Brand keyword comparison pages */}
+    <Route path="/tiktok-script-generator-chatgpt" element={<TikTokScriptGeneratorChatGPT />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
 );

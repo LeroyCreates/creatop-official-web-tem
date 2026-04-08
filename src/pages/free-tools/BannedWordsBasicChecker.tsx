@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Search } from "lucide-react";
-import FreeToolHero from "@/components/FreeToolHero";
+import { useMemo, useState } from "react";
+import { Search, ShieldAlert, ShieldCheck, FileText } from "lucide-react";
+import { ToolPanel, ResultStat, CopyButton, EmptyState } from "@/components/free-tools";
 
 const BANNED_WORDS_DB = {
   violence: {
@@ -125,24 +125,59 @@ const BANNED_WORDS_DB = {
   },
 };
 
+interface Violation {
+  word: string;
+  count: number;
+  category: string;
+  severity: string;
+  alternatives: string[];
+}
+
+const severityToHighlight = (severity: string) => {
+  switch (severity) {
+    case "critical":
+      return "bg-red-500/20 text-red-700 dark:text-red-300";
+    case "high":
+      return "bg-amber-500/20 text-amber-700 dark:text-amber-300";
+    case "medium":
+      return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300";
+    default:
+      return "bg-violet-500/20 text-violet-700 dark:text-violet-300";
+  }
+};
+
+const severityBadge = (severity: string) => {
+  switch (severity) {
+    case "critical":
+      return "bg-red-500/10 text-red-600 border-red-500/30";
+    case "high":
+      return "bg-amber-500/10 text-amber-600 border-amber-500/30";
+    case "medium":
+      return "bg-yellow-500/10 text-yellow-600 border-yellow-500/30";
+    default:
+      return "bg-violet-500/10 text-violet-600 border-violet-500/30";
+  }
+};
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const BannedWordsBasicChecker = () => {
   const [text, setText] = useState("");
   const [searchWord, setSearchWord] = useState("");
-  const [violations, setViolations] = useState<any[]>([]);
   const [showWordSearch, setShowWordSearch] = useState(false);
   const [wordSearchResult, setWordSearchResult] = useState<any>(null);
 
-  // Check text for violations
-  const checkText = () => {
-    const foundViolations: any[] = [];
+  // Live violations (recompute on every change)
+  const violations: Violation[] = useMemo(() => {
+    if (!text.trim()) return [];
+    const found: Violation[] = [];
     const lowerText = text.toLowerCase();
-
-    Object.entries(BANNED_WORDS_DB).forEach(([key, category]: [string, any]) => {
+    Object.entries(BANNED_WORDS_DB).forEach(([, category]: [string, any]) => {
       category.words.forEach((entry: any) => {
-        const regex = new RegExp(`\\b${entry.word}\\b`, "gi");
+        const regex = new RegExp(`\\b${escapeRegExp(entry.word)}\\b`, "gi");
         const matches = lowerText.match(regex);
         if (matches) {
-          foundViolations.push({
+          found.push({
             word: entry.word,
             count: matches.length,
             category: category.category,
@@ -152,16 +187,48 @@ const BannedWordsBasicChecker = () => {
         }
       });
     });
+    return found;
+  }, [text]);
 
-    setViolations(foundViolations);
-  };
+  // Live highlighted preview
+  const highlightedNodes = useMemo(() => {
+    if (!text) return null;
+    if (violations.length === 0) {
+      return <span>{text}</span>;
+    }
+    const sevByWord = new Map<string, string>();
+    violations.forEach((v) => sevByWord.set(v.word.toLowerCase(), v.severity));
+    const pattern = new RegExp(
+      `\\b(${violations.map((v) => escapeRegExp(v.word)).join("|")})\\b`,
+      "gi"
+    );
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    let key = 0;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+      const sev = sevByWord.get(match[0].toLowerCase()) || "medium";
+      parts.push(
+        <mark
+          key={`m-${key++}`}
+          className={`rounded px-1 ${severityToHighlight(sev)}`}
+        >
+          {match[0]}
+        </mark>
+      );
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+    return <>{parts}</>;
+  }, [text, violations]);
 
-  // Search for individual word
   const searchForWord = () => {
     const lower = searchWord.toLowerCase().trim();
     let result = null;
-
-    for (const [key, category] of Object.entries(BANNED_WORDS_DB)) {
+    for (const [, category] of Object.entries(BANNED_WORDS_DB)) {
       const found = (category as any).words.find((w: any) => w.word === lower);
       if (found) {
         result = {
@@ -173,34 +240,7 @@ const BannedWordsBasicChecker = () => {
         break;
       }
     }
-
     setWordSearchResult(result);
-  };
-
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case "critical":
-        return "bg-red-50 border-red-200";
-      case "high":
-        return "bg-orange-50 border-orange-200";
-      case "medium":
-        return "bg-yellow-50 border-yellow-200";
-      default:
-        return "bg-blue-50 border-blue-200";
-    }
-  };
-
-  const getSeverityBadge = (severity: string) => {
-    switch (severity) {
-      case "critical":
-        return "bg-red-100 text-red-800";
-      case "high":
-        return "bg-orange-100 text-orange-800";
-      case "medium":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-blue-100 text-blue-800";
-    }
   };
 
   const violationCounts = {
@@ -208,188 +248,218 @@ const BannedWordsBasicChecker = () => {
     high: violations.filter((v) => v.severity === "high").length,
     medium: violations.filter((v) => v.severity === "medium").length,
   };
+  const totalViolations = violations.length;
 
   return (
-    <div className="space-y-4">
-      <FreeToolHero toolId="banned-words-basic" />
-      {/* Tabs */}
-        <div className="flex gap-4 border-b border-border">
-          <button
-            onClick={() => setShowWordSearch(false)}
-            className={`pb-3 px-4 font-medium transition ${
-              !showWordSearch
-                ? "border-b-2 border-primary text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Scan Text
-          </button>
-          <button
-            onClick={() => setShowWordSearch(true)}
-            className={`pb-3 px-4 font-medium transition ${
-              showWordSearch
-                ? "border-b-2 border-primary text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Search Word
-          </button>
-        </div>
+    <div className="space-y-6">
+      {/* Mode tabs */}
+      <div className="inline-flex rounded-full border border-border/60 bg-background/80 p-1 backdrop-blur">
+        <button
+          type="button"
+          onClick={() => setShowWordSearch(false)}
+          className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+            !showWordSearch
+              ? "bg-violet-600 text-white shadow-lg shadow-violet-500/25"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Scan text
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowWordSearch(true)}
+          className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+            showWordSearch
+              ? "bg-violet-600 text-white shadow-lg shadow-violet-500/25"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Search word
+        </button>
+      </div>
 
-        {!showWordSearch ? (
-          <>
-            {/* Scan Text Tab */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-              <label className="block mb-4 text-lg font-semibold text-foreground">
-                Paste Your Caption or Script
-              </label>
+      {!showWordSearch ? (
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Editor + live preview */}
+          <div className="lg:col-span-2 space-y-6">
+            <ToolPanel
+              title="Your text"
+              description="Paste a caption or script — we'll flag risky words as you type."
+              icon={<FileText className="h-5 w-5" />}
+              toolbar={
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setText("")}
+                    className="rounded-xl border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-violet-400/50 transition"
+                  >
+                    Clear
+                  </button>
+                  <CopyButton value={text} label="Copy" />
+                </div>
+              }
+            >
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Paste your TikTok caption, script, or description here..."
-                className="w-full h-40 rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full min-h-[240px] resize-y rounded-2xl border border-border/60 bg-background px-5 py-4 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/40 transition"
               />
-              <div className="mt-4 flex gap-3">
-                <button
-                  onClick={checkText}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-r from-primary to-primary-glow text-white font-medium hover:shadow-lg hover:shadow-primary/20 transition"
-                >
-                  Scan Text
-                </button>
-                <button
-                  onClick={() => setText("")}
-                  className="px-6 py-2 rounded-lg border border-input hover:bg-muted text-foreground font-medium transition"
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
+            </ToolPanel>
 
-            {/* Violations Summary */}
-            {violations.length > 0 && (
-              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-                <h2 className="text-lg font-semibold text-foreground mb-4">Scan Results</h2>
-                <div className="grid gap-3 grid-cols-3 mb-6">
-                  <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-center">
-                    <p className="text-2xl font-bold text-red-600">{violationCounts.critical}</p>
-                    <p className="text-xs text-red-700 font-medium">Critical</p>
-                  </div>
-                  <div className="rounded-lg bg-orange-50 border border-orange-200 p-4 text-center">
-                    <p className="text-2xl font-bold text-orange-600">{violationCounts.high}</p>
-                    <p className="text-xs text-orange-700 font-medium">High Risk</p>
-                  </div>
-                  <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-4 text-center">
-                    <p className="text-2xl font-bold text-yellow-600">{violationCounts.medium}</p>
-                    <p className="text-xs text-yellow-700 font-medium">Medium</p>
-                  </div>
+            {text && (
+              <ToolPanel
+                title="Live preview"
+                description="Risky words are highlighted by severity."
+                size="compact"
+              >
+                <div className="rounded-2xl bg-muted/40 p-5 text-base leading-relaxed text-foreground whitespace-pre-wrap break-words">
+                  {highlightedNodes}
                 </div>
+              </ToolPanel>
+            )}
+          </div>
 
-                {/* Violations List */}
-                <div className="space-y-3">
+          {/* Right column: stats + violations */}
+          <div className="space-y-6">
+            <ToolPanel
+              title="Risk summary"
+              icon={totalViolations > 0 ? <ShieldAlert className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
+              size="compact"
+            >
+              {!text.trim() ? (
+                <EmptyState
+                  icon={<ShieldCheck className="h-5 w-5" />}
+                  title="Nothing to scan yet"
+                  description="Paste your text on the left to see live results."
+                />
+              ) : totalViolations === 0 ? (
+                <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-5 text-center">
+                  <ShieldCheck className="mx-auto h-8 w-8 text-emerald-600" />
+                  <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                    No violations found
+                  </p>
+                  <p className="mt-1 text-xs text-emerald-600/80">
+                    Your content looks safe to post.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-3">
+                  <ResultStat label="Critical" value={violationCounts.critical} tone="warning" />
+                  <ResultStat label="High" value={violationCounts.high} tone="warning" />
+                  <ResultStat label="Medium" value={violationCounts.medium} tone="default" />
+                </div>
+              )}
+            </ToolPanel>
+
+            {violations.length > 0 && (
+              <ToolPanel title="Flagged words" size="compact">
+                <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                   {violations.map((v, i) => (
-                    <div key={i} className={`border rounded-lg p-4 ${getSeverityColor(v.severity)}`}>
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <p className="font-semibold text-foreground">\"<>{v.word}</>{"\""}</p>
-                          <p className="text-xs text-muted-foreground mt-1">{v.category}</p>
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-border/60 bg-background/80 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground truncate">"{v.word}"</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{v.category}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2 py-1 rounded text-xs font-semibold ${getSeverityBadge(v.severity)}`}>
-                            {v.severity.toUpperCase()}
-                          </span>
-                          <span className="text-sm font-medium text-foreground">{"×"}{v.count}</span>
-                        </div>
+                        <span
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${severityBadge(v.severity)}`}
+                        >
+                          {v.severity} · {v.count}
+                        </span>
                       </div>
-                      <div className="mt-3">
-                        <p className="text-xs text-muted-foreground font-medium mb-2">Safe alternatives:</p>
-                        <div className="flex flex-wrap gap-2">
-                          {v.alternatives.map((alt: string, j: number) => (
-                            <span key={j} className="px-2 py-1 rounded bg-background/50 text-xs text-foreground border border-border">
-                              {alt}
-                            </span>
-                          ))}
-                        </div>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {v.alternatives.map((alt, j) => (
+                          <span
+                            key={j}
+                            className="rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-xs text-foreground"
+                          >
+                            {alt}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </ToolPanel>
             )}
-
-            {violations.length === 0 && text && (
-              <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
-                <p className="text-lg font-semibold text-green-700">✓ No violations found!</p>
-                <p className="text-sm text-green-600 mt-2">Your content appears safe to post.</p>
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            {/* Word Search Tab */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-              <label className="block mb-4 text-lg font-semibold text-foreground">
-                Search a Word or Phrase
-              </label>
-              <div className="flex gap-3 mb-4">
-                <input
-                  type="text"
-                  value={searchWord}
-                  onChange={(e) => setSearchWord(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && searchForWord()}
-                  placeholder="Enter a word to check..."
-                  className="flex-1 rounded-lg border border-input bg-background px-4 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-                <button
-                  onClick={searchForWord}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-r from-primary to-primary-glow text-white font-medium hover:shadow-lg hover:shadow-primary/20 transition flex items-center gap-2"
-                >
-                  <Search className="h-4 w-4" />
-                  Search
-                </button>
-              </div>
-
-              {wordSearchResult && (
-                <div className={`border rounded-lg p-4 ${getSeverityColor(wordSearchResult.severity)}`}>
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <p className="font-semibold text-foreground text-lg">\"<>{wordSearchResult.word}</>{"\""}</p>
-                      <p className="text-sm text-muted-foreground mt-1">{wordSearchResult.category}</p>
-                    </div>
-                    <span className={`px-3 py-1 rounded text-sm font-semibold ${getSeverityBadge(wordSearchResult.severity)}`}>
-                      {wordSearchResult.severity.toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-sm text-muted-foreground font-medium mb-2">Safe alternatives:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {wordSearchResult.alternatives.map((alt: string, i: number) => (
-                        <span key={i} className="px-3 py-1 rounded bg-background/50 text-sm text-foreground border border-border">
-                          {alt}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {searchWord && !wordSearchResult && (
-                <div className="rounded-lg bg-blue-50 border border-blue-200 p-4 text-center">
-                  <p className="text-sm text-blue-700">✓ This word is safe to use!</p>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* CTA Footer */}
-        <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-primary-glow/5 p-6 sm:p-8 text-center">
-          <h3 className="text-lg font-semibold text-foreground mb-2">
-            Want AI-powered content safety?
-          </h3>
-          <p className="text-muted-foreground">
-            Try our Script Generator with built-in compliance checking {"→"}
-          </p>
+          </div>
         </div>
+      ) : (
+        <ToolPanel
+          title="Search a word"
+          description="Check whether a single word or phrase is risky."
+          icon={<Search className="h-5 w-5" />}
+        >
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={searchWord}
+              onChange={(e) => setSearchWord(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && searchForWord()}
+              placeholder="Enter a word to check..."
+              className="flex-1 rounded-2xl border border-border/60 bg-background px-5 py-3 text-base text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/40 transition"
+            />
+            <button
+              type="button"
+              onClick={searchForWord}
+              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-700 transition"
+            >
+              <Search className="h-4 w-4" />
+              Search
+            </button>
+          </div>
+
+          <div className="mt-5">
+            {wordSearchResult ? (
+              <div className="rounded-2xl border border-border/60 bg-background/80 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-lg font-semibold text-foreground">"{wordSearchResult.word}"</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">{wordSearchResult.category}</p>
+                  </div>
+                  <span
+                    className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${severityBadge(wordSearchResult.severity)}`}
+                  >
+                    {wordSearchResult.severity}
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                    Safe alternatives
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {wordSearchResult.alternatives.map((alt: string, i: number) => (
+                      <span
+                        key={i}
+                        className="rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-sm text-foreground"
+                      >
+                        {alt}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : searchWord ? (
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
+                <ShieldCheck className="mx-auto h-6 w-6 text-emerald-600" />
+                <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                  This word is safe to use
+                </p>
+              </div>
+            ) : (
+              <EmptyState
+                icon={<Search className="h-5 w-5" />}
+                title="Type a word to check"
+                description="We'll tell you if it's flagged and suggest safer alternatives."
+              />
+            )}
+          </div>
+        </ToolPanel>
+      )}
     </div>
   );
 };

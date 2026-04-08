@@ -1,7 +1,7 @@
-import { useState, useRef, useCallback } from 'react';
-import { Download, Play, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { Download, Play, Image as ImageIcon, Loader2, Film, Settings2, Sparkles } from 'lucide-react';
 import { encodeGif, type GifFrame } from '@/utils/gifEncoder';
-import FreeToolHero from '@/components/FreeToolHero';
+import { ToolUploadCard, ToolPanel, SuccessConfetti, EmptyState, ResultStat } from '@/components/free-tools';
 
 interface ExtractedFrame {
   dataUrl: string;
@@ -27,6 +27,15 @@ const VideoToGif = () => {
   const [encodingProgress, setEncodingProgress] = useState(0);
   const [useDithering, setUseDithering] = useState(true);
   const [useGlobalPalette, setUseGlobalPalette] = useState(true);
+  const [confettiTrigger, setConfettiTrigger] = useState(false);
+  const hasFiredConfetti = useRef(false);
+
+  useEffect(() => {
+    if (gifPreviewUrl && !hasFiredConfetti.current) {
+      hasFiredConfetti.current = true;
+      setConfettiTrigger((v) => !v);
+    }
+  }, [gifPreviewUrl]);
 
   const handleVideoUpload = useCallback((file: File) => {
     const url = URL.createObjectURL(file);
@@ -173,8 +182,8 @@ const VideoToGif = () => {
   const gifSizeKB = gifBlob ? (gifBlob.size / 1024).toFixed(0) : null;
 
   return (
-    <div className="space-y-4">
-      <FreeToolHero toolId="video-to-gif" />
+    <div className="space-y-6">
+      <SuccessConfetti trigger={confettiTrigger} />
       <style>{`
         @keyframes slideInUp {
           from {
@@ -214,35 +223,25 @@ const VideoToGif = () => {
         }
       `}</style>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <ToolUploadCard
+        mediaType="video"
+        accept={{ 'video/*': [] }}
+        hint="MP4, WebM, MOV · Processed locally"
+        title="Drop your video here"
+        subtitle="or click to browse · paste from clipboard"
+        onFiles={(files) => files[0] && handleVideoUpload(files[0])}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="video/*"
+        onChange={(e) => e.target.files && handleVideoUpload(e.target.files[0])}
+        className="hidden"
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Left Control Panel */}
         <div className="lg:col-span-1 space-y-4">
-          {/* Upload Section */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-3">Upload Video</h3>
-            <div
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className="rounded-xl border-2 border-dashed border-border/60 p-6 text-center hover:border-primary/40 transition cursor-pointer"
-            >
-              <div className="text-muted-foreground mb-2 text-sm">
-                <svg className="w-6 h-6 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </div>
-              <p className="text-sm font-medium text-foreground">Drop video or click to upload</p>
-              <p className="text-xs text-muted-foreground mt-1">MP4, WebM supported</p>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="video/*"
-              onChange={(e) => e.target.files && handleVideoUpload(e.target.files[0])}
-              className="hidden"
-            />
-          </div>
-
           {/* Controls - Only Show After Upload */}
           {videoUrl && (
             <>
@@ -345,7 +344,7 @@ const VideoToGif = () => {
               <button
                 onClick={extractFrames}
                 disabled={isExtracting || isEncoding || startTime >= endTime}
-                className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isExtracting ? <Loader2 className="w-4 h-4 animate-spin" style={{ animation: 'spin 1s linear infinite' }} /> : <Play className="w-4 h-4" />}
                 {isExtracting ? 'Extracting...' : 'Extract Frames'}
@@ -389,11 +388,11 @@ const VideoToGif = () => {
 
           {/* Frames Preview + GIF Controls */}
           {frames.length > 0 && (
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">Extracted Frames ({frames.length})</h3>
-              </div>
-
+            <ToolPanel
+              title={`Extracted frames (${frames.length})`}
+              icon={<Film className="h-5 w-5" />}
+            >
+              <div className="space-y-4">
               {/* Stats */}
               <div className="rounded-xl border border-border/40 bg-muted/20 p-3 flex flex-wrap gap-4 text-xs font-medium text-muted-foreground">
                 <span>
@@ -431,61 +430,68 @@ const VideoToGif = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   onClick={createGif}
                   disabled={isEncoding}
-                  className="h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50"
+                  className="h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50"
                 >
-                  {isEncoding ? <Loader2 className="w-4 h-4 animate-spin" style={{ animation: 'spin 1s linear infinite' }} /> : <ImageIcon className="w-4 h-4" />}
+                  {isEncoding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   {isEncoding ? 'Encoding GIF...' : 'Create GIF'}
                 </button>
                 <button
                   onClick={downloadFrames}
-                  className="h-11 rounded-xl border border-border text-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:bg-muted transition"
+                  className="h-11 rounded-xl border border-border/60 bg-background hover:bg-muted text-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   Download Frames
                 </button>
               </div>
-            </div>
+              </div>
+            </ToolPanel>
           )}
 
           {/* GIF Preview + Download */}
           {gifPreviewUrl && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/20 shadow-sm p-5 space-y-4" style={{ animation: 'fadeInUp 0.5s ease-out both' }}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">Your GIF is ready</h3>
-                {gifSizeKB && (
-                  <span className="text-xs font-medium text-muted-foreground">{gifSizeKB} KB</span>
-                )}
+            <ToolPanel
+              title="Your GIF is ready"
+              icon={<Sparkles className="h-5 w-5" />}
+              toolbar={
+                gifSizeKB ? (
+                  <span className="rounded-full ring-1 ring-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 px-3 py-1 text-xs font-semibold">
+                    {gifSizeKB} KB
+                  </span>
+                ) : undefined
+              }
+            >
+              <div className="space-y-4">
+                <div className="flex justify-center bg-background rounded-2xl p-4 border border-border/60">
+                  <img
+                    src={gifPreviewUrl}
+                    alt="Generated GIF"
+                    className="max-w-full h-auto rounded-xl"
+                  />
+                </div>
+                <button
+                  onClick={downloadGif}
+                  className="w-full h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all"
+                >
+                  <Download className="w-4 h-4" />
+                  Download GIF
+                </button>
               </div>
-              <div className="flex justify-center bg-white dark:bg-black/20 rounded-xl p-4">
-                <img
-                  src={gifPreviewUrl}
-                  alt="Generated GIF"
-                  style={{ maxWidth: '100%', height: 'auto', borderRadius: '0.5rem' }}
-                />
-              </div>
-              <button
-                onClick={downloadGif}
-                className="w-full h-11 rounded-xl bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md hover:brightness-105 transition"
-              >
-                <Download className="w-4 h-4" />
-                Download GIF
-              </button>
-            </div>
+            </ToolPanel>
           )}
 
           {/* Empty State */}
           {!videoUrl && (
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-12 text-center">
-              <svg className="w-12 h-12 text-muted-foreground mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p className="text-muted-foreground">Upload a video to extract frames and create GIF</p>
-            </div>
+            <ToolPanel flush>
+              <EmptyState
+                icon={<Film className="h-10 w-10" />}
+                title="No video yet"
+                description="Drop a video above to extract frames and build your GIF. Runs 100% in your browser."
+              />
+            </ToolPanel>
           )}
         </div>
       </div>

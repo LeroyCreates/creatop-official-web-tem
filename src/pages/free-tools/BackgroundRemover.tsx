@@ -1,16 +1,15 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import {
-  Upload,
   Download,
   Loader2,
-  Image,
+  Image as ImageIcon,
   Palette,
   RotateCcw,
   Sparkles,
   Check,
 } from 'lucide-react';
 import { removeBackground } from '@imgly/background-removal';
-import FreeToolHero from '@/components/FreeToolHero';
+import { ToolUploadCard, ToolPanel, BeforeAfter, SuccessConfetti, EmptyState } from '@/components/free-tools';
 
 type ProcessingState = 'idle' | 'loading-model' | 'processing' | 'done' | 'error';
 
@@ -39,6 +38,15 @@ const BackgroundRemover = () => {
   const [zoom, setZoom] = useState(100);
   const [sliderPosition, setSliderPosition] = useState(50);
   const [downloadProgress, setDownloadProgress] = useState(0);
+  const [confettiTrigger, setConfettiTrigger] = useState(false);
+  const hasFiredConfetti = useRef(false);
+
+  useEffect(() => {
+    if (state === 'done' && !hasFiredConfetti.current) {
+      hasFiredConfetti.current = true;
+      setConfettiTrigger((v) => !v);
+    }
+  }, [state]);
 
   // Refs
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -339,55 +347,37 @@ const BackgroundRemover = () => {
   const hasError = state === 'error';
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 space-y-6">
-      <FreeToolHero toolId="background-remover" />
+    <div className="w-full space-y-6">
+      <SuccessConfetti trigger={confettiTrigger} />
+      <ToolUploadCard
+        mediaType="image"
+        accept={{ 'image/*': [] }}
+        hint="PNG, JPG, WebP · Up to 50MB · Runs in your browser"
+        title="Drop your image here"
+        subtitle="or click to browse · paste from clipboard"
+        onFiles={(files) => files[0] && handleImageUpload(files[0])}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          if (e.target.files?.[0]) {
+            handleImageUpload(e.target.files[0]);
+          }
+        }}
+        className="hidden"
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Left Sidebar */}
         <div className="lg:col-span-1 space-y-4">
-          {/* Upload Card */}
-          <div className="rounded-2xl border border-border/60 bg-gradient-to-b from-card to-card/80 shadow-sm p-6 space-y-4 animate-fadeInUp">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Upload className="w-4 h-4 text-primary" />
-              Upload Image
-            </h3>
-            <div
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className="rounded-xl border-2 border-dashed border-border/60 p-8 text-center hover:border-primary/40 hover:bg-primary/5 transition cursor-pointer group"
-            >
-              <div className="space-y-2">
-                <div className="flex justify-center">
-                  <Image className="w-8 h-8 text-muted-foreground group-hover:text-primary transition" />
-                </div>
-                <p className="text-sm font-medium text-foreground">
-                  Drag and drop or click
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  PNG, JPG, WebP supported (max 50MB)
-                </p>
-              </div>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  handleImageUpload(e.target.files[0]);
-                }
-              }}
-              className="hidden"
-            />
-          </div>
-
           {/* Remove Background Button */}
           {originalImage && (
             <button
               onClick={handleRemoveBackground}
               disabled={isLoading}
-              className="w-full rounded-2xl bg-gradient-to-r from-primary to-blue-500 hover:shadow-lg hover:shadow-primary/30 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-semibold py-4 px-6 flex items-center justify-center gap-2 transition-all duration-300 animate-popIn hover:-translate-y-0.5"
+              className="w-full rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-4 px-6 flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all"
             >
               {isLoading ? (
                 <>
@@ -526,7 +516,7 @@ const BackgroundRemover = () => {
           {finalImage && (
             <button
               onClick={handleDownload}
-              className="w-full rounded-2xl bg-gradient-to-r from-green-500 to-emerald-500 hover:shadow-lg hover:shadow-green-500/30 text-white font-semibold py-4 px-6 flex items-center justify-center gap-2 transition-all duration-300 animate-popIn hover:-translate-y-0.5"
+              className="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold py-4 px-6 flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all"
             >
               <Download className="w-5 h-5" />
               Download PNG
@@ -579,77 +569,27 @@ const BackgroundRemover = () => {
             {/* Preview Content */}
             {!originalImage ? (
               <div className="rounded-2xl border border-border/40 bg-muted/30 aspect-video flex flex-col items-center justify-center space-y-3">
-                <Image className="w-12 h-12 text-muted-foreground/40" />
+                <ImageIcon className="w-12 h-12 text-muted-foreground/40" />
                 <p className="text-sm text-muted-foreground">
                   Upload an image to get started
                 </p>
               </div>
             ) : !processedImage ? (
               <div className="rounded-2xl border border-border/40 bg-muted/30 aspect-video flex flex-col items-center justify-center space-y-3">
-                <Image className="w-12 h-12 text-muted-foreground/40" />
+                <ImageIcon className="w-12 h-12 text-muted-foreground/40" />
                 <p className="text-sm text-muted-foreground">
                   Click "Remove Background" to process
                 </p>
               </div>
             ) : showComparison ? (
-              // Split View Comparison with Slider
-              <div
-                ref={comparisonContainerRef}
-                onMouseMove={handleSliderMouseMove}
-                onTouchMove={handleSliderTouchMove}
-                className="relative rounded-2xl border border-border/60 overflow-hidden bg-muted/20 cursor-ew-resize"
-                style={{ aspectRatio: '16/9' }}
-              >
-                {/* Original Image */}
-                <div className="absolute inset-0">
-                  <img
-                    src={originalImage?.src || ''}
-                    alt="Original"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-3 left-3 bg-black/60 text-white text-xs font-semibold px-3 py-1.5 rounded-lg backdrop-blur">
-                    Original
-                  </div>
-                </div>
-
-                {/* Processed Image */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    width: `${sliderPosition}%`,
-                    overflow: 'hidden',
-                    backgroundColor:
-                      backgroundConfig.type === 'transparent'
-                        ? '#f0f0f0'
-                        : 'transparent',
-                  }}
-                >
-                  <img
-                    src={finalImage || ''}
-                    alt="Result"
-                    className="w-full h-full object-cover"
-                    style={{
-                      width: `${comparisonContainerRef.current?.offsetWidth || 100}px`,
-                    }}
-                  />
-                  <div className="absolute top-3 right-3 bg-black/60 text-white text-xs font-semibold px-3 py-1.5 rounded-lg backdrop-blur">
-                    Result
-                  </div>
-                </div>
-
-                {/* Slider Handle */}
-                <div
-                  className="absolute top-0 bottom-0 w-1 bg-white shadow-lg"
-                  style={{ left: `${sliderPosition}%` }}
-                >
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center">
-                    <div className="flex gap-1">
-                      <div className="w-0.5 h-4 bg-muted-foreground/40"></div>
-                      <div className="w-0.5 h-4 bg-muted-foreground/40"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <BeforeAfter
+                beforeSrc={originalImage?.src || ''}
+                afterSrc={finalImage || ''}
+                beforeLabel="Original"
+                afterLabel="Result"
+                position={sliderPosition}
+                className="aspect-video"
+              />
             ) : (
               // Grid View
               <div className="grid grid-cols-2 gap-4">

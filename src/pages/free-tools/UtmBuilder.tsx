@@ -1,6 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Copy, RotateCcw, History, Check, X, QrCode, ExternalLink, ChevronDown, Download, Trash2 } from 'lucide-react';
+import { RotateCcw, History, Check, X, QrCode, ExternalLink, ChevronDown, Download, Trash2, Link as LinkIcon } from 'lucide-react';
 import FreeToolHero from '@/components/FreeToolHero';
+import {
+  ToolPanel,
+  CopyButton,
+  SuccessConfetti,
+  EmptyState,
+} from '@/components/free-tools';
 
 interface HistoryEntry {
   url: string;
@@ -351,27 +357,32 @@ const UtmBuilder = () => {
 
   const copiedText = copied ? 'Copied!' : 'Copy Link';
 
+  const hasUrl = Boolean(finalUrl);
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 p-4 sm:p-6">
+      <SuccessConfetti trigger={hasUrl} />
       <FreeToolHero toolId="utm-builder" />
-      {/* Tabs for Single/Bulk Mode */}
-      <div className="flex gap-2 mb-4">
+
+      <div className="flex gap-2">
         <button
+          type="button"
           onClick={() => setShowBulkMode(false)}
-          className={`px-4 py-2 rounded-xl font-medium text-sm transition ${
+          className={`rounded-xl px-4 py-2 text-sm font-semibold border transition-all ${
             !showBulkMode
-              ? 'bg-primary text-primary-foreground'
-              : 'border border-border/60 text-foreground hover:bg-muted'
+              ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/25"
+              : "border-border/60 bg-background text-foreground hover:border-violet-400/60"
           }`}
         >
           Single URL
         </button>
         <button
+          type="button"
           onClick={() => setShowBulkMode(true)}
-          className={`px-4 py-2 rounded-xl font-medium text-sm transition ${
+          className={`rounded-xl px-4 py-2 text-sm font-semibold border transition-all ${
             showBulkMode
-              ? 'bg-primary text-primary-foreground'
-              : 'border border-border/60 text-foreground hover:bg-muted'
+              ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/25"
+              : "border-border/60 bg-background text-foreground hover:border-violet-400/60"
           }`}
         >
           Bulk Builder
@@ -379,422 +390,379 @@ const UtmBuilder = () => {
       </div>
 
       {!showBulkMode ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Main Form */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Base URL */}
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <h3 className="text-sm font-semibold text-foreground mb-3">Website URL</h3>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="https://example.com/page"
-                  value={baseUrl}
-                  onChange={(e) => setBaseUrl(e.target.value)}
-                  className={`w-full rounded-xl border bg-background px-4 py-3 pr-10 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition ${
-                    baseUrl && !urlValidationError ? 'border-green-500' : urlValidationError ? 'border-red-500' : 'border-border'
-                  }`}
-                />
-                {baseUrl && (
-                  <div className="absolute right-3 top-3">
-                    {!urlValidationError ? (
-                      <Check className="w-5 h-5 text-green-500" />
-                    ) : (
-                      <X className="w-5 h-5 text-red-500" />
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <ToolPanel
+              title="Campaign Parameters"
+              description="Build a tagged URL for your campaign"
+              icon={<LinkIcon className="h-5 w-5" />}
+              toolbar={
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/60 hover:border-violet-400/60 text-xs font-semibold text-foreground transition-colors"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset
+                </button>
+              }
+            >
+              <div className="space-y-5">
+                <div>
+                  <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Website URL *</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="https://example.com/page"
+                      value={baseUrl}
+                      onChange={(e) => setBaseUrl(e.target.value)}
+                      className={`w-full rounded-xl border bg-background px-4 py-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
+                        baseUrl && !urlValidationError ? "border-emerald-500" : urlValidationError ? "border-red-500" : "border-border/60"
+                      }`}
+                    />
+                    {baseUrl && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                        {!urlValidationError ? <Check className="w-4 h-4 text-emerald-500" /> : <X className="w-4 h-4 text-red-500" />}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-              {urlValidationError && (
-                <p className="text-xs text-red-600 mt-2">{urlValidationError}</p>
-              )}
-            </div>
-
-            {/* URL Length Counter */}
-            {finalUrl && (
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-semibold text-foreground">URL Length</h3>
-                  <span className={`text-sm font-mono ${urlDanger ? 'text-red-600' : urlWarning ? 'text-orange-600' : 'text-green-600'}`}>
-                    {urlLength} / 2048
-                  </span>
+                  {urlValidationError && <p className="text-xs text-red-600 mt-1">{urlValidationError}</p>}
                 </div>
-                <div className={`w-full h-2 rounded-full ${urlDanger ? 'bg-red-200' : urlWarning ? 'bg-orange-200' : 'bg-green-200'}`}>
-                  <div
-                    className={`h-full rounded-full transition ${urlDanger ? 'bg-red-600' : urlWarning ? 'bg-orange-600' : 'bg-green-600'}`}
-                    style={{ width: `${Math.min((urlLength / 2048) * 100, 100)}%` }}
-                  />
-                </div>
-                {urlDanger && (
-                  <p className="text-xs text-red-600 mt-2">Danger: URL exceeds 4096 characters</p>
-                )}
-                {urlWarning && !urlDanger && (
-                  <p className="text-xs text-orange-600 mt-2">Warning: URL approaching maximum length</p>
-                )}
-              </div>
-            )}
 
-            {/* UTM Parameters */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <label className="block text-xs font-medium text-muted-foreground mb-2">
-                  Campaign Source
-                </label>
-                <input
-                  type="text"
-                  placeholder="tiktok, google, facebook..."
-                  value={source}
-                  onChange={(e) => setSource(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                />
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <label className="block text-xs font-medium text-muted-foreground mb-2">
-                  Campaign Medium
-                </label>
-                <input
-                  type="text"
-                  placeholder="cpc, organic, email..."
-                  value={medium}
-                  onChange={(e) => setMedium(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                />
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <label className="block text-xs font-medium text-muted-foreground mb-2">
-                  Campaign Name
-                </label>
-                <input
-                  type="text"
-                  placeholder="spring_sale, product_launch..."
-                  value={campaign}
-                  onChange={(e) => setCampaign(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                />
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <label className="block text-xs font-medium text-muted-foreground mb-2">
-                  Campaign Content (optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="ad_variant_1"
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                />
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 md:col-span-2">
-                <label className="block text-xs font-medium text-muted-foreground mb-2">
-                  Campaign Term (optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="keyword, search_term..."
-                  value={term}
-                  onChange={(e) => setTerm(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                />
-              </div>
-            </div>
-
-            {/* Platform Quick Templates */}
-            {Object.entries(platformTemplates).map(([platform, templates]) => (
-              <div key={platform} className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-3 capitalize">{platform} Quick Templates</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {templates.map((template) => (
-                    <button
-                      key={template.key}
-                      onClick={() => applyTemplate(template.key)}
-                      className="rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-3 py-2"
-                    >
-                      {template.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {/* Generated URL */}
-            {finalUrl && (
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-3">Generated URL</h3>
-                <div className="bg-muted rounded-xl p-4 border border-border break-all">
-                  <p className="text-xs text-muted-foreground font-mono">{finalUrl}</p>
-                </div>
-              </div>
-            )}
-
-            {/* QR Code Section */}
-            {finalUrl && (
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <button
-                  onClick={() => setShowQR(!showQR)}
-                  className="flex items-center justify-between w-full"
-                >
-                  <div className="flex items-center gap-2">
-                    <QrCode className="w-4 h-4" />
-                    <h3 className="text-sm font-semibold text-foreground">QR Code</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Source *</label>
+                    <input
+                      type="text"
+                      placeholder="tiktok, google..."
+                      value={source}
+                      onChange={(e) => setSource(e.target.value)}
+                      className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
                   </div>
-                  <ChevronDown className={`w-4 h-4 transition ${showQR ? 'rotate-180' : ''}`} />
-                </button>
+                  <div>
+                    <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Medium *</label>
+                    <input
+                      type="text"
+                      placeholder="cpc, organic..."
+                      value={medium}
+                      onChange={(e) => setMedium(e.target.value)}
+                      className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Campaign *</label>
+                    <input
+                      type="text"
+                      placeholder="spring_sale"
+                      value={campaign}
+                      onChange={(e) => setCampaign(e.target.value)}
+                      className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Content</label>
+                    <input
+                      type="text"
+                      placeholder="ad_variant_1"
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Term</label>
+                    <input
+                      type="text"
+                      placeholder="keyword"
+                      value={term}
+                      onChange={(e) => setTerm(e.target.value)}
+                      className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                  </div>
+                </div>
 
-                {showQR && qrCode && (
-                  <div className="mt-4 flex flex-col items-center">
-                    <img src={qrCode} alt="QR Code" className="w-40 h-40 border border-border rounded-lg" />
+                <div>
+                  <label className="block mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick Templates</label>
+                  <div className="space-y-3">
+                    {Object.entries(platformTemplates).map(([platform, templates]) => (
+                      <div key={platform}>
+                        <p className="text-[11px] font-semibold text-muted-foreground capitalize mb-1.5">{platform}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {templates.map((template) => (
+                            <button
+                              key={template.key}
+                              type="button"
+                              onClick={() => applyTemplate(template.key)}
+                              className="rounded-xl border border-border/60 hover:border-violet-400/60 hover:bg-violet-50 dark:hover:bg-violet-950/20 px-2.5 py-1 text-xs font-medium text-foreground transition-colors"
+                            >
+                              {template.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </ToolPanel>
+          </div>
+
+          <div className="lg:col-span-2 space-y-6">
+            <ToolPanel
+              title="Generated URL"
+              description={hasUrl ? `${urlLength} characters` : "Fill the form to generate"}
+              icon={<LinkIcon className="h-5 w-5" />}
+              toolbar={hasUrl ? <CopyButton value={finalUrl} label={copied ? "Copied" : "Copy URL"} /> : undefined}
+            >
+              {hasUrl ? (
+                <>
+                  <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 break-all">
+                    <p className="text-xs font-mono text-foreground leading-relaxed">{finalUrl}</p>
+                  </div>
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Length</span>
+                      <span className={`text-xs font-mono font-semibold ${urlDanger ? "text-red-600" : urlWarning ? "text-amber-600" : "text-emerald-600"}`}>
+                        {urlLength} / 2048
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
+                      <div
+                        className={`h-full transition-all ${urlDanger ? "bg-red-500" : urlWarning ? "bg-amber-500" : "bg-gradient-to-r from-violet-500 to-fuchsia-600"}`}
+                        style={{ width: `${Math.min((urlLength / 2048) * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={copyAsCSV}
+                      className="rounded-xl border border-border/60 hover:border-violet-400/60 px-3 py-2 text-xs font-semibold text-foreground transition-colors"
+                    >
+                      Copy as CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={copyAsSpreadsheet}
+                      className="rounded-xl border border-border/60 hover:border-violet-400/60 px-3 py-2 text-xs font-semibold text-foreground transition-colors"
+                    >
+                      Copy for Sheet
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <EmptyState
+                  icon={<LinkIcon className="h-5 w-5" />}
+                  title="No URL yet"
+                  description="Enter a website URL and at least source/medium/campaign."
+                />
+              )}
+            </ToolPanel>
+
+            {hasUrl && (
+              <ToolPanel
+                title="QR Code"
+                icon={<QrCode className="h-5 w-5" />}
+                size="compact"
+                toolbar={
+                  <button
+                    type="button"
+                    onClick={() => setShowQR(!showQR)}
+                    className="flex items-center gap-1 text-xs font-semibold text-violet-600"
+                  >
+                    {showQR ? "Hide" : "Show"}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showQR ? "rotate-180" : ""}`} />
+                  </button>
+                }
+              >
+                {showQR && qrCode ? (
+                  <div className="flex flex-col items-center gap-3">
+                    <img src={qrCode} alt="QR Code" className="w-40 h-40 rounded-xl border border-border/60" />
                     <a
                       href={`https://tinyurl.com/create.php?url=${encodeURIComponent(finalUrl)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-primary hover:text-primary/80 mt-3 flex items-center gap-1"
+                      className="text-xs text-violet-600 hover:text-violet-700 flex items-center gap-1"
                     >
-                      <ExternalLink className="w-3 h-3" />
-                      Shorten with TinyURL
+                      <ExternalLink className="w-3 h-3" /> Shorten with TinyURL
                     </a>
                   </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground text-center">Toggle to render QR</p>
                 )}
-              </div>
+              </ToolPanel>
             )}
 
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={copyToClipboard}
-                disabled={!finalUrl}
-                className="h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50"
-              >
-                <Copy className="w-4 h-4" />
-                {copiedText}
-              </button>
-              <button
-                onClick={reset}
-                className="h-11 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted transition flex items-center justify-center gap-2 px-4"
-              >
-                <RotateCcw className="w-4 h-4" />
-                Reset
-              </button>
-            </div>
-
-            {/* Export Options */}
-            {finalUrl && (
-              <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Download className="w-4 h-4" />
-                  Export Options
-                </h3>
-                <div className="grid grid-cols-2 gap-2">
+            <ToolPanel
+              title="History"
+              icon={<History className="h-5 w-5" />}
+              size="compact"
+              toolbar={
+                history.length > 0 ? (
                   <button
-                    onClick={copyAsCSV}
-                    className="rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-3 py-2"
+                    type="button"
+                    onClick={clearHistory}
+                    className="text-xs text-muted-foreground hover:text-red-500 transition-colors"
                   >
-                    Copy as CSV
+                    Clear
                   </button>
-                  <button
-                    onClick={copyAsSpreadsheet}
-                    className="rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-3 py-2"
-                  >
-                    Copy for Spreadsheet
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Sidebar - History & Guide */}
-          <div className="space-y-4">
-            {/* History */}
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 sticky top-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <History className="w-4 h-4" />
-                  History
-                </h3>
-                {history.length > 0 && (
-                  <button
-                    onClick={() => setShowHistory(!showHistory)}
-                    className="text-xs font-medium text-primary hover:text-primary/80 transition"
-                  >
-                    {showHistory ? 'Hide' : 'Show'}
-                  </button>
-                )}
-              </div>
-
-              {showHistory && history.length > 0 && (
-                <div className="space-y-2">
+                ) : undefined
+              }
+            >
+              {history.length === 0 ? (
+                <p className="text-xs text-muted-foreground">No history yet</p>
+              ) : (
+                <div className="space-y-2 max-h-72 overflow-y-auto">
                   {history.map((entry) => (
                     <div
                       key={entry.id}
-                      className="bg-muted rounded-xl p-3 group cursor-pointer hover:bg-muted/80 transition flex items-start justify-between gap-2"
+                      className="rounded-xl border border-border/60 bg-background p-2.5 group flex items-start justify-between gap-2"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-muted-foreground mb-1">
-                          {new Date(entry.timestamp).toLocaleDateString()}
-                        </p>
-                        <p
+                        <p className="text-[11px] text-muted-foreground">{new Date(entry.timestamp).toLocaleString()}</p>
+                        <button
+                          type="button"
                           onClick={() => copyFromHistory(entry.url)}
-                          className="text-xs text-foreground truncate hover:text-primary transition"
+                          className="text-xs text-foreground truncate hover:text-violet-600 transition-colors block w-full text-left"
                           title={entry.url}
                         >
                           {entry.url}
-                        </p>
+                        </button>
                       </div>
                       <button
+                        type="button"
                         onClick={() => deleteHistoryItem(entry.id)}
-                        className="opacity-0 group-hover:opacity-100 transition"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <Trash2 className="w-3 h-3 text-muted-foreground hover:text-red-600" />
                       </button>
                     </div>
                   ))}
-
-                  {history.length > 0 && (
-                    <button
-                      onClick={clearHistory}
-                      className="w-full mt-3 px-3 py-2 rounded-xl border border-border text-foreground text-xs font-medium hover:bg-muted transition"
-                    >
-                      Clear History
-                    </button>
-                  )}
                 </div>
               )}
+            </ToolPanel>
 
-              {history.length === 0 && (
-                <p className="text-xs text-muted-foreground">No history yet</p>
-              )}
-            </div>
-
-            {/* Parameter Guide */}
-            <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-              <h4 className="text-xs font-semibold text-foreground mb-3">Parameter Guide</h4>
+            <ToolPanel
+              title="Parameter Guide"
+              size="compact"
+            >
               <div className="space-y-2">
                 {parameterGuide.map((param) => (
-                  <div key={param.key} className="border-b border-border/30 last:border-0 pb-2 last:pb-0">
+                  <div key={param.key} className="border-b border-border/40 last:border-0 pb-2 last:pb-0">
                     <button
+                      type="button"
                       onClick={() => setExpandedGuide(expandedGuide === param.key ? null : param.key)}
-                      className="w-full flex items-center justify-between text-left hover:opacity-70 transition"
+                      className="w-full flex items-center justify-between text-left hover:opacity-70 transition-opacity"
                     >
                       <span className="text-xs font-semibold text-foreground">{param.name}</span>
-                      <ChevronDown
-                        className={`w-3 h-3 transition ${expandedGuide === param.key ? 'rotate-180' : ''}`}
-                      />
+                      <ChevronDown className={`w-3 h-3 transition-transform ${expandedGuide === param.key ? "rotate-180" : ""}`} />
                     </button>
                     {expandedGuide === param.key && (
                       <div className="mt-2 text-xs text-muted-foreground space-y-1">
                         <p>{param.description}</p>
-                        <div>
-                          <p className="font-medium text-foreground mt-1">Examples:</p>
-                          <p className="font-mono text-muted-foreground">{param.examples.join(', ')}</p>
-                        </div>
+                        <p className="font-mono">{param.examples.join(", ")}</p>
                       </div>
                     )}
                   </div>
                 ))}
               </div>
-            </div>
+            </ToolPanel>
           </div>
         </div>
       ) : (
-        /* Bulk Mode */
         <div className="space-y-4">
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-3">Base URL</h3>
+          <ToolPanel title="Base URL" icon={<LinkIcon className="h-5 w-5" />}>
             <input
               type="text"
               placeholder="https://example.com/page"
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
-              className={`w-full rounded-xl border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition ${
-                baseUrl && !urlValidationError ? 'border-green-500' : urlValidationError ? 'border-red-500' : 'border-border'
+              className={`w-full rounded-xl border bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
+                baseUrl && !urlValidationError ? "border-emerald-500" : urlValidationError ? "border-red-500" : "border-border/60"
               }`}
             />
-          </div>
+          </ToolPanel>
 
-          <div className="space-y-3">
-            {bulkEntries.map((entry, idx) => (
-              <div key={idx} className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                  <input
-                    type="text"
-                    placeholder="Campaign"
-                    value={entry.campaign}
-                    onChange={(e) => updateBulkEntry(idx, 'campaign', e.target.value)}
-                    className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Source"
-                    value={entry.source}
-                    onChange={(e) => updateBulkEntry(idx, 'source', e.target.value)}
-                    className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Medium"
-                    value={entry.medium}
-                    onChange={(e) => updateBulkEntry(idx, 'medium', e.target.value)}
-                    className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Content (opt)"
-                    value={entry.content || ''}
-                    onChange={(e) => updateBulkEntry(idx, 'content', e.target.value)}
-                    className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition"
-                  />
+          <ToolPanel title="Bulk Campaigns" icon={<LinkIcon className="h-5 w-5" />}>
+            <div className="space-y-3">
+              {bulkEntries.map((entry, idx) => (
+                <div key={idx} className="rounded-2xl border border-border/60 bg-background/80 p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-2">
+                    <input
+                      type="text"
+                      placeholder="Campaign"
+                      value={entry.campaign}
+                      onChange={(e) => updateBulkEntry(idx, "campaign", e.target.value)}
+                      className="rounded-xl border border-border/60 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Source"
+                      value={entry.source}
+                      onChange={(e) => updateBulkEntry(idx, "source", e.target.value)}
+                      className="rounded-xl border border-border/60 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Medium"
+                      value={entry.medium}
+                      onChange={(e) => updateBulkEntry(idx, "medium", e.target.value)}
+                      className="rounded-xl border border-border/60 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Content (opt)"
+                      value={entry.content || ""}
+                      onChange={(e) => updateBulkEntry(idx, "content", e.target.value)}
+                      className="rounded-xl border border-border/60 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    />
+                  </div>
+                  {bulkEntries.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeBulkEntry(idx)}
+                      className="text-xs text-red-600 hover:text-red-700 font-medium flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" /> Remove
+                    </button>
+                  )}
                 </div>
-                {bulkEntries.length > 1 && (
-                  <button
-                    onClick={() => removeBulkEntry(idx)}
-                    className="text-xs text-red-600 hover:text-red-700 font-medium flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    Remove
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <button
-            onClick={addBulkEntry}
-            className="w-full rounded-xl border border-dashed border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-3"
-          >
-            + Add Campaign
-          </button>
+            <button
+              type="button"
+              onClick={addBulkEntry}
+              className="w-full mt-3 rounded-xl border border-dashed border-border/60 text-sm font-medium text-foreground hover:bg-muted/40 transition-colors px-4 py-3"
+            >
+              + Add Campaign
+            </button>
 
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={generateBulkUrls}
-              disabled={!baseUrl || bulkEntries.filter(e => e.campaign && e.source && e.medium).length === 0}
-              className="h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50"
-            >
-              <Download className="w-4 h-4" />
-              Generate & Copy
-            </button>
-            <button
-              onClick={() => setShowBulkMode(false)}
-              className="h-11 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted transition"
-            >
-              Back
-            </button>
-          </div>
+            <div className="grid grid-cols-2 gap-3 mt-4">
+              <button
+                type="button"
+                onClick={generateBulkUrls}
+                disabled={!baseUrl || bulkEntries.filter((e) => e.campaign && e.source && e.medium).length === 0}
+                className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl shadow-lg shadow-violet-500/25 px-6 py-3 font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <Download className="w-4 h-4" /> Generate & Copy
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBulkMode(false)}
+                className="rounded-xl border border-border/60 hover:border-violet-400/60 text-sm font-semibold text-foreground transition-colors"
+              >
+                Back
+              </button>
+            </div>
+          </ToolPanel>
         </div>
       )}
-
-      {/* CTA Section */}
-      <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center">
-        <h3 className="text-base font-bold text-foreground mb-1">Track all your campaigns</h3>
-        <p className="text-sm text-muted-foreground">Integrate with analytics to monitor performance {"→"}</p>
-      </div>
 
       <canvas ref={canvasRef} style={{ display: 'none' }} />
     </div>
   );
 };
+
 
 export default UtmBuilder;

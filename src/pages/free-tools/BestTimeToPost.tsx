@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Calendar, Clock } from "lucide-react";
 import FreeToolHero from "@/components/FreeToolHero";
+import {
+  ToolPanel,
+  ResultStat,
+} from "@/components/free-tools";
 
-<style>{`
+const _UNUSED_STYLE = `
   @keyframes fadeInUp {
     from {
       opacity: 0;
@@ -92,7 +96,7 @@ import FreeToolHero from "@/components/FreeToolHero";
       linear-gradient(0deg, transparent 23px, rgba(255, 255, 255, 0.05) 23px),
       linear-gradient(90deg, transparent 39px, rgba(255, 255, 255, 0.05) 39px);
   }
-`}</style>
+`;
 
 const TIMEZONE_MAP = {
   "UTC": "UTC (Coordinated Universal Time)",
@@ -347,202 +351,118 @@ const BestTimeToPost = () => {
     return "Very Slow";
   };
 
+  const bestTime = topTimes[0];
+  const heatCellColor = (v: number): string => {
+    // Violet opacity scale
+    const opacity = Math.max(0.08, Math.min(1, v / 100));
+    return `rgba(139, 92, 246, ${opacity.toFixed(2)})`;
+  };
+
   return (
-    <div className="space-y-6">
-      <style>{`
-        .niche-pill-scroll {
-          scroll-behavior: smooth;
-          scrollbar-width: thin;
-        }
-        .niche-pill-scroll::-webkit-scrollbar {
-          height: 4px;
-        }
-        .niche-pill-scroll::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .niche-pill-scroll::-webkit-scrollbar-thumb {
-          background: rgba(0, 0, 0, 0.1);
-          border-radius: 2px;
-        }
-      `}</style>
-
+    <div className="space-y-6 p-4 sm:p-6">
       <FreeToolHero toolId="best-time-to-post" />
-      {/* Controls */}
-      <div className="grid gap-6 md:grid-cols-2 animate-fadeInUp">
-        {/* Niche Selector - Horizontal Scroll */}
-        <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-6 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow duration-300">
-          <label className="block mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground/70">
-            Select Your Niche
-          </label>
-          <div className="flex gap-2 overflow-x-auto niche-pill-scroll pb-2">
-            {niches.map((niche, idx) => (
-              <button
-                key={niche}
-                onClick={() => setSelectedNiche(niche)}
-                style={{ animationDelay: `${idx * 0.05}s` }}
-                className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 transform hover:scale-105 animate-slideInLeft ${
-                  selectedNiche === niche
-                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-md shadow-primary/25"
-                    : "bg-muted/50 hover:bg-muted/70 text-foreground border border-border/40 hover:border-primary/30"
-                }`}
-              >
-                {niche}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Timezone Selector */}
-        <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-6 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow duration-300 animate-fadeInUp" style={{ animationDelay: "0.1s" }}>
-          <label className="block mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground/70">
-            Your Timezone
-          </label>
-          <select
-            value={selectedTimezone}
-            onChange={(e) => setSelectedTimezone(e.target.value)}
-            className="w-full rounded-lg border border-border/40 bg-background/50 px-4 py-3 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200 appearance-none cursor-pointer font-medium"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "right 12px center",
-              paddingRight: "36px",
-            }}
-          >
-            {Object.entries(TIMEZONE_MAP).map(([tz, name]) => (
-              <option key={tz} value={tz}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Top 5 Best Times - Premium Cards */}
-      <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-8 backdrop-blur-sm shadow-sm animate-fadeInUp" style={{ animationDelay: "0.15s" }}>
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-foreground mb-2">
-            Top 5 Best Times for <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">{selectedNiche}</span>
-          </h2>
-          <p className="text-sm text-muted-foreground">Maximum engagement windows based on 7M+ analyzed posts</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-5">
-          {topTimes.map((time, i) => (
-            <div
-              key={i}
-              className={`top-card-${i + 1} animate-slideInLeft rounded-xl border border-primary/20 bg-gradient-to-b from-primary/8 to-primary/4 p-6 backdrop-blur-sm hover:shadow-lg hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 cursor-pointer group`}
-            >
-              <p className="text-xs font-bold uppercase tracking-widest text-primary mb-3 group-hover:text-primary/80 transition-colors">
-                #{i + 1}
-              </p>
-              <p className="text-3xl font-black bg-gradient-to-br from-primary to-primary/60 bg-clip-text text-transparent mb-2">
-                {time.hour}
-              </p>
-              <p className="text-sm font-semibold text-foreground mb-4">
-                {time.day}
-              </p>
-              <div className="h-1 w-full bg-gradient-to-r from-primary/30 to-primary rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-500"
-                  style={{ width: `${time.value}%` }}
-                />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ToolPanel
+          title="Niche & Timezone"
+          description="Pick your niche and your local timezone"
+          icon={<Calendar className="h-5 w-5" />}
+        >
+          <div className="space-y-5">
+            <div>
+              <label className="block mb-2 text-sm font-semibold text-foreground">Niche</label>
+              <div className="flex flex-wrap gap-2">
+                {niches.map((niche) => (
+                  <button
+                    key={niche}
+                    type="button"
+                    onClick={() => setSelectedNiche(niche)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition-all ${
+                      selectedNiche === niche
+                        ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/25"
+                        : "border-border/60 bg-background hover:border-violet-400/60 text-foreground"
+                    }`}
+                  >
+                    {niche}
+                  </button>
+                ))}
               </div>
-              <p className="text-xs text-muted-foreground mt-3 font-medium">
-                Engagement Score: <span className="font-bold text-primary">{time.value}</span>
+            </div>
+            <div>
+              <label className="block mb-2 text-sm font-semibold text-foreground">Timezone</label>
+              <select
+                value={selectedTimezone}
+                onChange={(e) => setSelectedTimezone(e.target.value)}
+                className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+              >
+                {Object.entries(TIMEZONE_MAP).map(([tz, name]) => (
+                  <option key={tz} value={tz}>{name}</option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground mt-2">
+                UTC offset: {TIMEZONE_OFFSET[selectedTimezone as keyof typeof TIMEZONE_OFFSET] >= 0 ? "+" : ""}
+                {TIMEZONE_OFFSET[selectedTimezone as keyof typeof TIMEZONE_OFFSET]}h
               </p>
             </div>
-          ))}
-        </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel
+          title="Best Time"
+          description={`Top posting window for ${selectedNiche}`}
+          icon={<Clock className="h-5 w-5" />}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <ResultStat label="Best Day" value={0} sublabel={bestTime?.day || "—"} tone="violet" />
+            <ResultStat label="Best Hour" value={0} sublabel={bestTime?.hour || "—"} tone="violet" />
+            <ResultStat label="Score" value={bestTime?.value || 0} tone="violet" />
+            <ResultStat label="Top 5 Avg" value={Math.round(topTimes.reduce((s, t) => s + t.value, 0) / Math.max(1, topTimes.length))} tone="violet" />
+          </div>
+        </ToolPanel>
       </div>
 
-      {/* Heatmap with Enhanced Design */}
-      <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-8 backdrop-blur-sm shadow-sm animate-fadeInUp" style={{ animationDelay: "0.2s" }}>
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-foreground mb-2">
-            Weekly Activity Heatmap
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Based on 2026 data analyzing 7M+ posts. All times in <span className="font-semibold text-foreground">{selectedTimezone}</span>. Hover over cells for detailed scores.
-          </p>
-        </div>
-
-        {/* Color Scale Legend - Gradient Bar */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground/60">Performance Scale</span>
-          </div>
-          <div className="h-6 rounded-lg bg-gradient-to-r from-gray-300 via-orange-300 via-yellow-300 via-emerald-400 via-green-500 to-yellow-500 shadow-md border border-border/40" />
-          <div className="flex justify-between mt-2 text-xs font-medium text-muted-foreground/60">
-            <span>Very Slow</span>
-            <span>Slow</span>
-            <span>Okay</span>
-            <span>Good</span>
-            <span>Excellent</span>
-            <span>Peak</span>
-          </div>
-        </div>
-
-        {/* Heatmap Grid */}
-        <div className="overflow-x-auto mb-6">
+      <ToolPanel
+        title="Weekly Heatmap"
+        description={`7×24 engagement intensity. Times in ${selectedTimezone}.`}
+        icon={<Calendar className="h-5 w-5" />}
+      >
+        <div className="overflow-x-auto">
           <div className="inline-block min-w-full">
-            {/* Hour labels */}
             <div className="flex gap-1">
-              <div className="w-32 flex-shrink-0" />
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(24, minmax(42px, 1fr))` }}>
+              <div className="w-24 flex-shrink-0" />
+              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(24, minmax(28px, 1fr))` }}>
                 {HOURS.map((hour) => (
-                  <div
-                    key={hour}
-                    className="text-center text-[10px] uppercase tracking-wider text-muted-foreground/60 font-bold py-2"
-                  >
+                  <div key={hour} className="text-center text-[10px] font-semibold text-muted-foreground py-1">
                     {hour.split(":")[0]}
                   </div>
                 ))}
               </div>
             </div>
-
-            {/* Heatmap rows */}
             {currentHeatmapData.map((row, dayIndex) => (
-              <div key={dayIndex} className="flex gap-1">
-                <div className="w-32 flex-shrink-0 flex items-center px-3">
-                  <button
-                    onClick={() =>
-                      setExpandedDay(expandedDay === dayIndex ? null : dayIndex)
-                    }
-                    className="text-sm font-bold text-foreground hover:text-primary transition-colors flex items-center gap-2 group"
-                  >
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform duration-300 group-hover:scale-110 ${
-                        expandedDay === dayIndex ? "rotate-180" : ""
-                      }`}
-                    />
-                    <span className="group-hover:underline">{DAYS[dayIndex]}</span>
-                  </button>
+              <div key={dayIndex} className="flex gap-1 mt-1">
+                <div className="w-24 flex-shrink-0 flex items-center px-2 text-xs font-semibold text-foreground">
+                  {DAYS[dayIndex]}
                 </div>
-                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(24, minmax(42px, 1fr))` }}>
+                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(24, minmax(28px, 1fr))` }}>
                   {row.map((value, hourIndex) => {
                     const cellId = `${dayIndex}-${hourIndex}`;
                     const isHovered = hoveredCell === cellId;
                     return (
-                      <div
+                      <button
                         key={cellId}
-                        className={`heatmap-cell heatmap-cell-row-${dayIndex + 1} h-12 rounded-md ${getColorBg(value)} transition-all duration-200 cursor-help hover:scale-110 hover:z-10 hover:shadow-xl relative group`}
+                        type="button"
+                        onClick={() => setExpandedDay(expandedDay === dayIndex ? null : dayIndex)}
                         onMouseEnter={() => setHoveredCell(cellId)}
                         onMouseLeave={() => setHoveredCell(null)}
+                        className="h-9 rounded-md transition-transform hover:scale-110 hover:z-10 relative"
+                        style={{ backgroundColor: heatCellColor(value) }}
+                        title={`${DAYS[dayIndex]} ${HOURS[hourIndex]} — score ${value}`}
                       >
-                        {value >= 90 && (
-                          <span className="text-xs font-bold text-white drop-shadow-md">
+                        {isHovered && (
+                          <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">
                             {value}
                           </span>
                         )}
-                        {/* Tooltip */}
-                        {isHovered && (
-                          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 rounded-lg bg-foreground/90 text-background backdrop-blur-sm shadow-xl whitespace-nowrap text-xs font-semibold z-20 before:content-[''] before:absolute before:top-full before:left-1/2 before:-translate-x-1/2 before:border-4 before:border-transparent before:border-t-foreground/90">
-                            <div>{DAYS[dayIndex]}</div>
-                            <div>{HOURS[hourIndex]}</div>
-                            <div className="text-primary/90">{getHoverText(value)} ({value})</div>
-                          </div>
-                        )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -551,106 +471,58 @@ const BestTimeToPost = () => {
           </div>
         </div>
 
-        {/* Day Details (Expandable) */}
-        {expandedDay !== null && (
-          <div className="mt-6 p-6 rounded-lg bg-gradient-to-br from-muted/50 to-muted/30 border border-border/40 animate-scaleIn">
-            <h3 className="font-bold text-foreground mb-4 text-lg">
-              Peak Hours on <span className="text-primary">{DAYS[expandedDay]}</span>
-            </h3>
-            <div className="grid grid-cols-3 gap-4">
-              {dayBestHours[expandedDay].map((slot, i) => (
-                <div
-                  key={i}
-                  className="p-4 rounded-lg bg-gradient-to-br from-card to-card/80 border border-border/60 hover:border-primary/30 hover:shadow-md transition-all duration-300"
-                >
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
-                    #{i + 1}
-                  </p>
-                  <p className="text-xl font-bold text-foreground mb-2">
-                    {slot.hour}
-                  </p>
-                  <div className="h-1 w-full bg-gradient-to-r from-primary/30 to-primary rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-primary to-primary/60"
-                      style={{ width: `${slot.value}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2 font-medium">
-                    Score: <span className="font-bold text-primary">{slot.value}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
+        <div className="mt-6 flex items-center gap-3 text-xs text-muted-foreground">
+          <span>Low</span>
+          <div className="h-2 flex-1 rounded-full bg-gradient-to-r from-violet-100 via-violet-400 to-violet-700" />
+          <span>Peak</span>
+        </div>
+      </ToolPanel>
+
+      {expandedDay !== null && (
+        <ToolPanel
+          title={`Peak Hours — ${DAYS[expandedDay]}`}
+          icon={<Clock className="h-5 w-5" />}
+          size="compact"
+        >
+          <div className="grid grid-cols-3 gap-3">
+            {dayBestHours[expandedDay].map((slot, i) => (
+              <ResultStat
+                key={i}
+                label={`#${i + 1}`}
+                value={slot.value}
+                sublabel={slot.hour}
+                tone="violet"
+              />
+            ))}
           </div>
-        )}
-      </div>
+        </ToolPanel>
+      )}
 
-      {/* Weekly Schedule Recommendation */}
-      <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-8 backdrop-blur-sm shadow-sm animate-fadeInUp" style={{ animationDelay: "0.25s" }}>
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-foreground mb-2">
-            Your Weekly Posting Schedule
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Recommended post times for {selectedNiche} creators optimized for your timezone
-          </p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-7">
-          {DAYS.map((day, dayIndex) => (
+      <ToolPanel
+        title="Top 5 Times"
+        description="Highest scoring windows this week"
+        icon={<Clock className="h-5 w-5" />}
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {topTimes.map((time, i) => (
             <div
-              key={day}
-              className="rounded-lg bg-gradient-to-b from-muted/40 to-muted/20 border border-border/40 p-4 hover:border-primary/30 hover:shadow-md transition-all duration-300"
+              key={i}
+              className="rounded-2xl border border-border/60 bg-background/80 backdrop-blur shadow-sm p-4"
             >
-              <p className="font-bold text-foreground mb-3 text-sm uppercase tracking-wider">{day}</p>
-              <div className="space-y-2">
-                {dayBestHours[dayIndex].slice(0, 3).map((slot, i) => (
-                  <div key={i} className="flex items-center gap-2 p-2 rounded-md bg-background/30 hover:bg-background/50 transition-colors duration-200">
-                    <div className="w-2 h-2 rounded-full bg-gradient-to-r from-primary to-primary/60 flex-shrink-0"></div>
-                    <span className="text-xs font-semibold text-foreground">
-                      {slot.hour}
-                    </span>
-                  </div>
-                ))}
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">#{i + 1}</p>
+              <p className="text-2xl font-bold text-foreground mt-1">{time.hour}</p>
+              <p className="text-xs text-muted-foreground">{time.day}</p>
+              <div className="mt-3 h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-600"
+                  style={{ width: `${time.value}%` }}
+                />
               </div>
+              <p className="text-[11px] text-muted-foreground mt-2">Score {time.value}</p>
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Pro Tips */}
-      <div className="rounded-xl border border-border/40 bg-gradient-to-br from-card to-card/80 p-8 backdrop-blur-sm shadow-sm animate-fadeInUp" style={{ animationDelay: "0.3s" }}>
-        <h3 className="font-bold text-foreground mb-4 text-lg">Pro Tips for Maximum Impact</h3>
-        <div className="grid md:grid-cols-2 gap-4">
-          {[
-            "Post at peak hours (yellow/gold cells) to maximize reach and engagement potential",
-            "Different niches have unique patterns - experiment within your niche to find your sweet spot",
-            "Early mornings (5-6am) capture pre-work phone checkers with high attention spans",
-            "Evening peaks (7-8pm) reach relaxed audiences in winddown and leisure mode",
-            "Consistency beats perfect timing - build audience expectations with regular posts",
-            "Monitor your unique analytics - your audience may differ from aggregate data patterns"
-          ].map((tip, i) => (
-            <div key={i} className="p-4 rounded-lg bg-muted/40 border border-border/40 hover:border-primary/30 transition-colors duration-300">
-              <p className="text-sm text-foreground leading-relaxed">
-                <span className="font-bold text-primary">•</span> {tip}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* CTA Footer */}
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/8 via-primary/5 to-transparent p-8 sm:p-10 text-center animate-fadeInUp backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow duration-300" style={{ animationDelay: "0.35s" }}>
-        <h3 className="text-2xl font-bold text-foreground mb-2">
-          Ready for <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">AI-Powered Content Planning?</span>
-        </h3>
-        <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-          Generate personalized monthly content calendars with our Deep Chat powered by advanced AI
-        </p>
-        <button className="inline-flex items-center rounded-lg bg-gradient-to-r from-primary to-primary/80 text-white px-8 py-3 font-bold hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5 transition-all duration-300 group">
-          Start Deep Chat
-          <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">{"→"}</span>
-        </button>
-      </div>
+      </ToolPanel>
     </div>
   );
 };

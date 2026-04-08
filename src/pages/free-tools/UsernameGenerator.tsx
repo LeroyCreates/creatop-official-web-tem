@@ -1,6 +1,12 @@
 import { useState, useMemo } from "react";
-import { Copy, Check, Heart, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { Heart, RotateCcw, Sparkles, Trash2, User } from "lucide-react";
 import FreeToolHero from "@/components/FreeToolHero";
+import {
+  ToolPanel,
+  CopyButton,
+  SuccessConfetti,
+  EmptyState,
+} from "@/components/free-tools";
 
 interface UsernameItem {
   name: string;
@@ -243,6 +249,7 @@ const UsernameGenerator = () => {
   const [usernamesData, setUsernamesData] = useState<UsernameItem[]>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [favorites, setFavorites] = useState<UsernameItem[]>([]);
+  const [hasGenerated, setHasGenerated] = useState(false);
 
   const handleKeywordInput = (value: string) => {
     setKeywords(value);
@@ -277,6 +284,7 @@ const UsernameGenerator = () => {
       isFavorite: favorites.some((f) => f.name === name),
     }));
     setUsernamesData(newData);
+    if (newData.length > 0) setHasGenerated(true);
   };
 
   const toggleFavorite = (index: number) => {
@@ -327,447 +335,202 @@ const UsernameGenerator = () => {
   }, [usernamesData]);
 
   return (
-    <div className="space-y-6 pb-8">
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(16px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes popIn {
-          0% {
-            opacity: 0;
-            transform: scale(0.8);
-          }
-          70% {
-            transform: scale(1.05);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        @keyframes shimmer {
-          0% {
-            background-position: -200% 0;
-          }
-          100% {
-            background-position: 200% 0;
-          }
-        }
-
-        @keyframes heartBeat {
-          0%, 100% {
-            transform: scale(1);
-          }
-          50% {
-            transform: scale(1.2);
-          }
-        }
-
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            max-height: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            max-height: 500px;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-fadeInUp {
-          animation: fadeInUp 0.6s ease-out forwards;
-        }
-
-        .animate-popIn {
-          animation: popIn 0.4s ease-out forwards;
-        }
-
-        .animate-shimmer {
-          background-size: 200% 100%;
-          animation: shimmer 3s infinite;
-        }
-
-        .animate-heartBeat {
-          animation: heartBeat 0.5s ease-in-out;
-        }
-
-        .animate-slideUp {
-          animation: slideUp 0.4s ease-out forwards;
-        }
-
-        .keyword-tag {
-          animation: popIn 0.3s ease-out;
-        }
-
-        .username-card {
-          animation: fadeInUp 0.5s ease-out forwards;
-        }
-
-        .shimmer-gradient {
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.3),
-            transparent
-          );
-          background-size: 200% 100%;
-        }
-      `}</style>
-
+    <div className="space-y-6 pb-8 p-4 sm:p-6">
+      <SuccessConfetti trigger={hasGenerated} />
       <FreeToolHero toolId="username-generator" />
-
-      {/* Input Section - Premium Card */}
-      <div className="rounded-2xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-6 sm:p-8 space-y-6 shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fadeInUp" style={{ animationDelay: "0.1s" }}>
-
-        {/* Keywords Input with Tags */}
-        <div className="space-y-4">
-          <label className="block text-lg font-semibold text-foreground">
-            Your Keywords or Interests
-          </label>
-
-          {/* Tag Display */}
-          {keywordTags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {keywordTags.map((tag, idx) => (
-                <div
-                  key={idx}
-                  className="keyword-tag rounded-full px-3 py-1 bg-gradient-to-r from-primary/20 to-blue-500/20 border border-primary/40 text-primary text-sm font-medium flex items-center gap-2 hover:border-primary/60 transition-colors"
-                >
-                  {tag}
-                  <button
-                    onClick={() => removeKeywordTag(idx)}
-                    className="ml-1 hover:scale-110 transition-transform"
-                  >
-                    {"×"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Input Field */}
-          <input
-            type="text"
-            value={keywords}
-            onChange={(e) => handleKeywordInput(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === "Enter" && keywords.trim()) {
-                addKeywordTag(keywords);
-              }
-            }}
-            placeholder={keywordTags.length >= 3 ? "Maximum 3 keywords reached" : "e.g., beauty, makeup, style"}
-            disabled={keywordTags.length >= 3}
-            className="w-full rounded-xl h-12 border border-border/40 bg-background/50 px-4 text-foreground placeholder-muted-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          />
-
-          <p className="text-xs text-muted-foreground">
-            Enter keywords and press Enter or comma. Up to 3 keywords for richer combinations.
-          </p>
-        </div>
-
-        {/* Vibe Selector - Premium Circles */}
-        <div className="space-y-4">
-          <label className="block text-lg font-semibold text-foreground">
-            Pick Your Vibe
-          </label>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-            {VIBES.map((v, idx) => (
-              <button
-                key={v.key}
-                onClick={() => setVibe(v.key)}
-                className={`w-20 h-20 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all duration-300 cursor-pointer ${
-                  vibe === v.key
-                    ? "border-primary bg-primary/10 shadow-lg shadow-primary/15 -translate-y-1 scale-105"
-                    : "border-border/40 hover:border-primary/40 hover:bg-primary/5 hover:-translate-y-1 hover:shadow-lg"
-                }`}
-                style={{
-                  animation: vibe === v.key ? "popIn 0.4s ease-out" : "none",
-                }}
-              >
-                <span className="text-2xl">{v.emoji}</span>
-                <span className="text-xs font-semibold text-foreground">{v.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Style Selector - Premium Pills */}
-        <div className="space-y-4">
-          <label className="block text-lg font-semibold text-foreground">
-            Generation Style
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {STYLES.map((s, idx) => (
-              <button
-                key={s.key}
-                onClick={() => setStyle(s.key)}
-                className={`rounded-xl px-4 py-2.5 border transition-all duration-300 ${
-                  style === s.key
-                    ? "border-primary bg-primary text-primary-foreground shadow-md"
-                    : "border-border/40 hover:border-primary/30 hover:bg-primary/5 text-foreground"
-                }`}
-              >
-                <p className="font-semibold text-sm">{s.label}</p>
-                <p className={`text-xs mt-1 ${style === s.key ? "opacity-90" : "opacity-65"}`}>
-                  {s.description}
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Generate Button - Premium Gradient with Shimmer */}
-        <button
-          onClick={handleGenerate}
-          disabled={keywordTags.length === 0 && !keywords.trim()}
-          className="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-blue-500 text-white font-semibold hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed duration-300 relative overflow-hidden group"
-        >
-          <div className="shimmer-gradient group-hover:animate-shimmer absolute inset-0" />
-          <span className="relative flex items-center justify-center gap-2">
-            <Sparkles className="w-4 h-4" />
-            Generate Usernames
-          </span>
-        </button>
-      </div>
-
-      {/* Favorites Section */}
-      {favorites.length > 0 && (
-        <div className="rounded-2xl border border-pink-200/40 bg-gradient-to-b from-pink-50/30 to-pink-50/10 dark:from-pink-950/20 dark:to-pink-950/5 p-6 sm:p-8 space-y-4 shadow-md animate-slideUp" style={{ animationDelay: "0.2s" }}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Heart className="w-5 h-5 text-pink-500 fill-pink-500" />
-              <h2 className="text-lg font-semibold text-foreground">
-                Your Favorites ({favorites.length})
-              </h2>
-            </div>
-            {favorites.length > 0 && (
-              <button
-                onClick={clearAllFavorites}
-                className="flex items-center gap-1 px-3 py-1 rounded-lg text-xs text-muted-foreground hover:text-red-500 hover:bg-red-500/5 transition-colors"
-              >
-                <Trash2 className="w-3 h-3" />
-                Clear
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {favorites.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-pink-200/60 bg-gradient-to-b from-white to-pink-50/30 dark:from-card dark:to-card/60 p-4 hover:shadow-md hover:border-pink-300/80 hover:-translate-y-0.5 transition-all duration-300 group cursor-pointer"
-                style={{
-                  animation: "fadeInUp 0.5s ease-out",
-                  animationDelay: `${idx * 50}ms`,
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-lg font-semibold font-mono text-foreground">
-                      @{item.name}
-                    </p>
-                    <span className="text-xs text-muted-foreground">
-                      {item.name.length} characters • {renderStars(item.score)}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => copyToClipboard(`@${item.name}`, -1)}
-                    className="p-2 rounded-lg hover:bg-pink-100/50 dark:hover:bg-pink-900/30 transition-colors"
-                  >
-                    <Copy className="w-4 h-4 text-pink-500" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!usernamesData.length && keywordTags.length === 0 && !keywords.trim() && (
-        <div className="rounded-2xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-12 sm:p-16 text-center space-y-4 animate-fadeInUp" style={{ animationDelay: "0.15s" }}>
-          <div className="text-6xl mb-4">✨</div>
-          <h3 className="text-2xl font-semibold text-foreground">
-            Ready to find your perfect username?
-          </h3>
-          <p className="text-muted-foreground text-lg max-w-md mx-auto">
-            Enter keywords and hit Generate to discover usernames tailored to your vibe and style.
-          </p>
-        </div>
-      )}
-
-      {/* Results Section */}
-      {usernamesData.length > 0 && (
-        <div className="rounded-2xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-6 sm:p-8 space-y-6 shadow-lg animate-fadeInUp" style={{ animationDelay: "0.2s" }}>
-
-          {/* Header with Generate More */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">
-                Generated Usernames
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                {usernamesData.length} options available
-              </p>
-            </div>
-            <button
-              onClick={handleGenerateMore}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/20 to-blue-500/20 border border-primary/40 text-primary hover:from-primary/30 hover:to-blue-500/30 hover:border-primary/60 text-sm font-semibold transition-all duration-300 hover:shadow-md active:scale-95"
-              title="Generate 12 more usernames"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>Generate 12 More</span>
-            </button>
-          </div>
-
-          {/* Username Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {sortedUsernames.map((item, i) => (
-              <div
-                key={i}
-                className="username-card rounded-xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-4 hover:shadow-md hover:border-primary/30 hover:-translate-y-0.5 transition-all duration-300 group"
-                style={{
-                  animation: "fadeInUp 0.5s ease-out",
-                  animationDelay: `${i * 50}ms`,
-                }}
-              >
-                <div className="space-y-3">
-                  {/* Username and Info */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-lg font-semibold font-mono text-foreground truncate">
-                        @{item.name}
-                      </p>
-                      <div className="flex items-center gap-2 mt-2 flex-wrap">
-                        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium">
-                          {item.name.length} chars
-                        </span>
-                        <span className="text-sm">{renderStars(item.score)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Platform Availability */}
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    {PLATFORMS.map((platform) => (
-                      <a
-                        key={platform.name}
-                        href={platform.url(item.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2 py-1 rounded-md bg-background/50 hover:bg-primary/20 text-xs font-medium text-foreground hover:text-primary transition-all hover:scale-110 active:scale-95"
-                        title={`Check on ${platform.name}`}
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-2 space-y-6">
+          <ToolPanel
+            title="Configure"
+            description="Add up to 3 keywords and pick a vibe"
+            icon={<User className="h-5 w-5" />}
+          >
+            <div className="space-y-5">
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-foreground">Keywords</label>
+                {keywordTags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {keywordTags.map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="rounded-full bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 px-3 py-1.5 text-sm border border-violet-200/50 flex items-center gap-2"
                       >
-                        {platform.icon}
-                      </a>
+                        {tag}
+                        <button type="button" onClick={() => removeKeywordTag(idx)} className="hover:scale-110 transition-transform">×</button>
+                      </span>
                     ))}
                   </div>
+                )}
+                <input
+                  type="text"
+                  value={keywords}
+                  onChange={(e) => handleKeywordInput(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === "Enter" && keywords.trim()) addKeywordTag(keywords);
+                  }}
+                  placeholder={keywordTags.length >= 3 ? "Maximum 3 keywords" : "beauty, makeup, style..."}
+                  disabled={keywordTags.length >= 3}
+                  className="w-full rounded-xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 disabled:opacity-50"
+                />
+                <p className="text-xs text-muted-foreground mt-2">Press Enter or comma to add. Up to 3.</p>
+              </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-2 pt-2 border-t border-border/20">
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-foreground">Vibe</label>
+                <div className="grid grid-cols-5 gap-2">
+                  {VIBES.map((v) => (
                     <button
-                      onClick={() => copyToClipboard(`@${item.name}`, i)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background/50 hover:bg-primary/10 text-foreground hover:text-primary transition-all active:scale-95 font-medium text-sm"
-                      title="Copy username"
-                    >
-                      {copiedIndex === i ? (
-                        <>
-                          <Check className="h-4 w-4 text-green-500" />
-                          <span>Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-4 w-4" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => toggleFavorite(i)}
-                      className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all active:scale-95 font-medium text-sm ${
-                        item.isFavorite
-                          ? "bg-pink-500/20 text-pink-500 border border-pink-500/40 hover:bg-pink-500/30"
-                          : "bg-background/50 text-muted-foreground hover:text-pink-500 hover:bg-pink-500/10"
+                      key={v.key}
+                      type="button"
+                      onClick={() => setVibe(v.key)}
+                      className={`rounded-xl border px-2 py-2 text-xs font-medium transition-all ${
+                        vibe === v.key
+                          ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/25"
+                          : "border-border/60 bg-background hover:border-violet-400/60 text-foreground"
                       }`}
-                      title="Add to favorites"
-                      style={{
-                        animation: item.isFavorite ? "heartBeat 0.5s ease-in-out" : "none",
-                      }}
                     >
-                      <Heart
-                        className="h-4 w-4"
-                        fill={item.isFavorite ? "currentColor" : "none"}
-                      />
-                      <span>{item.isFavorite ? "Saved" : "Save"}</span>
+                      {v.label}
                     </button>
-                  </div>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* Tips Section */}
-          <div className="rounded-xl bg-gradient-to-br from-accent/10 to-primary/10 border border-accent/20 p-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              <h4 className="font-semibold text-foreground">Pro Tips for Choosing</h4>
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-foreground">Style</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {STYLES.map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => setStyle(s.key)}
+                      className={`rounded-xl border px-3 py-2 text-left transition-all ${
+                        style === s.key
+                          ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/25"
+                          : "border-border/60 bg-background hover:border-violet-400/60 text-foreground"
+                      }`}
+                    >
+                      <p className="text-sm font-semibold">{s.label}</p>
+                      <p className={`text-xs ${style === s.key ? "opacity-90" : "opacity-70"}`}>{s.description}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGenerate}
+                disabled={keywordTags.length === 0 && !keywords.trim()}
+                className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl shadow-lg shadow-violet-500/25 px-6 py-3 font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Sparkles className="h-4 w-4" />
+                Generate Usernames
+              </button>
             </div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Shorter usernames (6-16 chars) are more memorable</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Easy to spell and pronounce</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Reflect your niche or personal brand</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Avoid excessive numbers or special characters</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Check availability across multiple platforms</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-bold">{"→"}</span>
-                <span>Heart your favorites to save them!</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
+          </ToolPanel>
 
-      {/* CTA Footer */}
-      <div className="rounded-2xl border border-gradient-to-r from-primary/40 to-blue-500/40 bg-gradient-to-br from-primary/5 to-blue-500/5 p-6 sm:p-8 text-center space-y-3 animate-fadeInUp" style={{ animationDelay: "0.3s" }}>
-        <h3 className="text-xl font-bold bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
-          Want advanced channel branding?
-        </h3>
-        <p className="text-muted-foreground text-base">
-          Try our AI-powered Deep Chat for complete channel optimization strategy and personalized insights
-        </p>
-        <button className="mx-auto mt-2 px-6 py-2 rounded-lg bg-gradient-to-r from-primary to-blue-500 text-white font-semibold hover:shadow-lg hover:shadow-primary/30 transition-all active:scale-95">
-          Explore Deep Chat {"→"}
-        </button>
+          {favorites.length > 0 && (
+            <ToolPanel
+              title={`Favorites (${favorites.length})`}
+              icon={<Heart className="h-5 w-5" />}
+              size="compact"
+              toolbar={
+                <button
+                  type="button"
+                  onClick={clearAllFavorites}
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-muted-foreground hover:text-red-500 transition-colors"
+                >
+                  <Trash2 className="w-3 h-3" /> Clear
+                </button>
+              }
+            >
+              <div className="space-y-2">
+                {favorites.map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between rounded-xl border border-border/60 bg-background px-3 py-2">
+                    <span className="font-mono text-sm font-semibold text-foreground truncate">@{item.name}</span>
+                    <CopyButton value={`@${item.name}`} label="" size="icon" />
+                  </div>
+                ))}
+              </div>
+            </ToolPanel>
+          )}
+        </div>
+
+        <div className="lg:col-span-3">
+          <ToolPanel
+            title="Generated Usernames"
+            description={usernamesData.length > 0 ? `${usernamesData.length} options` : "Hit Generate to begin"}
+            icon={<Sparkles className="h-5 w-5" />}
+            toolbar={
+              usernamesData.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleGenerateMore}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/60 hover:border-violet-400/60 text-xs font-semibold text-foreground transition-colors"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> 12 More
+                </button>
+              ) : undefined
+            }
+          >
+            {usernamesData.length === 0 ? (
+              <EmptyState
+                icon={<Sparkles className="h-5 w-5" />}
+                title="Ready to find your username?"
+                description="Add keywords on the left and click Generate."
+              />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {sortedUsernames.map((item, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl p-4 border border-border/60 bg-background/80 backdrop-blur shadow-sm hover:shadow-md hover:border-violet-400/40 transition-all"
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <p className="text-base font-semibold font-mono text-foreground truncate">@{item.name}</p>
+                      <span className="text-xs rounded-full bg-violet-50 dark:bg-violet-950/30 text-violet-700 px-2 py-0.5 border border-violet-200/50">
+                        {item.name.length} chars
+                      </span>
+                    </div>
+                    <p className="text-sm mb-3">{renderStars(item.score)}</p>
+                    <div className="flex gap-1.5 mb-3">
+                      {PLATFORMS.map((platform) => (
+                        <a
+                          key={platform.name}
+                          href={platform.url(item.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2 py-0.5 rounded-md bg-muted/40 hover:bg-violet-100 dark:hover:bg-violet-950/40 text-[11px] font-medium text-muted-foreground hover:text-violet-700 transition-colors"
+                          title={`Check on ${platform.name}`}
+                        >
+                          {platform.name}
+                        </a>
+                      ))}
+                    </div>
+                    <div className="flex gap-2 pt-3 border-t border-border/40">
+                      <CopyButton value={`@${item.name}`} label="Copy" className="flex-1" />
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(i)}
+                        className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                          item.isFavorite
+                            ? "bg-violet-600 text-white border-violet-600"
+                            : "border-border/60 bg-background hover:border-violet-400/60 text-foreground"
+                        }`}
+                      >
+                        <Heart className="h-3.5 w-3.5" fill={item.isFavorite ? "currentColor" : "none"} />
+                        {item.isFavorite ? "Saved" : "Save"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </ToolPanel>
+        </div>
       </div>
     </div>
   );
 };
+
 
 export default UsernameGenerator;

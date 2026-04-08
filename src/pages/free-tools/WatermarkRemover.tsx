@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Download, RotateCcw, Undo2, Redo2 } from 'lucide-react';
-import FreeToolHero from '@/components/FreeToolHero';
+import { Download, RotateCcw, Undo2, Redo2, Eraser, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { ToolUploadCard, ToolPanel, BeforeAfter, SuccessConfetti, EmptyState } from '@/components/free-tools';
 
 interface Rectangle {
   x: number;
@@ -34,6 +34,16 @@ const WatermarkRemover = () => {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [showPreview, setShowPreview] = useState(false);
+  const [originalSrc, setOriginalSrc] = useState<string | null>(null);
+  const [confettiTrigger, setConfettiTrigger] = useState(false);
+  const hasFiredConfetti = useRef(false);
+
+  useEffect(() => {
+    if (processedImageData && !hasFiredConfetti.current) {
+      hasFiredConfetti.current = true;
+      setConfettiTrigger((v) => !v);
+    }
+  }, [processedImageData]);
 
   // Initialize canvas when image changes
   useEffect(() => {
@@ -56,6 +66,8 @@ const WatermarkRemover = () => {
         setRect(null);
         setBrushPath(null);
         setProcessedImageData(null);
+        setOriginalSrc(e.target?.result as string);
+        hasFiredConfetti.current = false;
       };
       img.src = e.target?.result as string;
     };
@@ -461,36 +473,26 @@ const WatermarkRemover = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <FreeToolHero toolId="watermark-remover" />
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div className="space-y-6">
+      <SuccessConfetti trigger={confettiTrigger} />
+      <ToolUploadCard
+        mediaType="image"
+        accept={{ 'image/*': [] }}
+        hint="PNG, JPG, WebP · Brushes and rectangles supported"
+        title="Drop your image here"
+        subtitle="or click to browse · paste from clipboard"
+        onFiles={(files) => files[0] && handleImageUpload(files[0])}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
+        className="hidden"
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Left Panel */}
         <div className="lg:col-span-1 space-y-4">
-          {/* Upload Section */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-3">Upload Image</h3>
-            <div
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className="rounded-xl border-2 border-dashed border-border/60 p-6 text-center hover:border-primary/40 transition cursor-pointer"
-            >
-              <div className="text-muted-foreground mb-2 text-sm">
-                <svg className="w-6 h-6 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </div>
-              <p className="text-sm font-medium text-foreground">Drag and drop or click</p>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
-              className="hidden"
-            />
-          </div>
-
           {/* Mode Selection */}
           {image && (
             <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5">
@@ -568,9 +570,9 @@ const WatermarkRemover = () => {
                 <button
                   onClick={handleRemoveWatermark}
                   disabled={!rect && !brushPath}
-                  className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Remove Watermark
+                  <Sparkles className="w-4 h-4" /> Remove Watermark
                 </button>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -622,23 +624,32 @@ const WatermarkRemover = () => {
               </div>
             ) : processedImageData ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border/60 overflow-hidden">
-                  <img src={processedImageData} alt="Processed" className="w-full h-auto" />
-                </div>
+                {originalSrc ? (
+                  <BeforeAfter
+                    beforeSrc={originalSrc}
+                    afterSrc={processedImageData}
+                    beforeLabel="Original"
+                    afterLabel="Cleaned"
+                  />
+                ) : (
+                  <div className="rounded-2xl border border-border/60 overflow-hidden">
+                    <img src={processedImageData} alt="Processed" className="w-full h-auto" />
+                  </div>
+                )}
 
                 <button
                   onClick={handleDownload}
-                  className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 transition"
+                  className="w-full h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/25 transition-all"
                 >
                   <Download className="w-4 h-4" />
-                  Download Cleaned Image
+                  Download cleaned image
                 </button>
 
                 <button
                   onClick={handleReset}
-                  className="w-full rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition px-4 py-2.5"
+                  className="w-full rounded-xl border border-border/60 bg-background hover:bg-muted text-sm font-medium text-foreground transition-colors px-4 py-2.5"
                 >
-                  Continue Editing
+                  Continue editing
                 </button>
               </div>
             ) : (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Check, Search, Zap, TrendingUp, Target } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 interface HashtagEntry {
   tag: string;
@@ -651,17 +652,7 @@ const HashtagGenerator = () => {
       `}</style>
 
       <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header Section */}
-        <div className="animate-fade-in-up mb-8">
-          <div className="text-center space-y-3">
-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
-              Hashtag Generator
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-              Generate optimal hashtag mixes to maximize your content reach on social media
-            </p>
-          </div>
-        </div>
+        <FreeToolHero toolId="hashtag-generator" />
 
         {/* Keyword Input + Niche Selector */}
         <div className="animate-fade-in-up stagger-1 rounded-2xl border border-border/40 bg-card/60 backdrop-blur-sm p-6 sm:p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">

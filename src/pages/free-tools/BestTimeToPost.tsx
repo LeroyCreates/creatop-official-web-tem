@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 <style>{`
   @keyframes fadeInUp {
@@ -365,6 +366,7 @@ const BestTimeToPost = () => {
         }
       `}</style>
 
+      <FreeToolHero toolId="best-time-to-post" />
       {/* Controls */}
       <div className="grid gap-6 md:grid-cols-2 animate-fadeInUp">
         {/* Niche Selector - Horizontal Scroll */}

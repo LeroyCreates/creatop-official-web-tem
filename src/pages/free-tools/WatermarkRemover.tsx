@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Download, RotateCcw, Undo2, Redo2 } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface Rectangle {
   x: number;
@@ -461,6 +462,7 @@ const WatermarkRemover = () => {
 
   return (
     <div className="space-y-4">
+      <FreeToolHero toolId="watermark-remover" />
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         {/* Left Panel */}
         <div className="lg:col-span-1 space-y-4">

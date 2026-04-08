@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Upload, Download, Copy, Check } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface TextLayer {
   id: string;
@@ -371,6 +372,7 @@ const ThumbnailMaker = () => {
 
   return (
     <div className="space-y-4">
+      <FreeToolHero toolId="thumbnail-maker" />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left Control Panel */}
         <div className="space-y-4">

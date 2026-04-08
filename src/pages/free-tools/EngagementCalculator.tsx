@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Info } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 const EngagementCalculator = () => {
   // Input states
@@ -241,6 +242,7 @@ const EngagementCalculator = () => {
         .revenue-card:nth-child(3) { border-left-color: #3b82f6; }
       `}</style>
 
+      <FreeToolHero toolId="engagement-calculator" />
       {/* Input Card with Mode Toggle - Premium Design */}
       <div className="rounded-2xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-6 sm:p-8 shadow-sm hover:shadow-md hover:border-border/60 transition-all duration-300 animate-fade-in-up stagger-1">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">

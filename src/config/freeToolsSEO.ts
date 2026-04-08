@@ -848,4 +848,118 @@ export const SLUG_TO_COMPONENT: Record<string, string> = {
   "script-timer": "ScriptTimer",
   "utm-builder": "UtmBuilder",
   "banned-words-checker": "BannedWordsBasicChecker",
+  "video-download": "VideoDownload",
+  "audio-extract": "AudioExtract",
+};
+
+// --- Video Download + Audio Extract SEO (appended) ---
+FREE_TOOLS_SEO["video-download"] = {
+  slug: "video-download",
+  title: "Free TikTok Video Downloader — No Watermark, HD MP4 | Creatop",
+  description:
+    "Download TikTok videos without watermark in HD MP4. Paste the share link and save up to 5 videos free per day — no signup, no app, works on any device.",
+  keywords: [
+    "tiktok video downloader",
+    "tiktok downloader no watermark",
+    "download tiktok video hd",
+    "free tiktok video download",
+    "save tiktok video mp4",
+    "tiktok download online",
+  ],
+  h1: "Free TikTok Video Downloader",
+  intro:
+    "Save any TikTok video without the watermark in full HD MP4. Paste the share link and download instantly — up to 5 free videos per day, no signup or app required. Works on desktop, iPhone, and Android. Perfect for creators saving references, brands archiving UGC, and marketers collecting competitive examples.",
+  howToSteps: [
+    { name: "Copy the TikTok link", text: "Open the TikTok video, tap Share, then Copy Link." },
+    { name: "Paste into the downloader", text: "Paste the share URL into the input box above." },
+    { name: "Click Download Video", text: "The tool fetches the watermark-free MP4 and starts the download automatically." },
+    { name: "Save to your device", text: "The HD MP4 saves straight to your device — ready to edit or archive." },
+  ],
+  tips: [
+    { title: "5 free downloads per day", text: "Every account gets 5 no-watermark downloads per day. The counter resets at midnight your local time." },
+    { title: "HD quality by default", text: "We pull the highest-quality source available — usually 1080p MP4 — so you can re-edit or repurpose." },
+    { title: "Public videos only", text: "Private or region-locked videos cannot be fetched. Make sure the link is publicly accessible." },
+  ],
+  faqs: [
+    {
+      question: "Is downloading TikTok videos without watermark legal?",
+      answer:
+        "Downloading for personal use, reference, or fair-use review is generally fine. Always credit the original creator and do not re-upload copyrighted content as your own.",
+    },
+    {
+      question: "How many videos can I download for free?",
+      answer:
+        "You can download up to 5 TikTok videos per day for free. The daily limit resets at midnight local time — no signup required.",
+    },
+    {
+      question: "Does it work on iPhone and Android?",
+      answer:
+        "Yes. The downloader runs in any modern browser on desktop, iPhone, and Android. No app install needed.",
+    },
+  ],
+  relatedTools: ["watermark-remover", "video-to-gif", "background-remover"],
+  ctaText: "Need unlimited downloads plus AI analysis? Upgrade to Creatop Pro",
+  ctaLink: "/tools/video-analyzer",
+};
+
+FREE_TOOLS_SEO["audio-extract"] = {
+  slug: "audio-extract",
+  title: "Free TikTok Audio Extractor — Extract MP3/WAV from Any Video | Creatop",
+  description:
+    "Extract audio from any TikTok video as a high-quality WAV file. Unlimited, free, no signup. Paste the link and grab the soundtrack, voiceover, or trending audio in seconds.",
+  keywords: [
+    "tiktok audio extractor",
+    "extract audio from tiktok",
+    "tiktok to mp3",
+    "tiktok sound download",
+    "tiktok audio download free",
+    "convert tiktok to wav",
+  ],
+  h1: "Free TikTok Audio Extractor",
+  intro:
+    "Pull the audio out of any TikTok video and save it as a high-quality WAV file — unlimited and always free. Great for grabbing trending sounds, saving a voiceover for reference, or building a sound library for your next edit. Paste the share link and the file downloads directly to your device. No signup, no credits, no watermark.",
+  howToSteps: [
+    { name: "Copy the TikTok link", text: "Open the TikTok video, tap Share, then Copy Link." },
+    { name: "Paste into the extractor", text: "Paste the share URL into the input box above." },
+    { name: "Click Extract Audio", text: "The tool fetches the video, strips the audio track, and saves it as WAV." },
+    { name: "Save the WAV file", text: "The audio file downloads directly — ready to import into your editor." },
+  ],
+  tips: [
+    { title: "Unlimited extractions", text: "Unlike the video downloader, audio extraction has no daily cap — use it as much as you need." },
+    { title: "WAV preserves quality", text: "We export as WAV (not MP3) so you keep the original fidelity for editing." },
+    { title: "Credit trending sounds", text: "If you're reusing a trending sound, credit the original creator and check TikTok's sound licensing." },
+  ],
+  faqs: [
+    {
+      question: "Is extracting TikTok audio free?",
+      answer:
+        "Yes. Audio extraction is 100% free and unlimited — no signup, no credits, no daily cap. You can extract as many clips as you need.",
+    },
+    {
+      question: "What format does the extracted audio use?",
+      answer:
+        "The tool exports as WAV, which preserves the original audio quality and is widely supported by editing tools like Premiere, Final Cut, and DaVinci Resolve.",
+    },
+    {
+      question: "Can I extract audio from any TikTok video?",
+      answer:
+        "Any publicly accessible TikTok video works. Private or region-locked videos cannot be processed. Always respect copyright when reusing extracted audio.",
+    },
+  ],
+  relatedTools: ["video-download", "script-timer", "character-counter"],
+  ctaText: "Need AI-powered script generation from any video? Try Creatop's Video Analyzer",
+  ctaLink: "/tools/video-analyzer",
+};
+
+import { FREE_TOOLS_SEO_ZH } from "./freeToolsSEO.zh";
+
+const FREE_TOOLS_SEO_I18N: Record<string, Record<string, FreeToolSEOConfig>> = {
+  "zh-CN": FREE_TOOLS_SEO_ZH,
+};
+
+export const getFreeToolSEO = (slug: string, lang?: string): FreeToolSEOConfig | undefined => {
+  if (lang && FREE_TOOLS_SEO_I18N[lang]?.[slug]) {
+    return FREE_TOOLS_SEO_I18N[lang][slug];
+  }
+  return FREE_TOOLS_SEO[slug];
 };

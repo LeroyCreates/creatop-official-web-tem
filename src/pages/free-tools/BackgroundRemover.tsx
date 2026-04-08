@@ -10,6 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import { removeBackground } from '@imgly/background-removal';
+import FreeToolHero from '@/components/FreeToolHero';
 
 type ProcessingState = 'idle' | 'loading-model' | 'processing' | 'done' | 'error';
 
@@ -339,21 +340,7 @@ const BackgroundRemover = () => {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-8 space-y-6">
-      {/* Header */}
-      <div className="text-center space-y-2 animate-fadeInUp">
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg blur opacity-75"></div>
-            <div className="relative bg-card rounded-lg p-2">
-              <Sparkles className="w-6 h-6 text-primary" />
-            </div>
-          </div>
-        </div>
-        <h1 className="text-4xl font-bold gradient-text">Background Remover</h1>
-        <p className="text-base text-muted-foreground">
-          AI-powered one-click background removal with transparency and color replacement
-        </p>
-      </div>
+      <FreeToolHero toolId="background-remover" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Sidebar */}

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
 import imageCompression from 'browser-image-compression';
 import { Download, X, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface CompressedImage {
   file: File;
@@ -745,6 +746,7 @@ const ImageCompressor = () => {
       `}</style>
 
       <div className="space-y-4">
+        <FreeToolHero toolId="image-compressor" />
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Left Control Panel */}
           <div className="lg:col-span-1 space-y-4 animate-slideInLeft">

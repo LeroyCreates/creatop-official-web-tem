@@ -2,7 +2,7 @@ import { LocalizedLink } from "@/components/LocalizedLink";
 import { SEOHead } from "@/components/SEOHead";
 import { ArrowRight, Sparkles, ChevronDown, Lightbulb } from "lucide-react";
 import { useState } from "react";
-import { FREE_TOOLS_SEO, TOOL_RELATED_ARTICLES, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
+import { FREE_TOOLS_SEO, TOOL_RELATED_ARTICLES, getFreeToolSEO, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -32,8 +32,8 @@ const FAQItem = ({ faq, isOpen, onToggle }: { faq: FreeToolFAQ; isOpen: boolean;
 
 /* ─── Main Layout Component ─── */
 export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
-  const { t } = useLanguage();
-  const config = FREE_TOOLS_SEO[toolSlug];
+  const { t, language } = useLanguage();
+  const config = getFreeToolSEO(toolSlug, language) ?? FREE_TOOLS_SEO[toolSlug];
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
 
   if (!config) {
@@ -180,20 +180,14 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
           <div className="pointer-events-none absolute -top-16 right-0 h-72 w-[480px] rounded-full bg-violet-400/[0.13] blur-3xl" />
           <div className="pointer-events-none absolute -bottom-8 -left-16 h-48 w-64 rounded-full bg-purple-400/[0.09] blur-3xl" />
 
-          <div className="relative max-w-5xl mx-auto px-4 pt-5 pb-5">
-            {/* Badge */}
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-600">
-              <Sparkles className="h-3 w-3" />
-              Free Tool
-            </span>
-
+          <div className="relative w-full max-w-5xl mx-auto px-4 py-3 sm:py-4">
             {/* H1 — visible to users and search engines */}
-            <h1 className="mt-2 text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2.25rem]">
+            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-[2rem] lg:text-[2.25rem]">
               {config.h1}
             </h1>
 
             {/* Intro — crawlable description */}
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-sm sm:text-[14px] leading-relaxed text-muted-foreground">
               {config.intro}
             </p>
           </div>
@@ -302,14 +296,14 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
               <Sparkles className="h-5 w-5 text-white" />
             </div>
             <p className="text-lg font-bold text-foreground mb-2">{config.ctaText}</p>
-            <p className="text-sm text-muted-foreground mb-6">Join thousands of TikTok creators scaling with AI.</p>
+            <p className="text-sm text-muted-foreground mb-6">{t.freeToolLayout.ctaSubtitle}</p>
             <LocalizedLink
               to={config.ctaLink}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-violet-700 px-7 py-3 font-semibold text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all hover:-translate-y-0.5"
             >
               {t.freeToolLayout.tryFree} <ArrowRight className="h-4 w-4" />
             </LocalizedLink>
-            <p className="mt-3 text-xs text-muted-foreground">Free plan · No credit card required</p>
+            <p className="mt-3 text-xs text-muted-foreground">{t.freeToolLayout.ctaFootnote}</p>
           </div>
         </section>
 

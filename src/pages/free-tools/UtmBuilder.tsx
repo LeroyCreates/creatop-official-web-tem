@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Copy, RotateCcw, History, Check, X, QrCode, ExternalLink, ChevronDown, Download, Trash2 } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface HistoryEntry {
   url: string;
@@ -352,6 +353,7 @@ const UtmBuilder = () => {
 
   return (
     <div className="space-y-4">
+      <FreeToolHero toolId="utm-builder" />
       {/* Tabs for Single/Bulk Mode */}
       <div className="flex gap-2 mb-4">
         <button

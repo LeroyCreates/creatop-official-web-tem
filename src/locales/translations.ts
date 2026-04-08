@@ -13,7 +13,7 @@ export const translations = {
     },
     hero: {
       title: "让爆款从这里开始",
-      subtitle: "拆解爆款内容逻辑,一键生成高转化脚本,多维检测违禁词,生产能卖货的好内容",
+      subtitle: "看透任意爆款视频的成功逻辑 — 2分钟内，为你的产品生成可直接开拍的高转化脚本。",
       cta: "免费安装插件",
       achievement: "已为卖家生成 5,000+ 条高转化带货脚本",
       imageAlt: "产品界面展示"
@@ -298,6 +298,9 @@ export const translations = {
       relatedFreeTools: "相关免费工具",
       viewAllFreeTools: "查看所有免费工具",
       tryFree: "免费试用",
+      freeToolBadge: "免费工具",
+      ctaSubtitle: "加入数千位使用 AI 扩展业务的 TikTok 创作者。",
+      ctaFootnote: "免费套餐 · 无需信用卡",
     },
     notFound: {
       title: "此页面不存在。",
@@ -638,7 +641,7 @@ export const translations = {
     },
     hero: {
       title: "Viral Content Starts Here",
-      subtitle: "Crack the viral code. Generate winning scripts. Avoid shadowbans. All in one click.",
+      subtitle: "See exactly what made any TikTok go viral — then get a shoot-ready script for your product in under 2 minutes.",
       cta: "Add to Chrome - It's Free",
       achievement: "Powering 5,000+ viral scripts — and counting.",
       imageAlt: "Creatop Chrome extension analyzing TikTok viral video with AI-powered Golden 3 Seconds hook detection"
@@ -923,6 +926,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -1419,6 +1425,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -1671,6 +1680,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -1923,6 +1935,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -2175,6 +2190,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -2427,6 +2445,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -2679,6 +2700,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -2931,6 +2955,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",
@@ -3183,6 +3210,9 @@ export const translations = {
       relatedFreeTools: "Related Free Tools",
       viewAllFreeTools: "View All Free Tools",
       tryFree: "Try Free",
+      freeToolBadge: "Free Tool",
+      ctaSubtitle: "Join thousands of TikTok creators scaling with AI.",
+      ctaFootnote: "Free plan · No credit card required",
     },
     notFound: {
       title: "This page is not in the library.",

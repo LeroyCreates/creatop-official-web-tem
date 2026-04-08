@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Clock, AlertCircle, Zap, BarChart3, TrendingUp, ChevronDown } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface SceneBreakdown {
   index: number;
@@ -219,6 +220,7 @@ const ScriptTimer = () => {
 
   return (
     <div className="space-y-6">
+      <FreeToolHero toolId="script-timer" />
       <style>{`
         @keyframes fadeInUp {
           from {

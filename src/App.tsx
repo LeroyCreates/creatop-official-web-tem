@@ -60,6 +60,8 @@ const FT_EngagementCalculator = lazy(() => import("./pages/free-tools/Engagement
 const FT_ScriptTimer = lazy(() => import("./pages/free-tools/ScriptTimer"));
 const FT_UtmBuilder = lazy(() => import("./pages/free-tools/UtmBuilder"));
 const FT_BannedWordsChecker = lazy(() => import("./pages/free-tools/BannedWordsBasicChecker"));
+const FT_VideoDownload = lazy(() => import("./pages/free-tools/VideoDownload"));
+const FT_AudioExtract = lazy(() => import("./pages/free-tools/AudioExtract"));
 const TikTokScriptGeneratorChatGPT = lazy(() => import("./pages/TikTokScriptGeneratorChatGPT"));
 
 const queryClient = new QueryClient();
@@ -116,6 +118,8 @@ const AppRoutes = () => (
     <Route path="/free-tools/script-timer" element={<FreeToolLayout toolSlug="script-timer"><FT_ScriptTimer /></FreeToolLayout>} />
     <Route path="/free-tools/utm-builder" element={<FreeToolLayout toolSlug="utm-builder"><FT_UtmBuilder /></FreeToolLayout>} />
     <Route path="/free-tools/banned-words-checker" element={<FreeToolLayout toolSlug="banned-words-checker"><FT_BannedWordsChecker /></FreeToolLayout>} />
+    <Route path="/free-tools/video-download" element={<FreeToolLayout toolSlug="video-download"><FT_VideoDownload /></FreeToolLayout>} />
+    <Route path="/free-tools/audio-extract" element={<FreeToolLayout toolSlug="audio-extract"><FT_AudioExtract /></FreeToolLayout>} />
 
     <Route path="/tools" element={<ToolsPage />} />
     <Route path="/tools/:slug" element={<ToolDetailPage />} />

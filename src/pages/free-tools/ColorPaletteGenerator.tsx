@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback } from 'react';
 import { Upload, Copy, Shuffle, Palette, Lock, Unlock, Eye, EyeOff, Zap, Check } from 'lucide-react';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface Color {
   hex: string;
@@ -592,6 +593,7 @@ const ColorPaletteGenerator = () => {
 
   return (
     <div className="space-y-6 pb-8">
+      <FreeToolHero toolId="color-palette" />
       <style>{`
         @keyframes fadeInUp {
           from {

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { Download, Play, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { encodeGif, type GifFrame } from '@/utils/gifEncoder';
+import FreeToolHero from '@/components/FreeToolHero';
 
 interface ExtractedFrame {
   dataUrl: string;
@@ -173,6 +174,7 @@ const VideoToGif = () => {
 
   return (
     <div className="space-y-4">
+      <FreeToolHero toolId="video-to-gif" />
       <style>{`
         @keyframes slideInUp {
           from {

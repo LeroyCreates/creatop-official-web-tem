@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 const BANNED_WORDS_DB = {
   violence: {
@@ -210,6 +211,7 @@ const BannedWordsBasicChecker = () => {
 
   return (
     <div className="space-y-4">
+      <FreeToolHero toolId="banned-words-basic" />
       {/* Tabs */}
         <div className="flex gap-4 border-b border-border">
           <button

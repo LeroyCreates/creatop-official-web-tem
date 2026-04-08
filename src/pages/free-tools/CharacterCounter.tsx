@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Copy, Check, TrendingUp } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 const PLATFORM_LIMITS = {
   tiktok_caption: {
@@ -206,6 +207,7 @@ const CharacterCounter = () => {
 
   return (
     <div className="space-y-6">
+      <FreeToolHero toolId="character-counter" />
       <style>{`
         @keyframes fadeInUp {
           from {

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Copy, Check, Heart, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import FreeToolHero from "@/components/FreeToolHero";
 
 interface UsernameItem {
   name: string;
@@ -424,18 +425,7 @@ const UsernameGenerator = () => {
         }
       `}</style>
 
-      {/* Header */}
-      <div className="space-y-2 animate-fadeInUp">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-6 h-6 text-primary" />
-          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary via-blue-500 to-primary bg-clip-text text-transparent">
-            Premium Username Generator
-          </h1>
-        </div>
-        <p className="text-muted-foreground text-lg">
-          Create the perfect username for your brand in seconds
-        </p>
-      </div>
+      <FreeToolHero toolId="username-generator" />
 
       {/* Input Section - Premium Card */}
       <div className="rounded-2xl border border-border/40 bg-gradient-to-b from-card to-card/80 p-6 sm:p-8 space-y-6 shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fadeInUp" style={{ animationDelay: "0.1s" }}>

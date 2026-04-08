@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FREE_TOOLS_SEO, TOOL_RELATED_ARTICLES, getFreeToolSEO, type FreeToolSEOConfig, type FreeToolFAQ } from "@/config/freeToolsSEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { FreeToolsSidebar } from "@/components/FreeToolsSidebar";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FreeToolLayoutProps {
@@ -160,7 +161,8 @@ export const FreeToolLayout = ({ toolSlug, children }: FreeToolLayoutProps) => {
         ]}
       />
 
-      <div className="min-h-screen bg-background pt-20">
+      <FreeToolsSidebar activeSlug={toolSlug} />
+      <div className="min-h-screen bg-background pt-20 lg:pl-52">
         {/* ─── Breadcrumb Navigation ─── */}
         <nav className="border-b border-border/40 bg-muted/20" aria-label="Breadcrumb">
           <div className="max-w-5xl mx-auto px-4 py-3">

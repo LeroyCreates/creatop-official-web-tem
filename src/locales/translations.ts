@@ -46,8 +46,8 @@ export const translations = {
       title: "听听他们怎么评价 Creatop",
       subtitle: "无论是品牌卖家还是个人达人，都在这里找到了增长答案",
       items: [
-        { name: "Alex", role: "跨境 3C 数码卖家", quote: "以前人工拆解一条竞品视频至少要 2 小时,团队经常憋半天写不出文案。现在用 Creatop,几分钟就能分析透爆款逻辑并仿写。脚本产出效率翻了10倍,做矩阵号再也不缺内容了。", tags: ["脚本产出快 10 倍", "运营成本降低 80%"] },
-        { name: "Sarah", role: "美区美妆带货达人", quote: "以前拍视频全凭感觉,播放量经常卡在几百,更别提带货了。Creatop 帮我找到了爆款的黄金前3秒和成交套路。我照着生成的框架拍了一条,不仅流量破了新高,单条视频佣金还超过了 $3,000!", tags: ["单条佣金 $3,000+", "流量突破瓶颈"] }
+        { name: "Alex", role: "跨境 3C 数码卖家", quote: "以前我会反复刷同一批竞品视频，看到第十遍还是搞不清楚为什么它们能爆。写出来的文案感觉死板硬邦，根本不像正常人说话。用了 Creatop 之后，直接看到爆款视频的结构逻辑，现在团队每天能出 3 条脚本，再也不对着空白页发呆了。", tags: ["脚本不再死板", "每天产出 3 条"] },
+        { name: "Sarah", role: "美区美妆带货达人", quote: "最让我头疼的就是开头。每次准备拍视频，脑子里一片空白，完全不知道怎么开口。Creatop 把爆款视频的前3秒逐帧拆开，让我第一次搞懂为什么那些钩子会让人停下来。现在拍视频前不再焦虑了，最近一条带货视频佣金超过了 $3,000！", tags: ["终于找到开场感觉", "单条佣金 $3,000+"] }
       ]
     },
     comparison: {
@@ -671,8 +671,8 @@ export const translations = {
       title: "Loved by Creators. Trusted by Sellers.",
       subtitle: "Brands and creators find growth solutions here",
       items: [
-        { name: "Alex", role: "Cross-Border Tech Seller", quote: "Manual analysis took 2+ hours per video. With Creatop, I decode viral logic in minutes. Script output increased 10x.", tags: ["10x Faster Scripts", "80% Cost Reduction"] },
-        { name: "Sarah", role: "US Beauty Influencer", quote: "Used to rely on gut feeling. Creatop revealed the golden 3 seconds. One video earned $3000+ in commissions!", tags: ["$3000+ Per Video", "Traffic Breakthrough"] }
+        { name: "Alex", role: "Cross-Border Tech Seller", quote: "I was rewatching the same competitor videos over and over, trying to figure out why they worked — and my scripts still came out forced and stiff. Creatop just shows me the structure behind what's converting. Now my team ships 3 new scripts a day without the overthinking.", tags: ["No More Stiff Scripts", "3x Daily Output"] },
+        { name: "Sarah", role: "US Beauty Influencer", quote: "Hooks were always the hardest part. I'd freeze in front of the camera because I had no idea how to start. Creatop shows exactly how the top-performing videos open and why people stay watching — I went from freezing to filming. One video hit $3,000+ in commissions.", tags: ["Finally Nailed My Hooks", "$3,000+ Per Video"] }
       ]
     },
     comparison: {

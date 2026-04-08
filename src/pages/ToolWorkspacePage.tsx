@@ -1976,6 +1976,17 @@ const ToolWorkspacePage = () => {
     analytics.toolUse(tab);
     if (tab === 'settings') { navigate(getLocalizedPath('/settings', language), { replace: true }); return; }
     if (tab === 'library') { navigate(getLocalizedPath('/library', language), { replace: true }); return; }
+    // Free tools live at /free-tools/<slug> with FreeToolLayout banner.
+    // Map tab keys whose slug differs from the key.
+    if (FREE_TOOL_KEYS.has(tab)) {
+      const FREE_TOOL_SLUG_MAP: Record<string, string> = {
+        'banned-words-basic': 'banned-words-checker',
+        'color-palette': 'color-palette-generator',
+      };
+      const freeSlug = FREE_TOOL_SLUG_MAP[tab] ?? tab;
+      navigate(getLocalizedPath(`/free-tools/${freeSlug}`, language));
+      return;
+    }
     navigate(getLocalizedPath(`/tools/${tab}/use`, language), { replace: true });
   }, [navigate, language]);
 

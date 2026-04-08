@@ -19,8 +19,8 @@ const toolItems = [
 ];
 
 const freeToolItems = [
-  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, href: "/tools/video-download/use" },
-  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, href: "/tools/audio-extract/use" },
+  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, href: "/free-tools/video-download" },
+  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, href: "/free-tools/audio-extract" },
   { label: "Engagement Calculator", description: "Calculate TikTok engagement rate with industry benchmarks", icon: TrendingUp, href: "/free-tools/engagement-calculator" },
   { label: "Banned Words Checker", description: "Quick check if words are restricted on TikTok", icon: ShieldAlert, href: "/free-tools/banned-words-checker" },
   { label: "Hashtag Generator", description: "Get optimized hashtag combos for your niche", icon: Hash, href: "/free-tools/hashtag-generator" },

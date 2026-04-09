@@ -18,7 +18,7 @@ export const FAQ = () => {
         <div ref={headerReveal.ref} className={`mx-auto max-w-4xl text-center ${headerReveal.className}`}>
           <h2 className="text-4xl font-semibold tracking-tight lg:text-5xl">{t.faq.title}</h2>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            A few of the questions buyers, creators, and operators usually ask before they install.
+            {t.faq.subtitle || "A few of the questions buyers, creators, and operators usually ask before they install."}
           </p>
         </div>
 

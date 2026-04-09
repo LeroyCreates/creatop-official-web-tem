@@ -9,8 +9,6 @@ interface ProxyResponse<T> {
 export interface GeminiPart {
   text?: string;
   inline_data?: { mime_type: string; data: string };
-  file_buffer?: { data: string; mimeType: string };
-  file_data?: { file_uri: string; mime_type: string };
 }
 
 export interface GeminiContent {
@@ -143,35 +141,81 @@ export async function proxyGeminiGenerate(
 }
 
 /**
- * Ask backend to initiate a Gemini Files API resumable upload session.
- * Returns a pre-signed uploadUrl that the browser can PUT raw bytes to
- * WITHOUT needing the GEMINI_API_KEY (the session URL carries its own credential).
- * This enables direct browser → Google uploads for large files (20MB–100MB),
- * bypassing the proxy entirely and saving egress bandwidth.
+ * Upload a video Blob/File to backend → Google Files API.
+ * Backend handles the Google API key and polls until file is ACTIVE.
+ * Returns the fileUri usable by proxyGenerateWithFile.
  */
-export async function proxyStartFileUpload(payload: {
-  mimeType: string;
-  sizeBytes: number;
-  displayName?: string;
-}): Promise<{ uploadUrl: string }> {
-  return postProxy<{ uploadUrl: string }>(
-    '/api/gemini/files/start-upload',
-    payload,
-    30_000
-  );
+export async function proxyUploadVideoFile(
+  file: Blob,
+  displayName: string,
+  mimeType: string,
+  timeoutMs = 300_000
+): Promise<{ uri: string; name: string; state: string; mimeType: string }> {
+  const path = '/api/gemini/files/upload';
+  const url = buildProxyUrl(path);
+
+  // Backend signs multipart requests with body="" (see auth.ts toBodyString)
+  const authHeaders = await createProxyAuthHeaders('POST', path, '');
+
+  const form = new FormData();
+  form.append('video', file, displayName);
+  form.append('displayName', displayName);
+  form.append('mimeType', mimeType);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: authHeaders, // do NOT set Content-Type — browser sets boundary
+      body: form,
+      signal: controller.signal,
+    });
+
+    const text = await res.text();
+    let parsed: ProxyResponse<{ uri: string; name: string; state: string; mimeType: string }>;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error(`Invalid upload response: ${text.slice(0, 200)}`);
+    }
+    if (!parsed.success || !parsed.data) {
+      throw new Error(parsed.error || `Upload failed (HTTP ${res.status})`);
+    }
+    return parsed.data;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`Upload timed out after ${Math.round(timeoutMs / 1000)}s`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
- * Ask backend to poll Gemini Files API until the uploaded file
- * transitions from PROCESSING to ACTIVE (videos need a few seconds).
+ * Ask backend to run Vertex AI generateContent with a previously uploaded
+ * Files API fileUri. Used for >20MB videos where inline_data would fail.
  */
-export async function proxyWaitFileReady(payload: {
-  name: string;
-}): Promise<{ uri: string; state: string }> {
-  return postProxy<{ uri: string; state: string }>(
-    '/api/gemini/files/wait-ready',
-    payload,
-    120_000
+export async function proxyGenerateWithFile(payload: {
+  fileUri: string;
+  mimeType: string;
+  prompt: string;
+  model?: string;
+  generationConfig?: Record<string, unknown>;
+  timeoutMs?: number;
+}): Promise<GenerateContentResponse> {
+  return postProxy<GenerateContentResponse>(
+    '/api/gemini/generate-with-file',
+    {
+      fileUri: payload.fileUri,
+      mimeType: payload.mimeType,
+      prompt: payload.prompt,
+      model: payload.model,
+      generationConfig: payload.generationConfig,
+    },
+    payload.timeoutMs
   );
 }
 

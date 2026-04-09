@@ -42,7 +42,7 @@ const featuresMeta = [
   },
 ];
 
-function FeatureBlock({ feature, index }: { feature: typeof featuresMeta[0] & { title: string; description: string }; index: number }) {
+function FeatureBlock({ feature, index, tryNowText }: { feature: typeof featuresMeta[0] & { title: string; description: string }; index: number; tryNowText: string }) {
   const Icon = feature.icon;
   const imgReveal = useScrollReveal({
     threshold: 0.15,
@@ -93,7 +93,7 @@ function FeatureBlock({ feature, index }: { feature: typeof featuresMeta[0] & { 
           to={feature.tryHref}
           className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline transition-colors group"
         >
-          Try Now
+          {tryNowText}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </LocalizedLink>
       </div>
@@ -105,11 +105,15 @@ export const Features = () => {
   const { t } = useLanguage();
   const headerReveal = useScrollReveal({ threshold: 0.2 });
 
+  const badgeTexts = t.features.badges || ["Most Popular", "Time Saver", "Risk Guard", "Team Ready"];
+  const tryNowText = t.features.tryNow || "Try Now";
+
   // Map translation items onto feature metadata; fall back to hardcoded English
   const features = featuresMeta.map((meta, i) => {
     const item = t.features.items[i];
     return {
       ...meta,
+      badge: badgeTexts[i] || meta.badge,
       title: item?.title ?? ["Deep Video Analysis", "AI Script Rewriter", "Smart Safety Check", "Creative Asset Library"][i],
       description: item?.points?.[0] ?? "",
     };
@@ -127,7 +131,7 @@ export const Features = () => {
 
         <div className="flex flex-col gap-20 sm:gap-24 max-w-5xl mx-auto">
           {features.map((feature, index) => (
-            <FeatureBlock key={index} feature={feature} index={index} />
+            <FeatureBlock key={index} feature={feature} index={index} tryNowText={tryNowText} />
           ))}
         </div>
       </div>

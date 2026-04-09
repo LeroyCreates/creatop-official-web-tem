@@ -11,45 +11,52 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { analytics } from "@/services/analyticsService";
 
-const toolItems = [
-  { label: "Video Analyzer", description: "Decode winning patterns from any TikTok video", icon: Search, slug: "video-analyzer" },
-  { label: "Script Generator", description: "Turn insights into shoot-ready scripts in seconds", icon: FileText, slug: "script-generator" },
-  { label: "Resource Library", description: "Manage your videos, scripts, and products", icon: Library, slug: "library", href: "/library" },
-  { label: "Banned Words Checker", description: "Keep your content safe from shadow bans", icon: ShieldAlert, slug: "banned-words" },
-];
+const toolIcons = [Search, FileText, Library, ShieldAlert] as const;
+const toolSlugs = ["video-analyzer", "script-generator", "library", "banned-words"] as const;
+const toolHrefs = [undefined, undefined, "/library", undefined] as const;
 
-const freeToolItems = [
-  { label: "Video Download", description: "Save TikTok videos without watermark — up to 5 per day", icon: Download, href: "/free-tools/video-download" },
-  { label: "Audio Extract", description: "Extract audio from any TikTok video — unlimited and free", icon: Volume2, href: "/free-tools/audio-extract" },
-  { label: "Engagement Calculator", description: "Calculate TikTok engagement rate with industry benchmarks", icon: TrendingUp, href: "/free-tools/engagement-calculator" },
-  { label: "Banned Words Checker", description: "Quick check if words are restricted on TikTok", icon: ShieldAlert, href: "/free-tools/banned-words-checker" },
-  { label: "Hashtag Generator", description: "Get optimized hashtag combos for your niche", icon: Hash, href: "/free-tools/hashtag-generator" },
-  { label: "Best Time to Post", description: "Find optimal TikTok posting times by niche", icon: BarChart3, href: "/free-tools/best-time-to-post" },
-  { label: "Username Generator", description: "Generate creative TikTok username ideas", icon: User, href: "/free-tools/username-generator" },
-  { label: "Character Counter", description: "Count chars for captions, bios & comments", icon: Type, href: "/free-tools/character-counter" },
-  { label: "Background Remover", description: "Remove image backgrounds for product photos", icon: Wand2, href: "/free-tools/background-remover" },
-  { label: "Watermark Remover", description: "Remove watermarks from images", icon: Eraser, href: "/free-tools/watermark-remover" },
-  { label: "Image Compressor", description: "Compress images while keeping quality", icon: Zap, href: "/free-tools/image-compressor" },
-  { label: "Video to GIF", description: "Extract frames from video clips", icon: Film, href: "/free-tools/video-to-gif" },
-  { label: "Thumbnail Maker", description: "Create eye-catching video thumbnails", icon: Image, href: "/free-tools/thumbnail-maker" },
-  { label: "Color Palette", description: "Extract & generate color palettes", icon: Palette, href: "/free-tools/color-palette-generator" },
-  { label: "UTM Builder", description: "Build trackable campaign URLs", icon: LinkIcon, href: "/free-tools/utm-builder" },
-  { label: "Script Timer", description: "Estimate video duration from scripts", icon: Timer, href: "/free-tools/script-timer" },
-];
+const freeToolMeta = [
+  { icon: Download, href: "/free-tools/video-download" },
+  { icon: Volume2, href: "/free-tools/audio-extract" },
+  { icon: TrendingUp, href: "/free-tools/engagement-calculator" },
+  { icon: ShieldAlert, href: "/free-tools/banned-words-checker" },
+  { icon: Hash, href: "/free-tools/hashtag-generator" },
+  { icon: BarChart3, href: "/free-tools/best-time-to-post" },
+  { icon: User, href: "/free-tools/username-generator" },
+  { icon: Type, href: "/free-tools/character-counter" },
+  { icon: Wand2, href: "/free-tools/background-remover" },
+  { icon: Eraser, href: "/free-tools/watermark-remover" },
+  { icon: Zap, href: "/free-tools/image-compressor" },
+  { icon: Film, href: "/free-tools/video-to-gif" },
+  { icon: Image, href: "/free-tools/thumbnail-maker" },
+  { icon: Palette, href: "/free-tools/color-palette-generator" },
+  { icon: LinkIcon, href: "/free-tools/utm-builder" },
+  { icon: Timer, href: "/free-tools/script-timer" },
+] as const;
 
-const resourceItems = [
-  { label: "Blog", description: "Industry insights & tips", icon: BookOpen, to: "/resources/blog" },
-  { label: "Guides", description: "Step-by-step how-tos", icon: Compass, to: "/resources/guides" },
-  { label: "Templates", description: "Ready-to-use script templates", icon: LayoutTemplate, to: "/resources/templates" },
-  { label: "Compare", description: "See how tools & methods stack up", icon: Search, to: "/resources/compare" },
-  { label: "Examples", description: "Real scripts & breakdowns", icon: FileText, to: "/resources/examples" },
-];
+const resourceMeta = [
+  { icon: BookOpen, to: "/resources/blog" },
+  { icon: Compass, to: "/resources/guides" },
+  { icon: LayoutTemplate, to: "/resources/templates" },
+  { icon: Search, to: "/resources/compare" },
+  { icon: FileText, to: "/resources/examples" },
+] as const;
 
 export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, user, balance, logout, setShowLoginModal } = useAuth();
   const { t } = useLanguage();
+
+  const toolItems = (t.navbar.toolItems || []).map((item: { label: string; description: string }, i: number) => ({
+    ...item, icon: toolIcons[i], slug: toolSlugs[i], ...(toolHrefs[i] ? { href: toolHrefs[i] } : {}),
+  }));
+  const freeToolItems = (t.navbar.freeToolItems || []).map((item: { label: string; description: string }, i: number) => ({
+    ...item, ...freeToolMeta[i],
+  }));
+  const resourceItems = (t.navbar.resourceItems || []).map((item: { label: string; description: string }, i: number) => ({
+    ...item, ...resourceMeta[i],
+  }));
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -145,7 +152,7 @@ export const Navbar = () => {
             </button>
             {openDropdown === "free" && (
               <div className="absolute left-0 top-full mt-2 w-[340px] animate-fade-in rounded-2xl border border-border bg-popover p-2 shadow-xl max-h-[70vh] overflow-y-auto">
-                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">TikTok Tools</p>
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">{t.navbar.tiktokTools || "TikTok Tools"}</p>
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(0, 8).map((item) => (
                     <LocalizedLink
@@ -165,7 +172,7 @@ export const Navbar = () => {
                   ))}
                 </div>
                 <div className="my-1.5 border-t border-border" />
-                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Creator Tools</p>
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">{t.navbar.creatorTools || "Creator Tools"}</p>
                 <div className="flex flex-col gap-0.5">
                   {freeToolItems.slice(8).map((item) => (
                     <LocalizedLink
@@ -190,7 +197,7 @@ export const Navbar = () => {
                   onClick={() => { setOpenDropdown(null); analytics.navLinkClick("View All Free Tools", "/free-tools", "free_tool"); }}
                   className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[12px] font-semibold text-primary transition-all hover:bg-primary/10"
                 >
-                  View All Free Tools {"→"}
+                  {t.navbar.viewAllFreeTools || "View All Free Tools →"}
                 </LocalizedLink>
               </div>
             )}
@@ -227,7 +234,7 @@ export const Navbar = () => {
                 </div>
                 <div className="mt-1 border-t border-border pt-1">
                   <LocalizedLink to="/tools" className="block rounded-lg px-3 py-2 text-center text-xs font-medium text-primary transition hover:bg-primary/5">
-                    View all tools →
+                    {t.navbar.viewAllTools || "View all tools →"}
                   </LocalizedLink>
                 </div>
               </div>
@@ -290,22 +297,22 @@ export const Navbar = () => {
                 </DropdownMenuItem>
                 {balance !== null && (
                   <DropdownMenuItem disabled className="text-sm font-medium">
-                    🪙 {balance} Credits
+                    🪙 {balance} {t.navbar.credits || "Credits"}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/library")}>
                   <FileText className="mr-2 h-4 w-4" />
-                  Library
+                  {t.navbar.library || "Library"}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/settings")}>
                   <Settings className="mr-2 h-4 w-4" />
-                  Settings
+                  {t.navbar.settings || "Settings"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  {t.navbar.logout || "Log out"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -356,7 +363,7 @@ export const Navbar = () => {
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
-                    Pro Tool
+                    {t.navbar.proTool || "Pro Tool"}
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
@@ -378,7 +385,7 @@ export const Navbar = () => {
                         </LocalizedLink>
                       ))}
                       <LocalizedLink to="/tools" onClick={() => setMobileOpen(false)} className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[12px] font-semibold text-primary transition hover:bg-primary/10 mt-0.5">
-                        View all tools →
+                        {t.navbar.viewAllTools || "View all tools →"}
                       </LocalizedLink>
                     </div>
                   </CollapsibleContent>
@@ -386,7 +393,7 @@ export const Navbar = () => {
 
                 <Collapsible>
                   <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
-                    Resources
+                    {t.navbar.resources}
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
@@ -405,7 +412,7 @@ export const Navbar = () => {
                   onClick={() => { setMobileOpen(false); handleAnchorClick("pricing"); }}
                   className="rounded-lg px-4 py-3.5 text-left text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]"
                 >
-                  Pricing
+                  {t.navbar.pricing}
                 </button>
 
                 <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
@@ -426,25 +433,25 @@ export const Navbar = () => {
                       </div>
                       {balance !== null && (
                         <div className="mx-4 rounded-lg bg-muted/50 px-3 py-2 text-sm font-medium text-foreground">
-                          🪙 {balance} Credits
+                          🪙 {balance} {t.navbar.credits || "Credits"}
                         </div>
                       )}
                       <div className="mt-2 px-2">
                         <LocalizedLink to="/settings" onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted min-h-[44px]">
                           <Settings className="h-4 w-4 text-muted-foreground" />
-                          Settings
+                          {t.navbar.settings || "Settings"}
                         </LocalizedLink>
                       </div>
                       <Button variant="outline" className="w-full rounded-full mt-2" onClick={() => { setMobileOpen(false); logout(); }}>
-                        <LogOut className="mr-2 h-4 w-4" /> Log out
+                        <LogOut className="mr-2 h-4 w-4" /> {t.navbar.logout || "Log out"}
                       </Button>
                     </>
                   ) : (
                     <>
                       <LanguageSwitcher mobile />
                       <Button className="w-full rounded-full shadow-lg shadow-primary/20 mt-1" onClick={() => { setMobileOpen(false); handleGetStarted(); }}>
-                        Get started
+                        {t.navbar.getStarted}
                       </Button>
                     </>
                   )}

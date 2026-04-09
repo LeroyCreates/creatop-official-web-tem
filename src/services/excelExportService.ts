@@ -184,7 +184,8 @@ async function captureVideoFrame(videoUrl: string, timeSeconds: number): Promise
 
 export async function exportAnalysisToExcel(
   result: VideoAnalysisResult,
-  filename?: string
+  filename?: string,
+  sceneLabels?: { sceneDescription?: string; characterActions?: string; originalDialogue?: string; translatedDialogue?: string; subtitleText?: string; productionTips?: string; keyFrame?: string }
 ): Promise<void> {
   const timestamp = new Date();
   const reportId = `R-${timestamp.getFullYear()}${String(timestamp.getMonth() + 1).padStart(2, '0')}${String(timestamp.getDate()).padStart(2, '0')}-${String(timestamp.getHours()).padStart(2, '0')}${String(timestamp.getMinutes()).padStart(2, '0')}`;
@@ -289,13 +290,13 @@ export async function exportAnalysisToExcel(
       // Dimension rows
       const dimStartRow = row;
       const dimensions: [string, string | undefined][] = [
-        ['Scene Description', scene.sceneDescription],
-        ['Character Actions', scene.characterActions],
-        ['Original Dialogue', scene.originalDialogue],
-        ['Chinese Translation', scene.chineseDialogue],
-        ['Subtitle Text', scene.subtitleText],
-        ['Production Tips', scene.productionTips],
-        ['Key Frame', scene.keyFrame],
+        [sceneLabels?.sceneDescription || 'Scene Description', scene.sceneDescription],
+        [sceneLabels?.characterActions || 'Character Actions', scene.characterActions],
+        [sceneLabels?.originalDialogue || 'Original Dialogue', scene.originalDialogue],
+        [sceneLabels?.translatedDialogue || 'Translated Dialogue', scene.translatedDialogue || scene.chineseDialogue],
+        [sceneLabels?.subtitleText || 'Subtitle Text', scene.subtitleText],
+        [sceneLabels?.productionTips || 'Production Tips', scene.productionTips],
+        [sceneLabels?.keyFrame || 'Key Frame', scene.keyFrame],
       ];
 
       for (const [label, content] of dimensions) {
@@ -312,7 +313,7 @@ export async function exportAnalysisToExcel(
         cellC.value = content;
         applyStyle(cellC, STYLES.dataValue);
 
-        const isLong = label === 'Scene Description' || label === 'Character Actions';
+        const isLong = label === (sceneLabels?.sceneDescription || 'Scene Description') || label === (sceneLabels?.characterActions || 'Character Actions');
         ws.getRow(row).height = isLong ? 50 : 25;
         row++;
       }

@@ -37,7 +37,7 @@ export const FinalCTA = () => {
         </Button>
 
         <p className="mt-4 text-sm text-white/70">
-          Prefer a browser extension?{" "}
+          {t.finalCTA.preferExtension || "Prefer a browser extension?"}{" "}
           <a
             href={CHROME_STORE_URL}
             target="_blank"
@@ -45,7 +45,7 @@ export const FinalCTA = () => {
             className="underline underline-offset-2 transition hover:text-white"
             onClick={() => analytics.ctaClick('chrome_extension', 'final_cta', 'chrome_store')}
           >
-            Get it on Chrome Web Store →
+            {t.finalCTA.chromeStore || "Get it on Chrome Web Store →"}
           </a>
         </p>
       </div>

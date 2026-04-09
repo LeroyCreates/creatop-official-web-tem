@@ -30,14 +30,9 @@ import {
   Download, Sparkles,
 } from 'lucide-react';
 import { recommendTags } from '@/services/tagRecommendationService';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type TabKey = 'videos' | 'scripts' | 'products';
-
-const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
-  { key: 'videos', label: 'Videos', icon: Video },
-  { key: 'scripts', label: 'Scripts', icon: FileText },
-  { key: 'products', label: 'Products', icon: Package },
-];
 
 const PAGE_SIZE = 12;
 
@@ -52,6 +47,14 @@ export const LibraryPage = () => {
   const { isAuthenticated, setShowLoginModal } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { t } = useLanguage();
+  const lp = (t as any).libraryPage || {} as any;
+
+  const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
+    { key: 'videos', label: lp.videos || 'Videos', icon: Video },
+    { key: 'scripts', label: lp.scripts || 'Scripts', icon: FileText },
+    { key: 'products', label: lp.products || 'Products', icon: Package },
+  ];
 
   const [activeTab, setActiveTab] = useState<TabKey>('videos');
   const [searchQuery, setSearchQuery] = useState('');

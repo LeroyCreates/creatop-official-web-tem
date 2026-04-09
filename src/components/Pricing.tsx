@@ -73,7 +73,7 @@ export const Pricing = () => {
         <div ref={headerReveal.ref} className={`mx-auto mb-16 max-w-3xl text-center ${headerReveal.className}`}>
           <h2 className="text-4xl font-semibold tracking-tight lg:text-5xl">{t.pricing.title}</h2>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            Start free — analyze 3 videos, no card required. When you're ready to turn winning content into a repeatable script system, Standard pays for itself with one strong week.
+            {t.pricing.subtitle || "Start free — analyze 3 videos, no card required. When you're ready to turn winning content into a repeatable script system, Standard pays for itself with one strong week."}
           </p>
         </div>
 

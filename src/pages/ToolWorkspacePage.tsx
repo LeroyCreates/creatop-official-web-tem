@@ -86,7 +86,7 @@ const FREE_TOOL_KEYS = new Set(FREE_TABS_STRUCT.map(t => t.key));
 
 /* ────────── Video Analyzer ────────── */
 const VideoAnalyzerPanel = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const w = t.workspace?.videoAnalyzer || {} as any;
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -208,9 +208,9 @@ const VideoAnalyzerPanel = () => {
     try {
       let data: VideoAnalysisResult;
       if (inputMode === 'file' && uploadFile) {
-        data = await analyzeVideoByFile(uploadFile, 'en-US', analysisMode, analysisConfig);
+        data = await analyzeVideoByFile(uploadFile, language, analysisMode, analysisConfig);
       } else if (inputMode === 'url' && url.trim()) {
-        data = await analyzeVideoByUrl(url.trim(), 'en-US', analysisMode, analysisConfig);
+        data = await analyzeVideoByUrl(url.trim(), language, analysisMode, analysisConfig);
       } else {
         toast({ title: w.provideVideoOrFile || 'Please provide a video URL or upload a file', variant: 'destructive' });
         setLoading(false);
@@ -244,7 +244,7 @@ const VideoAnalyzerPanel = () => {
   };
 
   const handleExportExcel = async () => {
-    if (result) await exportAnalysisToExcel(result);
+    if (result) await exportAnalysisToExcel(result, undefined, w.sceneLabels);
   };
 
   const handleOneClickScript = async () => {
@@ -641,6 +641,7 @@ const VideoAnalyzerPanel = () => {
                     sceneDescription={scene.sceneDescription}
                     characterActions={scene.characterActions}
                     originalDialogue={scene.originalDialogue}
+                    translatedDialogue={scene.translatedDialogue}
                     chineseDialogue={scene.chineseDialogue}
                     subtitleText={scene.subtitleText}
                     productionTips={scene.productionTips}
@@ -653,6 +654,7 @@ const VideoAnalyzerPanel = () => {
                     onPlay={() => playSegment(scene.startTime, scene.endTime)}
                     onCopy={() => copySceneText(scene)}
                     onRefreshUrl={result.shareUrl ? handleRefreshVideoUrl : undefined}
+                    labels={w.sceneLabels}
                   />
                 ))}
               </div>
@@ -1157,6 +1159,7 @@ const ScriptGeneratorPanel = () => {
                 visualDescription={scene.visualDescription}
                 characterActions={scene.characterActions}
                 originalDialogue={scene.originalDialogue}
+                translatedDialogue={scene.translatedDialogue}
                 chineseDialogue={scene.chineseDialogue}
                 visualDirection={scene.visualDirection}
                 productIntegration={scene.productIntegration}

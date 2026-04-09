@@ -6,6 +6,17 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Copy, Play, Pause, Lightbulb, Clapperboard, Palette, RefreshCw, VideoOff } from 'lucide-react';
 
+/** i18n labels for scene dimension headings */
+export interface SceneLabels {
+  sceneDescription?: string;
+  characterActions?: string;
+  originalDialogue?: string;
+  translatedDialogue?: string;
+  subtitleText?: string;
+  productionTips?: string;
+  keyFrame?: string;
+}
+
 interface AnalysisSceneProps {
   variant: 'analysis';
   timeRange: string;
@@ -13,6 +24,9 @@ interface AnalysisSceneProps {
   sceneDescription: string;
   characterActions?: string;
   originalDialogue?: string;
+  /** New field name — preferred */
+  translatedDialogue?: string;
+  /** @deprecated backward compat for saved results */
   chineseDialogue?: string;
   subtitleText?: string;
   productionTips?: string;
@@ -30,6 +44,8 @@ interface AnalysisSceneProps {
   sceneIndex?: number;
   /** Callback to refresh expired video URL — returns new URL */
   onRefreshUrl?: () => Promise<string>;
+  /** i18n labels for dimension headings */
+  labels?: SceneLabels;
 }
 
 interface ScriptSceneProps {
@@ -40,6 +56,7 @@ interface ScriptSceneProps {
   visualDescription: string;
   characterActions?: string;
   originalDialogue: string;
+  translatedDialogue?: string;
   chineseDialogue?: string;
   visualDirection?: string;
   productIntegration?: string;
@@ -50,6 +67,7 @@ interface ScriptSceneProps {
   startTime?: number;
   endTime?: number;
   sceneIndex?: number;
+  labels?: SceneLabels;
 }
 
 type SceneCardProps = AnalysisSceneProps | ScriptSceneProps;
@@ -254,11 +272,21 @@ function formatTimeRange(start: number, end: number): string {
 
 function AnalysisScene({
   timeRange, duration, sceneDescription, characterActions,
-  originalDialogue, chineseDialogue, subtitleText, productionTips,
+  originalDialogue, translatedDialogue, chineseDialogue, subtitleText, productionTips,
   keyFrame, onPlay, onCopy, hasVideo, videoUrl, startTime, endTime, sceneIndex,
-  onRefreshUrl,
+  onRefreshUrl, labels,
 }: AnalysisSceneProps) {
   const hasMiniPlayer = !!(videoUrl && startTime !== undefined && endTime !== undefined);
+  const resolvedTranslation = translatedDialogue || chineseDialogue;
+  const L = {
+    sceneDescription: labels?.sceneDescription || 'Scene Description',
+    characterActions: labels?.characterActions || 'Character Actions',
+    originalDialogue: labels?.originalDialogue || 'Original Dialogue',
+    translatedDialogue: labels?.translatedDialogue || 'Translated Dialogue',
+    subtitleText: labels?.subtitleText || 'Subtitle Text',
+    productionTips: labels?.productionTips || 'Production Tips',
+    keyFrame: labels?.keyFrame || 'Key Frame',
+  };
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm hover:shadow-md transition-shadow overflow-hidden">
@@ -296,14 +324,14 @@ function AnalysisScene({
         <div className="flex-1 space-y-2.5 min-w-0">
           {/* Scene Description — light blue */}
           <div className="rounded-xl bg-blue-50/50 dark:bg-blue-950/10 border border-blue-100/60 dark:border-blue-900/20 px-4 py-3">
-            <span className="text-xs font-bold text-blue-700 dark:text-blue-400 block mb-1">Scene Description</span>
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-400 block mb-1">{L.sceneDescription}</span>
             <p className="text-sm text-foreground leading-relaxed">{sceneDescription}</p>
           </div>
 
           {/* Character Actions — indigo */}
           {characterActions && (
             <div className="rounded-xl bg-indigo-50/40 dark:bg-indigo-950/10 border border-indigo-100/50 dark:border-indigo-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-400 block mb-1">Character Actions</span>
+              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-400 block mb-1">{L.characterActions}</span>
               <p className="text-sm text-foreground leading-relaxed">{characterActions}</p>
             </div>
           )}
@@ -311,23 +339,23 @@ function AnalysisScene({
           {/* Original Dialogue — sky blue */}
           {originalDialogue && (
             <div className="rounded-xl bg-sky-50/40 dark:bg-sky-950/10 border border-sky-100/50 dark:border-sky-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-sky-700 dark:text-sky-400 block mb-1">Original Dialogue</span>
+              <span className="text-xs font-bold text-sky-700 dark:text-sky-400 block mb-1">{L.originalDialogue}</span>
               <p className="text-sm text-foreground italic leading-relaxed">{originalDialogue}</p>
             </div>
           )}
 
-          {/* Chinese Translation — violet */}
-          {chineseDialogue && chineseDialogue !== originalDialogue && (
+          {/* Translated Dialogue — violet */}
+          {resolvedTranslation && resolvedTranslation !== originalDialogue && (
             <div className="rounded-xl bg-violet-50/40 dark:bg-violet-950/10 border border-violet-100/50 dark:border-violet-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-violet-700 dark:text-violet-400 block mb-1">Chinese Translation</span>
-              <p className="text-sm text-foreground leading-relaxed">{chineseDialogue}</p>
+              <span className="text-xs font-bold text-violet-700 dark:text-violet-400 block mb-1">{L.translatedDialogue}</span>
+              <p className="text-sm text-foreground leading-relaxed">{resolvedTranslation}</p>
             </div>
           )}
 
           {/* Subtitle Text — rose */}
           {subtitleText && (
             <div className="rounded-xl bg-rose-50/40 dark:bg-rose-950/10 border border-rose-100/50 dark:border-rose-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-rose-700 dark:text-rose-400 block mb-1">Subtitle Text</span>
+              <span className="text-xs font-bold text-rose-700 dark:text-rose-400 block mb-1">{L.subtitleText}</span>
               <p className="text-sm text-foreground leading-relaxed">{subtitleText}</p>
             </div>
           )}
@@ -335,7 +363,7 @@ function AnalysisScene({
           {/* Production Tips — amber */}
           {productionTips && (
             <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-100/50 dark:border-amber-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-amber-700 dark:text-amber-400 block mb-1">Production Tips</span>
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-400 block mb-1">{L.productionTips}</span>
               <p className="text-sm text-foreground/80 italic leading-relaxed">{productionTips}</p>
             </div>
           )}
@@ -343,7 +371,7 @@ function AnalysisScene({
           {/* Key Frame — emerald */}
           {keyFrame && (
             <div className="rounded-xl bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-100/50 dark:border-emerald-900/20 px-4 py-3">
-              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 block mb-1">Key Frame</span>
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 block mb-1">{L.keyFrame}</span>
               <p className="text-sm text-foreground leading-relaxed">{keyFrame}</p>
             </div>
           )}
@@ -355,9 +383,10 @@ function AnalysisScene({
 
 function ScriptScene({
   timeRange, duration, sceneType, visualDescription, characterActions,
-  originalDialogue, chineseDialogue, visualDirection, productIntegration,
+  originalDialogue, translatedDialogue, chineseDialogue, visualDirection, productIntegration,
   productionNotes, emotionalTone,
 }: ScriptSceneProps) {
+  const resolvedTranslation = translatedDialogue || chineseDialogue;
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm hover:shadow-md transition-shadow overflow-hidden">
       {/* Header */}
@@ -380,8 +409,8 @@ function ScriptScene({
         <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/20 px-4 py-3">
           <span className="text-xs font-bold text-amber-700 dark:text-amber-400 block mb-1">Dialogue</span>
           <p className="text-sm italic text-foreground">"{originalDialogue}"</p>
-          {chineseDialogue && chineseDialogue !== originalDialogue && (
-            <p className="text-xs text-muted-foreground mt-1">{chineseDialogue}</p>
+          {resolvedTranslation && resolvedTranslation !== originalDialogue && (
+            <p className="text-xs text-muted-foreground mt-1">{resolvedTranslation}</p>
           )}
         </div>
 

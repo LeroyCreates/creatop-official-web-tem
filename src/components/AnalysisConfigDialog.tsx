@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Settings } from 'lucide-react';
 import { type AnalysisConfig, DEFAULT_ANALYSIS_CONFIG } from '@/services/videoAnalyzerService';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const STORAGE_KEY = 'creatop_analysis_config';
 
@@ -20,18 +21,26 @@ interface AnalysisConfigDialogProps {
   currentConfig: AnalysisConfig;
 }
 
-const DIMENSION_LABELS: { key: keyof AnalysisConfig['dimensions']; label: string; description: string }[] = [
-  { key: 'visualDescription', label: 'Visual Description', description: 'Scene and visual content description' },
-  { key: 'characterActions', label: 'Character Actions', description: 'What characters are doing in each scene' },
-  { key: 'originalDialogue', label: 'Original Dialogue', description: 'Transcription of spoken words' },
-  { key: 'chineseTranslation', label: 'Chinese Translation', description: 'Chinese translation of dialogue' },
-  { key: 'subtitleText', label: 'Subtitle Text', description: 'On-screen text and subtitles' },
-  { key: 'productionTips', label: 'Production Tips', description: 'Tips for recreating the scene' },
-  { key: 'keyFrame', label: 'Key Frame', description: 'Key frame visual characteristics' },
+const DIMENSION_KEYS: (keyof AnalysisConfig['dimensions'])[] = [
+  'visualDescription', 'characterActions', 'originalDialogue',
+  'translatedDialogue', 'subtitleText', 'productionTips', 'keyFrame',
 ];
+
+// Fallback English labels
+const FALLBACK_LABELS: Record<string, { label: string; description: string }> = {
+  visualDescription: { label: 'Visual Description', description: 'Scene and visual content description' },
+  characterActions: { label: 'Character Actions', description: 'What characters are doing in each scene' },
+  originalDialogue: { label: 'Original Dialogue', description: 'Transcription of spoken words' },
+  translatedDialogue: { label: 'Translated Dialogue', description: 'Translate dialogue into your language' },
+  subtitleText: { label: 'Subtitle Text', description: 'On-screen text and subtitles' },
+  productionTips: { label: 'Production Tips', description: 'Tips for recreating the scene' },
+  keyFrame: { label: 'Key Frame', description: 'Key frame visual characteristics' },
+};
 
 export function AnalysisConfigDialog({ open, onClose, onSave, currentConfig }: AnalysisConfigDialogProps) {
   const [config, setConfig] = useState<AnalysisConfig>(currentConfig);
+  const { t } = useLanguage();
+  const cl = (t.workspace?.videoAnalyzer as any)?.configLabels || {} as any;
 
   useEffect(() => {
     if (open) setConfig(currentConfig);
@@ -60,15 +69,19 @@ export function AnalysisConfigDialog({ open, onClose, onSave, currentConfig }: A
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5 text-primary" />
-            Analysis Configuration
+            {cl.title || 'Analysis Configuration'}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <h4 className="text-sm font-semibold text-foreground mb-2">Analysis Dimensions</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-2">{cl.dimensions || 'Analysis Dimensions'}</h4>
             <div className="space-y-2">
-              {DIMENSION_LABELS.map(({ key, label, description }) => (
+              {DIMENSION_KEYS.map((key) => {
+                const fb = FALLBACK_LABELS[key] || { label: key, description: '' };
+                const label = cl[key] || fb.label;
+                const description = cl[`${key}Desc`] || fb.description;
+                return (
                 <label
                   key={key}
                   className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/30 transition"
@@ -83,12 +96,13 @@ export function AnalysisConfigDialog({ open, onClose, onSave, currentConfig }: A
                     <div className="text-xs text-muted-foreground">{description}</div>
                   </div>
                 </label>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-foreground mb-2">Custom Analysis Prompt (Optional)</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-2">{cl.customPrompt || 'Custom Analysis Prompt (Optional)'}</h4>
             <Textarea
               placeholder="Add custom analysis instructions..."
               value={config.customPrompt || ''}
@@ -100,10 +114,10 @@ export function AnalysisConfigDialog({ open, onClose, onSave, currentConfig }: A
         </div>
 
         <div className="flex justify-between pt-3 border-t">
-          <Button variant="ghost" size="sm" onClick={handleReset}>Reset to Default</Button>
+          <Button variant="ghost" size="sm" onClick={handleReset}>{cl.resetDefault || 'Reset to Default'}</Button>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button onClick={handleSave}>Save Config</Button>
+            <Button variant="outline" onClick={onClose}>{cl.cancel || 'Cancel'}</Button>
+            <Button onClick={handleSave}>{cl.saveConfig || 'Save Config'}</Button>
           </div>
         </div>
       </DialogContent>
@@ -111,11 +125,19 @@ export function AnalysisConfigDialog({ open, onClose, onSave, currentConfig }: A
   );
 }
 
-/** Load saved config from localStorage */
+/** Load saved config from localStorage (with backward compat for chineseTranslation) */
 export function loadSavedAnalysisConfig(): AnalysisConfig {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      // Migrate old chineseTranslation → translatedDialogue
+      if (parsed.dimensions && 'chineseTranslation' in parsed.dimensions && !('translatedDialogue' in parsed.dimensions)) {
+        parsed.dimensions.translatedDialogue = parsed.dimensions.chineseTranslation;
+        delete parsed.dimensions.chineseTranslation;
+      }
+      return parsed;
+    }
   } catch {}
   return DEFAULT_ANALYSIS_CONFIG;
 }

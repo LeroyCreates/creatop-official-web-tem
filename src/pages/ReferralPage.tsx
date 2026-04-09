@@ -22,10 +22,13 @@ import {
   Gift, Copy, Check, Users, UserCheck, Clock, Zap, ArrowRight,
   Send, Mail, Share2, Star, TrendingUp, Coins, ExternalLink
 } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function ReferralPage() {
   const { isAuthenticated, user, setShowLoginModal } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
+  const rp = (t as any).referralPage || {} as any;
 
   const [referralCode, setReferralCode] = useState<ReferralCode | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
@@ -61,24 +64,24 @@ export default function ReferralPage() {
     try {
       await navigator.clipboard.writeText(referralCode.shareUrl);
       setCopied(true);
-      toast({ title: 'Link copied!', description: 'Share it with your friends to earn points.' });
+      toast({ title: rp.linkCopied || 'Link copied!', description: rp.linkCopiedDesc || 'Share it with your friends to earn points.' });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast({ title: 'Copy failed', description: 'Please copy the link manually.', variant: 'destructive' });
+      toast({ title: rp.copyFailed || 'Copy failed', description: rp.copyFailedDesc || 'Please copy the link manually.', variant: 'destructive' });
     }
   };
 
   const handleUseFeaturedTool = async () => {
     if (!balance || balance.balance < 150) {
-      toast({ title: 'Not enough points', description: 'Invite a friend to earn more!', variant: 'destructive' });
+      toast({ title: rp.notEnoughPoints || 'Not enough points', description: rp.notEnoughPointsDesc || 'Invite a friend to earn more!', variant: 'destructive' });
       return;
     }
     try {
       await spendPoints(150);
-      toast({ title: '🎉 Featured Tool Activated!', description: 'You spent 150 points. Enjoy!' });
+      toast({ title: rp.featuredToolActivated || '🎉 Featured Tool Activated!', description: rp.featuredToolActivatedDesc || 'You spent 150 points. Enjoy!' });
       loadData();
     } catch {
-      toast({ title: 'Error', description: 'Failed to use Featured Tool.', variant: 'destructive' });
+      toast({ title: 'Error', description: rp.useFeaturedToolError || 'Failed to use Featured Tool.', variant: 'destructive' });
     }
   };
 
@@ -88,12 +91,12 @@ export default function ReferralPage() {
       <div className="min-h-screen bg-background">
         <div className="container mx-auto max-w-4xl px-4 py-20 text-center">
           <div className="text-6xl mb-6">🎁</div>
-          <h1 className="text-4xl font-bold mb-4">Invite Friends, Earn Points</h1>
+          <h1 className="text-4xl font-bold mb-4">{rp.title || "Invite Friends, Earn Points"}</h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-md mx-auto">
-            Share Creatop with friends. You both get rewarded — they get more!
+            {rp.subtitle || "Share Creatop with friends. You both get rewarded — they get more!"}
           </p>
           <Button size="lg" onClick={() => setShowLoginModal(true)} className="px-8">
-            Sign in to Get Your Invite Link
+            {rp.signInToGet || "Sign in to Get Your Invite Link"}
           </Button>
         </div>
       </div>
@@ -103,7 +106,7 @@ export default function ReferralPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{rp.loading || "Loading..."}</p>
       </div>
     );
   }
@@ -117,14 +120,14 @@ export default function ReferralPage() {
 
         {/* ===== HERO ===== */}
         <div className="rounded-2xl bg-gradient-to-br from-primary to-primary/80 p-8 text-primary-foreground">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">Invite Friends, Earn Points 🎁</h1>
-          <p className="opacity-90 mb-6">Share Creatop with friends. You both get rewarded — they get more!</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">{rp.title || "Invite Friends, Earn Points"} 🎁</h1>
+          <p className="opacity-90 mb-6">{rp.subtitle || "Share Creatop with friends. You both get rewarded — they get more!"}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { num: balance?.balance ?? 0, label: 'Points Balance', icon: Coins },
-              { num: d?.totalInvited ?? 0, label: 'Friends Invited', icon: Users },
-              { num: d?.totalActivated ?? 0, label: 'Activated', icon: UserCheck },
-              { num: balance?.featuredToolUses ?? 0, label: 'Tool Uses', icon: Zap },
+              { num: balance?.balance ?? 0, label: rp.pointsBalance || 'Points Balance', icon: Coins },
+              { num: d?.totalInvited ?? 0, label: rp.friendsInvited || 'Friends Invited', icon: Users },
+              { num: d?.totalActivated ?? 0, label: rp.activated || 'Activated', icon: UserCheck },
+              { num: balance?.featuredToolUses ?? 0, label: rp.toolUses || 'Tool Uses', icon: Zap },
             ].map((s, i) => (
               <div key={i} className="text-center">
                 <s.icon className="w-5 h-5 mx-auto mb-1 opacity-80" />
@@ -138,11 +141,11 @@ export default function ReferralPage() {
         {/* ===== SHARE SECTION ===== */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Share2 className="w-5 h-5" /> Share Your Invite Link</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Share2 className="w-5 h-5" /> {rp.shareTitle || "Share Your Invite Link"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Your friend gets <strong className="text-primary">300 points + 1 free Featured Tool</strong>!
+              {rp.friendGets || <>Your friend gets <strong className="text-primary">300 points + 1 free Featured Tool</strong>!</>}
             </p>
             <div className="flex gap-2">
               <input
@@ -151,7 +154,7 @@ export default function ReferralPage() {
                 className="flex-1 rounded-lg border bg-muted px-4 py-2.5 text-sm font-mono select-all"
               />
               <Button onClick={handleCopy} variant={copied ? 'default' : 'outline'} className="gap-2 shrink-0">
-                {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Link</>}
+                {copied ? <><Check className="w-4 h-4" /> {rp.copied || "Copied!"}</> : <><Copy className="w-4 h-4" /> {rp.copyLink || "Copy Link"}</>}
               </Button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -179,15 +182,15 @@ export default function ReferralPage() {
         {/* ===== HOW IT WORKS ===== */}
         <Card>
           <CardHeader>
-            <CardTitle>How It Works</CardTitle>
+            <CardTitle>{rp.howItWorks || "How It Works"}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { icon: '📤', title: 'You Share', desc: 'Send your invite link', reward: '' },
-                { icon: '✅', title: 'Friend Registers', desc: 'via Google login', reward: 'You +100 · Friend +300' },
-                { icon: '⚡', title: 'Friend Uses AI Tool', desc: 'First tool activation', reward: 'You +150 · Friend: Free Tool!' },
-                { icon: '🎯', title: 'Use Featured Tool', desc: '150 pts = 1 use', reward: 'Auto-deducted' },
+                { icon: '📤', title: rp.step1Title || 'You Share', desc: rp.step1Desc || 'Send your invite link', reward: '' },
+                { icon: '✅', title: rp.step2Title || 'Friend Registers', desc: rp.step2Desc || 'via Google login', reward: rp.step2Reward || 'You +100 · Friend +300' },
+                { icon: '⚡', title: rp.step3Title || 'Friend Uses AI Tool', desc: rp.step3Desc || 'First tool activation', reward: rp.step3Reward || 'You +150 · Friend: Free Tool!' },
+                { icon: '🎯', title: rp.step4Title || 'Use Featured Tool', desc: rp.step4Desc || '150 pts = 1 use', reward: rp.step4Reward || 'Auto-deducted' },
               ].map((step, i) => (
                 <div key={i} className="flex flex-col items-center text-center p-4 rounded-xl bg-muted/50">
                   <span className="text-3xl mb-2">{step.icon}</span>
@@ -207,15 +210,15 @@ export default function ReferralPage() {
           {/* Points Card */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Coins className="w-5 h-5" /> My Points</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Coins className="w-5 h-5" /> {rp.myPoints || "My Points"}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <span className="text-5xl font-extrabold text-primary">{balance?.balance ?? 0}</span>
-                <span className="text-muted-foreground ml-2">points</span>
+                <span className="text-muted-foreground ml-2">{rp.points || "points"}</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Available for <strong className="text-green-600">{balance?.featuredToolUses ?? 0} Featured Tool use{(balance?.featuredToolUses ?? 0) !== 1 ? 's' : ''}</strong> (150 pts each)
+                {rp.availableFor || "Available for"} <strong className="text-green-600">{balance?.featuredToolUses ?? 0} {(balance?.featuredToolUses ?? 0) !== 1 ? (rp.featuredToolUses || "Featured Tool uses") : (rp.featuredToolUse || "Featured Tool use")}</strong> {rp.ptsEach || "(150 pts each)"}
               </p>
               <Button
                 className="w-full"
@@ -224,13 +227,13 @@ export default function ReferralPage() {
                 onClick={handleUseFeaturedTool}
               >
                 {balance && balance.balance >= 150
-                  ? <><Zap className="w-4 h-4 mr-2" /> Use Featured Tool (150 pts)</>
-                  : <><Gift className="w-4 h-4 mr-2" /> Invite a friend to earn points!</>
+                  ? <><Zap className="w-4 h-4 mr-2" /> {rp.useFeaturedTool || "Use Featured Tool (150 pts)"}</>
+                  : <><Gift className="w-4 h-4 mr-2" /> {rp.inviteToEarn || "Invite a friend to earn points!"}</>
                 }
               </Button>
               <div className="flex justify-between text-xs text-muted-foreground pt-2 border-t">
-                <span>Total Earned: <strong className="text-green-600">{balance?.totalEarned ?? 0}</strong></span>
-                <span>Total Spent: <strong className="text-destructive">{balance?.totalSpent ?? 0}</strong></span>
+                <span>{rp.totalEarned || "Total Earned"}: <strong className="text-green-600">{balance?.totalEarned ?? 0}</strong></span>
+                <span>{rp.totalSpent || "Total Spent"}: <strong className="text-destructive">{balance?.totalSpent ?? 0}</strong></span>
               </div>
             </CardContent>
           </Card>
@@ -238,14 +241,14 @@ export default function ReferralPage() {
           {/* Stats Card */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><TrendingUp className="w-5 h-5" /> Invite Stats</CardTitle>
+              <CardTitle className="flex items-center gap-2"><TrendingUp className="w-5 h-5" /> {rp.inviteStats || "Invite Stats"}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { num: d?.totalInvited ?? 0, label: 'Invited', color: 'text-primary' },
-                  { num: d?.totalActivated ?? 0, label: 'Activated', color: 'text-green-600' },
-                  { num: d?.totalPending ?? 0, label: 'Pending', color: 'text-amber-500' },
+                  { num: d?.totalInvited ?? 0, label: rp.invited || 'Invited', color: 'text-primary' },
+                  { num: d?.totalActivated ?? 0, label: rp.activated || 'Activated', color: 'text-green-600' },
+                  { num: d?.totalPending ?? 0, label: rp.pending || 'Pending', color: 'text-amber-500' },
                 ].map((s, i) => (
                   <div key={i} className="rounded-xl bg-muted/50 p-4 text-center">
                     <div className={`text-2xl font-extrabold ${s.color}`}>{s.num}</div>
@@ -254,10 +257,10 @@ export default function ReferralPage() {
                 ))}
               </div>
               <div className="rounded-xl bg-primary/5 p-4 text-sm text-primary">
-                <strong>💡 Tip:</strong> Each activated friend earns you 250 points — enough for 1 Featured Tool use + change!
+                <strong>💡 {rp.tip || "Each activated friend earns you 250 points — enough for 1 Featured Tool use + change!"}</strong>
               </div>
               <div className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
-                <strong>Total points from invites:</strong> {d?.totalPointsEarned ?? 0} pts
+                <strong>{rp.totalPointsFromInvites || "Total points from invites"}:</strong> {d?.totalPointsEarned ?? 0} pts
               </div>
             </CardContent>
           </Card>
@@ -266,23 +269,23 @@ export default function ReferralPage() {
         {/* ===== REFERRAL LIST ===== */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" /> Invited Friends</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" /> {rp.invitedFriends || "Invited Friends"}</CardTitle>
           </CardHeader>
           <CardContent>
             {(!dashboard?.referrals || dashboard.referrals.length === 0) ? (
               <div className="text-center py-12 text-muted-foreground">
                 <Users className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p>No invites yet. Share your link to get started!</p>
+                <p>{rp.noInvitesYet || "No invites yet. Share your link to get started!"}</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-muted-foreground">
-                      <th className="text-left py-3 px-2 font-medium">Friend</th>
-                      <th className="text-left py-3 px-2 font-medium">Status</th>
-                      <th className="text-left py-3 px-2 font-medium">Points Earned</th>
-                      <th className="text-left py-3 px-2 font-medium">Joined</th>
+                      <th className="text-left py-3 px-2 font-medium">{rp.friend || "Friend"}</th>
+                      <th className="text-left py-3 px-2 font-medium">{rp.status || "Status"}</th>
+                      <th className="text-left py-3 px-2 font-medium">{rp.pointsEarned || "Points Earned"}</th>
+                      <th className="text-left py-3 px-2 font-medium">{rp.joined || "Joined"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -299,7 +302,7 @@ export default function ReferralPage() {
                               : 'bg-amber-100 text-amber-700'
                           }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${r.status === 'ACTIVATED' ? 'bg-green-500' : 'bg-amber-500'}`} />
-                            {r.status === 'ACTIVATED' ? 'Activated' : 'Registered'}
+                            {r.status === 'ACTIVATED' ? (rp.activated || 'Activated') : (rp.registered || 'Registered')}
                           </span>
                         </td>
                         <td className="py-3 px-2 font-semibold text-green-600">+{r.pointsEarned} pts</td>
@@ -316,13 +319,13 @@ export default function ReferralPage() {
         {/* ===== TRANSACTION HISTORY ===== */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Star className="w-5 h-5" /> Points History</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Star className="w-5 h-5" /> {rp.pointsHistory || "Points History"}</CardTitle>
           </CardHeader>
           <CardContent>
             {transactions.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <Coins className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p>No transactions yet.</p>
+                <p>{rp.noTransactions || "No transactions yet."}</p>
               </div>
             ) : (
               <div className="space-y-1">

@@ -49,13 +49,13 @@ export const Footer = () => {
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-foreground/60">{t.footer.freeToolsTitle}</h3>
             <ul className="mt-5 space-y-3 text-sm text-secondary-foreground/80">
-              <li><LocalizedLink to="/free-tools/background-remover" className="transition hover:text-white">Background Remover</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/image-compressor" className="transition hover:text-white">Image Compressor</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/hashtag-generator" className="transition hover:text-white">Hashtag Generator</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/engagement-calculator" className="transition hover:text-white">Engagement Calculator</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/banned-words-checker" className="transition hover:text-white">Banned Words Checker</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/best-time-to-post" className="transition hover:text-white">Best Time to Post</LocalizedLink></li>
-              <li><LocalizedLink to="/free-tools/video-to-gif" className="transition hover:text-white">Video to GIF</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/background-remover" className="transition hover:text-white">{t.footer.backgroundRemover || "Background Remover"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/image-compressor" className="transition hover:text-white">{t.footer.imageCompressor || "Image Compressor"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/hashtag-generator" className="transition hover:text-white">{t.footer.hashtagGenerator || "Hashtag Generator"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/engagement-calculator" className="transition hover:text-white">{t.footer.engagementCalculator || "Engagement Calculator"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/banned-words-checker" className="transition hover:text-white">{t.footer.bannedWordsChecker || "Banned Words Checker"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/best-time-to-post" className="transition hover:text-white">{t.footer.bestTimeToPost || "Best Time to Post"}</LocalizedLink></li>
+              <li><LocalizedLink to="/free-tools/video-to-gif" className="transition hover:text-white">{t.footer.videoToGif || "Video to GIF"}</LocalizedLink></li>
             </ul>
           </div>
 

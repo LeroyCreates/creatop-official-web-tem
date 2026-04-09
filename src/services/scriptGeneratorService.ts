@@ -80,6 +80,7 @@ export interface ScriptGenerationResult {
       characterActions: string;
       originalDialogue: string;
       chineseDialogue: string;
+      translatedDialogue?: string;
       subtitleText: string;
       productionNotes: string;
       visualDirection: string;
@@ -615,8 +616,8 @@ export function formatScriptAsText(result: ScriptGenerationResult): string {
     lines.push(`Visuals: ${scene.visualDescription}`);
     lines.push(`Actions: ${scene.characterActions}`);
     lines.push(`Dialogue: "${scene.originalDialogue}"`);
-    if (scene.chineseDialogue && scene.chineseDialogue !== scene.originalDialogue) {
-      lines.push(`Translation: ${scene.chineseDialogue}`);
+    if ((scene.translatedDialogue || scene.chineseDialogue) && (scene.translatedDialogue || scene.chineseDialogue) !== scene.originalDialogue) {
+      lines.push(`Translation: ${scene.translatedDialogue || scene.chineseDialogue}`);
     }
     lines.push(`Direction: ${scene.visualDirection}`);
     lines.push(`Product: ${scene.productIntegration}`);

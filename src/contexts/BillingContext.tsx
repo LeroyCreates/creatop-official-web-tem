@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { billingService, type BalanceInfo } from '@/services/billingService';
+import { billingService, isDevBillingBypass, type BalanceInfo } from '@/services/billingService';
 import { type CreditEvent, CREDITS_MAP, CREDIT_EVENT_LABELS } from '@/config/credits';
 import { useAuth } from './AuthContext';
 import { InsufficientCreditsDialog } from '@/components/InsufficientCreditsDialog';
@@ -59,6 +59,9 @@ export const BillingProvider = ({ children }: { children: ReactNode }) => {
   }, [isAuthenticated, refreshBalance]);
 
   const ensureCredits = useCallback((event: CreditEvent): boolean => {
+    // Whitelisted test accounts on localhost bypass the credit pre-check entirely.
+    if (isDevBillingBypass()) return true;
+
     const cost = CREDITS_MAP[event];
     const total = balanceInfo?.totalBalance ?? 0;
 

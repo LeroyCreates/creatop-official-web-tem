@@ -7,11 +7,12 @@
 import {
   proxyGeminiGenerate,
   proxyTikHubVideo,
-  proxyStartFileUpload,
-  proxyWaitFileReady,
+  proxyUploadVideoFile,
+  proxyGenerateWithFile,
   extractGeminiText,
   cleanJsonResponse,
   type GenerateContentRequest,
+  type GenerateContentResponse,
   type GeminiPart,
 } from './aiProxyClient';
 import { billingService, isDevBillingBypass } from '@/services/billingService';
@@ -27,7 +28,7 @@ export interface AnalysisConfig {
     visualDescription: boolean;
     characterActions: boolean;
     originalDialogue: boolean;
-    chineseTranslation: boolean;
+    translatedDialogue: boolean;
     subtitleText: boolean;
     productionTips: boolean;
     keyFrame: boolean;
@@ -40,7 +41,7 @@ export const DEFAULT_ANALYSIS_CONFIG: AnalysisConfig = {
     visualDescription: true,
     characterActions: true,
     originalDialogue: true,
-    chineseTranslation: true,
+    translatedDialogue: true,
     subtitleText: true,
     productionTips: true,
     keyFrame: true,
@@ -72,7 +73,9 @@ export interface VideoAnalysisResult {
     sceneDescription: string;
     characterActions: string;
     originalDialogue?: string;
+    /** @deprecated Kept for backward compat with saved results */
     chineseDialogue?: string;
+    translatedDialogue?: string;
     subtitleText?: string;
     productionTips?: string;
     keyFrame?: string;
@@ -99,12 +102,14 @@ export interface VideoAnalysisResult {
 }
 
 const LANGUAGE_MAP: Record<string, string> = {
-  'zh-CN': '中文', 'en-US': 'English', 'id-ID': 'Bahasa Indonesia',
-  'fr-FR': 'Français', 'ja-JP': '日本語', 'es-ES': 'Español',
-  'de-DE': 'Deutsch', 'pt-BR': 'Português', 'ru-RU': 'Русский', 'ar-SA': 'العربية',
+  'zh-CN': '中文', 'en': 'English', 'en-US': 'English', 'id': 'Bahasa Indonesia', 'id-ID': 'Bahasa Indonesia',
+  'fr': 'Français', 'fr-FR': 'Français', 'ja': '日本語', 'ja-JP': '日本語',
+  'es': 'Español', 'es-ES': 'Español', 'de': 'Deutsch', 'de-DE': 'Deutsch',
+  'pt': 'Português', 'pt-BR': 'Português', 'ru': 'Русский', 'ru-RU': 'Русский',
+  'ar': 'العربية', 'ar-SA': 'العربية',
 };
 
-function buildSceneFields(config: AnalysisConfig, isChinese: boolean): string {
+function buildSceneFields(config: AnalysisConfig, isChinese: boolean, targetLanguage: string): string {
   const fields: string[] = [
     `"timeRange": "0:00-0:03"`,
     `"startTime": 0`,
@@ -121,8 +126,8 @@ function buildSceneFields(config: AnalysisConfig, isChinese: boolean): string {
   if (config.dimensions.originalDialogue) {
     fields.push(`"originalDialogue": "${isChinese ? '原文台词（如适用）' : 'Original dialogue (if applicable)'}"`);
   }
-  if (config.dimensions.chineseTranslation) {
-    fields.push(`"chineseDialogue": "${isChinese ? '对上述台词逐句翻译；严禁省略' : 'Translate the dialogue sentence by sentence; no omissions allowed'}"`);
+  if (config.dimensions.translatedDialogue) {
+    fields.push(`"translatedDialogue": "${isChinese ? `将上述台词逐句翻译为${targetLanguage}；严禁省略` : `Translate the dialogue sentence by sentence into ${targetLanguage}; no omissions allowed`}"`);
   }
   if (config.dimensions.subtitleText) {
     fields.push(`"subtitleText": "${isChinese ? '字幕文字' : 'Subtitle text'}"`);
@@ -194,7 +199,7 @@ function createAnalysisPrompt(
     "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份150-200字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 150-200 word in-depth insight report.'}"
   }`;
 
-  const sceneFieldsTemplate = buildSceneFields(config, isChinese);
+  const sceneFieldsTemplate = buildSceneFields(config, isChinese, targetLanguage);
 
   const basePrompt = languageInstruction + customPromptSection + overviewTemplate + `
   "sceneBreakdown": [
@@ -288,95 +293,35 @@ async function fetchVideoBlob(
   }
 }
 
-/**
- * Upload a blob directly to Gemini Files API using a backend-issued
- * resumable upload session URL. Raw bytes go browser → Google CDN,
- * bypassing our proxy entirely (zero egress bandwidth on our side).
- */
-async function uploadBlobToGeminiFiles(
+/** ≤20MB → inline_data; >20MB → upload to Files API then generate-with-file */
+const FILE_API_THRESHOLD = 20 * 1024 * 1024;
+
+/** Run analysis using a previously uploaded Files API fileUri (single-prompt contract). */
+async function runAnalysisWithUploadedFile(
   blob: Blob,
   mimeType: string,
-  displayName: string
-): Promise<{ fileUri: string }> {
-  console.log('[VideoAnalyzer] Initiating Files API resumable upload:', displayName, (blob.size / 1024 / 1024).toFixed(1), 'MB');
+  displayName: string,
+  systemText: string,
+  userText: string,
+  generationConfig: Record<string, unknown>,
+  model: string,
+  timeoutMs: number
+): Promise<GenerateContentResponse> {
+  console.log('[VideoAnalyzer] Uploading to backend Files API:', displayName, (blob.size / 1024 / 1024).toFixed(1), 'MB');
+  const uploaded = await proxyUploadVideoFile(blob, displayName, mimeType);
+  console.log('[VideoAnalyzer] Upload complete, fileUri:', uploaded.uri, 'state:', uploaded.state);
 
-  // Step 1: backend creates the upload session (holds the API key server-side)
-  const { uploadUrl } = await proxyStartFileUpload({
-    mimeType,
-    sizeBytes: blob.size,
-    displayName,
+  // generate-with-file takes a single `prompt` string — collapse system + user text.
+  const collapsedPrompt = `${systemText}\n\n${userText}`;
+
+  return proxyGenerateWithFile({
+    fileUri: uploaded.uri,
+    mimeType: uploaded.mimeType || mimeType,
+    prompt: collapsedPrompt,
+    model,
+    generationConfig,
+    timeoutMs,
   });
-  console.log('[VideoAnalyzer] Got upload session URL from backend');
-
-  // Step 2: PUT raw binary directly to Google (session URL carries its own credential, no API key needed)
-  const uploadRes = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Length': String(blob.size),
-      'X-Goog-Upload-Offset': '0',
-      'X-Goog-Upload-Command': 'upload, finalize',
-    },
-    body: blob,
-  });
-  if (!uploadRes.ok) {
-    const errText = await uploadRes.text().catch(() => '');
-    throw new Error(`Direct upload to Google failed: HTTP ${uploadRes.status} ${errText.slice(0, 200)}`);
-  }
-  const uploadData = await uploadRes.json();
-  const fileName = uploadData?.file?.name;
-  let fileUri = uploadData?.file?.uri;
-  const state = uploadData?.file?.state;
-  if (!fileName || !fileUri) {
-    throw new Error('Files API upload response missing name/uri');
-  }
-  console.log('[VideoAnalyzer] Uploaded:', fileName, 'state:', state);
-
-  // Step 3: if still PROCESSING, let backend poll until ACTIVE
-  if (state !== 'ACTIVE') {
-    const ready = await proxyWaitFileReady({ name: fileName });
-    if (ready.uri) fileUri = ready.uri;
-    console.log('[VideoAnalyzer] File is now', ready.state);
-  }
-
-  return { fileUri };
-}
-
-/**
- * Build the GeminiPart for a video blob using the optimal transport strategy.
- *
- * ≤20MB → inline_data (fast, direct embedding)
- * >20MB → try direct Files API upload (zero backend bandwidth, recommended)
- *         on failure → fall back to file_buffer (backend uploads for us)
- *
- * The fallback lets this code ship before the new backend endpoints are
- * deployed — it auto-upgrades to the optimized path once
- * /api/gemini/files/start-upload becomes available.
- */
-const FILE_API_THRESHOLD = 20 * 1024 * 1024; // 20MB
-
-async function buildVideoPart(
-  blob: Blob,
-  mimeType: string,
-  displayName: string
-): Promise<GeminiPart> {
-  const sizeBytes = blob.size;
-
-  if (sizeBytes <= FILE_API_THRESHOLD) {
-    console.log('[VideoAnalyzer] Using inline_data (≤20MB):', (sizeBytes / 1024 / 1024).toFixed(1), 'MB');
-    const base64 = await blobToBase64(blob);
-    return { inline_data: { mime_type: mimeType, data: base64 } };
-  }
-
-  // >20MB: prefer direct upload to Files API
-  try {
-    const { fileUri } = await uploadBlobToGeminiFiles(blob, mimeType, displayName);
-    console.log('[VideoAnalyzer] Using file_data (direct Files API):', fileUri);
-    return { file_data: { file_uri: fileUri, mime_type: mimeType } };
-  } catch (err) {
-    console.warn('[VideoAnalyzer] Direct Files API upload failed, falling back to file_buffer:', err);
-    const base64 = await blobToBase64(blob);
-    return { file_buffer: { data: base64, mimeType } };
-  }
 }
 
 /**
@@ -449,51 +394,57 @@ export async function analyzeVideoByUrl(
     if (metaParts.length > 0) metaSummary += `\nVideo metadata: ${metaParts.join(', ')}.`;
   }
 
-  // Build request parts — include video binary when available
-  // ≤20MB: inline_data; >20MB: file_data (direct Files API) with file_buffer fallback
-  const requestParts: GeminiPart[] = [];
-  if (videoData) {
-    const videoPart = await buildVideoPart(videoData.blob, videoData.mimeType, 'tiktok-video.mp4');
-    requestParts.push(videoPart);
-  }
-  requestParts.push({ text: metaSummary });
-  requestParts.push({ text: prompt });
+  const systemText = videoData
+    ? (mode === 'deep'
+      ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. You are analyzing the actual video file provided. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see and hear in the video.'
+      : 'You are an elite TikTok video analyst. You are analyzing the actual video file provided. Output extremely precise, professional, and structured JSON analysis based on the visual and audio content of the video.')
+    : (mode === 'deep'
+      ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
+      : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.');
 
-  const request: GenerateContentRequest = {
-    contents: [
-      {
-        role: 'user',
-        parts: requestParts,
-      },
-    ],
-    systemInstruction: {
-      parts: [
-        {
-          text: videoData
-            ? (mode === 'deep'
-              ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. You are analyzing the actual video file provided. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see and hear in the video.'
-              : 'You are an elite TikTok video analyst. You are analyzing the actual video file provided. Output extremely precise, professional, and structured JSON analysis based on the visual and audio content of the video.')
-            : (mode === 'deep'
-              ? 'You are an elite TikTok video analyst and content strategist with expertise in communication theory, consumer psychology, and platform algorithms. Provide extremely detailed, professional, and structured deep analysis in JSON format.'
-              : 'You are an elite TikTok video analyst. Output extremely precise, professional, and structured JSON analysis.'),
-        },
-      ],
-    },
-    generationConfig: {
-      temperature: mode === 'deep' ? 0.5 : 0.4,
-      topK: 40,
-      topP: 0.9,
-      maxOutputTokens: mode === 'deep' ? 32768 : 16384,
-      responseMimeType: 'application/json',
-    },
+  const generationConfig = {
+    temperature: mode === 'deep' ? 0.5 : 0.4,
+    topK: 40,
+    topP: 0.9,
+    maxOutputTokens: mode === 'deep' ? 32768 : 16384,
+    responseMimeType: 'application/json',
   };
+  const model = 'gemini-3-flash-preview';
+  const timeoutMs = mode === 'deep' ? 300_000 : 180_000;
 
-  console.log('[VideoAnalyzer] Calling AI for', mode, 'analysis...', videoData ? '(with video)' : '(text-only fallback)');
-  const response = await proxyGeminiGenerate({
-    model: 'gemini-3-flash-preview',
-    request,
-    timeoutMs: mode === 'deep' ? 300_000 : 180_000,
-  });
+  // Branch: >20MB videos must use upload + generate-with-file (Vertex AI + Files API).
+  // ≤20MB (or no video) stays on inline_data + /generate.
+  let response: GenerateContentResponse;
+  if (videoData && videoData.sizeBytes > FILE_API_THRESHOLD) {
+    console.log('[VideoAnalyzer] Large video (>20MB), using Files API upload path');
+    response = await runAnalysisWithUploadedFile(
+      videoData.blob,
+      videoData.mimeType,
+      'tiktok-video.mp4',
+      systemText,
+      `${metaSummary}\n\n${prompt}`,
+      generationConfig,
+      model,
+      timeoutMs
+    );
+  } else {
+    const requestParts: GeminiPart[] = [];
+    if (videoData) {
+      const base64 = await blobToBase64(videoData.blob);
+      requestParts.push({ inline_data: { mime_type: videoData.mimeType, data: base64 } });
+    }
+    requestParts.push({ text: metaSummary });
+    requestParts.push({ text: prompt });
+
+    const request: GenerateContentRequest = {
+      contents: [{ role: 'user', parts: requestParts }],
+      systemInstruction: { parts: [{ text: systemText }] },
+      generationConfig,
+    };
+
+    console.log('[VideoAnalyzer] Calling AI for', mode, 'analysis...', videoData ? '(inline video)' : '(text-only fallback)');
+    response = await proxyGeminiGenerate({ model, request, timeoutMs });
+  }
 
   const rawText = extractGeminiText(response);
   const jsonText = cleanJsonResponse(rawText);
@@ -600,38 +551,50 @@ export async function analyzeVideoByFile(
 
   const prompt = createAnalysisPrompt(videoDuration > 0 ? videoDuration : undefined, locale, mode, config);
 
-  // File extends Blob, so we can pass it directly to buildVideoPart
-  const videoPart = await buildVideoPart(file, file.type, file.name);
-  const parts: GeminiPart[] = [
-    videoPart,
-    { text: `Uploaded video file: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB, ${file.type})${videoDuration > 0 ? `, Duration: ${videoDuration}s` : ''}` },
-    { text: prompt },
-  ];
+  const systemText = mode === 'deep'
+    ? 'You are an elite TikTok video analyst and content strategist. You are analyzing a directly uploaded video file. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see in the video.'
+    : 'You are an elite TikTok video analyst. You are analyzing a directly uploaded video file. Output extremely precise, professional, and structured JSON analysis based on the visual content.';
 
-  const request: GenerateContentRequest = {
-    contents: [{ role: 'user', parts }],
-    systemInstruction: {
-      parts: [{
-        text: mode === 'deep'
-          ? 'You are an elite TikTok video analyst and content strategist. You are analyzing a directly uploaded video file. Provide extremely detailed, professional, and structured deep analysis in JSON format based on what you see in the video.'
-          : 'You are an elite TikTok video analyst. You are analyzing a directly uploaded video file. Output extremely precise, professional, and structured JSON analysis based on the visual content.',
-      }],
-    },
-    generationConfig: {
-      temperature: mode === 'deep' ? 0.5 : 0.4,
-      topK: 40,
-      topP: 0.9,
-      maxOutputTokens: mode === 'deep' ? 32768 : 16384,
-      responseMimeType: 'application/json',
-    },
+  const metaLine = `Uploaded video file: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB, ${file.type})${videoDuration > 0 ? `, Duration: ${videoDuration}s` : ''}`;
+
+  const generationConfig = {
+    temperature: mode === 'deep' ? 0.5 : 0.4,
+    topK: 40,
+    topP: 0.9,
+    maxOutputTokens: mode === 'deep' ? 32768 : 16384,
+    responseMimeType: 'application/json',
   };
+  const model = 'gemini-3-flash-preview';
+  const timeoutMs = mode === 'deep' ? 300_000 : 180_000;
 
-  console.log('[VideoAnalyzer] Calling AI for file-based', mode, 'analysis...');
-  const response = await proxyGeminiGenerate({
-    model: 'gemini-3-flash-preview',
-    request,
-    timeoutMs: mode === 'deep' ? 300_000 : 180_000,
-  });
+  let response: GenerateContentResponse;
+  if (file.size > FILE_API_THRESHOLD) {
+    console.log('[VideoAnalyzer] Large file (>20MB), using Files API upload path');
+    response = await runAnalysisWithUploadedFile(
+      file,
+      file.type,
+      file.name,
+      systemText,
+      `${metaLine}\n\n${prompt}`,
+      generationConfig,
+      model,
+      timeoutMs
+    );
+  } else {
+    const base64 = await blobToBase64(file);
+    const parts: GeminiPart[] = [
+      { inline_data: { mime_type: file.type, data: base64 } },
+      { text: metaLine },
+      { text: prompt },
+    ];
+    const request: GenerateContentRequest = {
+      contents: [{ role: 'user', parts }],
+      systemInstruction: { parts: [{ text: systemText }] },
+      generationConfig,
+    };
+    console.log('[VideoAnalyzer] Calling AI for file-based', mode, 'inline analysis...');
+    response = await proxyGeminiGenerate({ model, request, timeoutMs });
+  }
 
   const rawText = extractGeminiText(response);
   const jsonText = cleanJsonResponse(rawText);

@@ -75,15 +75,33 @@ export interface EnsureCreditsResult {
 }
 
 // ─── Dev Billing Bypass ───
-// Toggle via browser console:  localStorage.setItem('CREATOP_DEV_SKIP_BILLING', '1')
-// Turn off:                    localStorage.removeItem('CREATOP_DEV_SKIP_BILLING')
+// Bypass credit charging ONLY when:
+//   - running on localhost (test environment), AND
+//   - logged in with a whitelisted internal test account email.
+// Any other environment (including production) always charges credits normally.
+const BILLING_BYPASS_EMAILS = new Set<string>([
+  'leroyoverstep@gmail.com',
+]);
+
+function getLoggedInEmail(): string | null {
+  try {
+    const raw = localStorage.getItem('creatopAuth');
+    if (!raw) return null;
+    const auth = JSON.parse(raw);
+    const email = typeof auth?.userEmail === 'string' ? auth.userEmail.trim().toLowerCase() : '';
+    return email || null;
+  } catch {
+    return null;
+  }
+}
+
 export function isDevBillingBypass(): boolean {
   try {
-    return (
-      typeof window !== 'undefined' &&
-      window.location.hostname === 'localhost' &&
-      localStorage.getItem('CREATOP_DEV_SKIP_BILLING') === '1'
-    );
+    if (typeof window === 'undefined') return false;
+    if (window.location.hostname !== 'localhost') return false;
+
+    const email = getLoggedInEmail();
+    return !!email && BILLING_BYPASS_EMAILS.has(email);
   } catch {
     return false;
   }

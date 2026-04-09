@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { getLocalizedPath } from '@/utils/i18n';
 import {
   extractTokenFromHash,
   fetchGoogleUserInfo,
@@ -10,6 +12,7 @@ import {
 const AuthCallback = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { language } = useLanguage();
   const processed = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +45,7 @@ const AuthCallback = () => {
             : (backendUser.expiredAt as number | null),
         });
 
-        navigate('/', { replace: true });
+        navigate(getLocalizedPath('/', language), { replace: true });
       } catch (err) {
         console.error('[AuthCallback] Error:', err);
         setError(err instanceof Error ? err.message : 'Login failed');
@@ -50,7 +53,7 @@ const AuthCallback = () => {
     };
 
     handle();
-  }, [login, navigate]);
+  }, [login, navigate, language]);
 
   if (error) {
     return (
@@ -58,7 +61,7 @@ const AuthCallback = () => {
         <p className="text-lg font-medium text-destructive">Login failed</p>
         <p className="text-sm text-muted-foreground">{error}</p>
         <button
-          onClick={() => navigate('/', { replace: true })}
+          onClick={() => navigate(getLocalizedPath('/', language), { replace: true })}
           className="text-sm text-primary underline"
         >
           Back to home

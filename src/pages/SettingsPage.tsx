@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBilling } from "@/contexts/BillingContext";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
+import { getLocalizedPath } from "@/utils/i18n";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -749,7 +750,7 @@ const SettingsPage = () => {
                 </button>
 
                 <button
-                  onClick={() => navigate('/privacy')}
+                  onClick={() => navigate(getLocalizedPath('/privacy', language))}
                   className="flex items-center justify-between w-full py-3.5 group"
                 >
                   <div className="text-left">

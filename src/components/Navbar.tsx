@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Menu, ChevronDown, Search, FileText, ShieldAlert, BookOpen, Compass, LayoutTemplate, LogOut, Settings, Library, Download, Volume2, TrendingUp, Hash, Clock, User, Type, Wand2, Eraser, Zap, Film, Image, Palette, Link as LinkIcon, Timer, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedPath } from "@/utils/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { analytics } from "@/services/analyticsService";
 
@@ -46,7 +47,7 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, user, balance, logout, setShowLoginModal } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const toolItems = (t.navbar.toolItems || []).map((item: { label: string; description: string }, i: number) => ({
     ...item, icon: toolIcons[i], slug: toolSlugs[i], ...(toolHrefs[i] ? { href: toolHrefs[i] } : {}),
@@ -83,8 +84,9 @@ export const Navbar = () => {
   };
 
   const handleAnchorClick = (id: string) => {
-    if (location.pathname !== "/") {
-      navigate(`/#${id}`);
+    const homePath = getLocalizedPath("/", language);
+    if (location.pathname !== "/" && location.pathname !== homePath) {
+      navigate(getLocalizedPath(`/#${id}`, language));
       setTimeout(() => scrollToSection(id), 120);
       return;
     }
@@ -116,7 +118,7 @@ export const Navbar = () => {
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      navigate("/tools");
+      navigate(getLocalizedPath("/tools", language));
     } else {
       setShowLoginModal(true);
     }
@@ -301,11 +303,11 @@ export const Navbar = () => {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate("/library")}>
+                <DropdownMenuItem onClick={() => navigate(getLocalizedPath("/library", language))}>
                   <FileText className="mr-2 h-4 w-4" />
                   {t.navbar.library || "Library"}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/settings")}>
+                <DropdownMenuItem onClick={() => navigate(getLocalizedPath("/settings", language))}>
                   <Settings className="mr-2 h-4 w-4" />
                   {t.navbar.settings || "Settings"}
                 </DropdownMenuItem>

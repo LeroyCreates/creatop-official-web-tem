@@ -106,22 +106,34 @@ const VideoAnalyzerPanel = () => {
 
   const [searchParams] = useSearchParams();
   const historyVideoId = searchParams.get('videoId');
+  const historyAnalysisId = searchParams.get('analysisId');
 
-  // Load historical analysis from library when videoId is present
+  // Load historical analysis from library when analysisId or videoId is present
   useEffect(() => {
-    if (!historyVideoId || result) return;
+    if ((!historyVideoId && !historyAnalysisId) || result) return;
     (async () => {
       try {
         setLoading(true);
-        // Step 1: Find analysis records for this videoId
-        const analysisList = await resourceLibraryService.getVideoAnalysisList({ videoId: historyVideoId, pageSize: 1 });
-        const latestAnalysis = analysisList?.records?.[0];
-        if (!latestAnalysis?.id) {
-          console.warn('[VideoAnalyzer] No analysis found for videoId:', historyVideoId);
-          return;
+        let targetAnalysisId: number | string | undefined;
+
+        // Prefer direct analysisId lookup (passed from Library with-analysis data)
+        if (historyAnalysisId) {
+          targetAnalysisId = historyAnalysisId;
+        } else if (historyVideoId) {
+          // Fallback: search analysis records by videoId
+          const analysisList = await resourceLibraryService.getVideoAnalysisList({ videoId: historyVideoId, pageSize: 1 });
+          const latestAnalysis = analysisList?.records?.[0];
+          if (!latestAnalysis?.id) {
+            console.warn('[VideoAnalyzer] No analysis found for videoId:', historyVideoId);
+            return;
+          }
+          targetAnalysisId = latestAnalysis.id;
         }
-        // Step 2: Get full analysis detail using analysisId
-        const detail = await resourceLibraryService.getVideoAnalysisDetail(latestAnalysis.id);
+
+        if (!targetAnalysisId) return;
+
+        // Get full analysis detail
+        const detail = await resourceLibraryService.getVideoAnalysisDetail(Number(targetAnalysisId));
         if (detail) {
           const mapped: VideoAnalysisResult = {
             videoOverview: {
@@ -159,7 +171,7 @@ const VideoAnalyzerPanel = () => {
         setLoading(false);
       }
     })();
-  }, [historyVideoId]);
+  }, [historyVideoId, historyAnalysisId]);
 
   /** Refresh expired TikTok CDN URL via TikHub (uses 24h server cache — free) */
   const handleRefreshVideoUrl = useCallback(async (): Promise<string> => {
@@ -1913,13 +1925,15 @@ const BannedWordsPanel = () => {
 /* ────────── Redirect placeholders ────────── */
 const SettingsPlaceholder = () => {
   const navigate = useNavigate();
-  useEffect(() => { navigate('/settings', { replace: true }); }, [navigate]);
+  const { language } = useLanguage();
+  useEffect(() => { navigate(getLocalizedPath('/settings', language), { replace: true }); }, [navigate, language]);
   return null;
 };
 
 const LibraryPlaceholder = () => {
   const navigate = useNavigate();
-  useEffect(() => { navigate('/library', { replace: true }); }, [navigate]);
+  const { language } = useLanguage();
+  useEffect(() => { navigate(getLocalizedPath('/library', language), { replace: true }); }, [navigate, language]);
   return null;
 };
 

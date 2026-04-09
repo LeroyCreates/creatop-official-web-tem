@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { recommendTags } from '@/services/tagRecommendationService';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { getLocalizedPath } from '@/utils/i18n';
 
 type TabKey = 'videos' | 'scripts' | 'products';
 
@@ -47,7 +48,7 @@ export const LibraryPage = () => {
   const { isAuthenticated, setShowLoginModal } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const lp = (t as any).libraryPage || {} as any;
 
   const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
@@ -87,7 +88,7 @@ export const LibraryPage = () => {
 
       if (activeTab === 'videos') {
         if (searchQuery) params.videoTitle = searchQuery;
-        const res = await resourceLibraryService.getVideos(params);
+        const res = await resourceLibraryService.getVideosWithAnalysis(params);
         setVideos(res.records); setTotalCount(res.total);
       } else if (activeTab === 'scripts') {
         if (searchQuery) params.scriptTitle = searchQuery;
@@ -274,7 +275,11 @@ export const LibraryPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeTab === 'videos' && videos.map(v => (
               <VideoCard key={v.id} video={v} tags={getResourceTags(v.id)} selected={selectedIds.has(v.id)} onSelect={() => toggleSelect(v.id)}
-                onView={() => navigate(`/tools/video-analyzer/use?videoId=${v.id}`)}
+                onView={() => {
+                  const aid = (v as any).analysisId;
+                  const params = aid ? `analysisId=${aid}&videoId=${v.id}` : `videoId=${v.id}`;
+                  navigate(getLocalizedPath(`/tools/video-analyzer/use?${params}`, language));
+                }}
                 onDownload={() => { resourceLibraryService.downloadVideo(v.id).catch(() => toast({ title: 'Download failed', variant: 'destructive' })); }}
                 onAiTag={async () => {
                   try {
@@ -312,14 +317,31 @@ export const LibraryPage = () => {
 // ─── Card Components ───
 
 function VideoCard({ video, tags, selected, onSelect, onView, onDownload, onAiTag }: {
-  video: VideoResource; tags: TagInfo[]; selected: boolean; onSelect: () => void;
+  video: VideoResource & { analysisId?: number | string }; tags: TagInfo[]; selected: boolean; onSelect: () => void;
   onView?: () => void; onDownload?: () => void; onAiTag?: () => void;
 }) {
+  // Use backend thumbnail proxy as primary source (CDN URLs expire), fall back to stored URL
+  const proxyThumbUrl = resourceLibraryService.getVideoThumbnailUrl(video.id);
+  const [thumbSrc, setThumbSrc] = useState(proxyThumbUrl);
+  const [thumbFailed, setThumbFailed] = useState(false);
+
   return (
     <Card className={`overflow-hidden transition hover:shadow-md cursor-pointer ${selected ? 'ring-2 ring-primary' : ''}`} onClick={onView}>
       <div className="relative aspect-video bg-muted group">
-        {video.thumbnailUrl ? (
-          <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+        {!thumbFailed ? (
+          <img
+            src={thumbSrc}
+            alt=""
+            className="w-full h-full object-cover"
+            onError={() => {
+              // If proxy failed and we have a CDN URL, try that; otherwise show placeholder
+              if (thumbSrc === proxyThumbUrl && video.thumbnailUrl) {
+                setThumbSrc(video.thumbnailUrl);
+              } else {
+                setThumbFailed(true);
+              }
+            }}
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center"><Video className="h-8 w-8 text-muted-foreground/30" /></div>
         )}

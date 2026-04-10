@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Loader2, Search, Package, Check } from 'lucide-react';
 import { resourceLibraryService, type ProductResource } from '@/services/resourceLibraryService';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ProductPickerDialogProps {
   open: boolean;
@@ -19,6 +20,8 @@ interface ProductPickerDialogProps {
 }
 
 export function ProductPickerDialog({ open, onClose, onSelect }: ProductPickerDialogProps) {
+  const { t } = useLanguage();
+  const pp = (t as any).productPicker || {} as any;
   const [products, setProducts] = useState<ProductResource[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -59,14 +62,14 @@ export function ProductPickerDialog({ open, onClose, onSelect }: ProductPickerDi
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="h-5 w-5 text-primary" />
-            Select Product from Library
+            {pp.title || "Select Product from Library"}
           </DialogTitle>
         </DialogHeader>
 
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search products..."
+            placeholder={pp.searchPlaceholder || "Search products..."}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pl-9"
@@ -80,7 +83,7 @@ export function ProductPickerDialog({ open, onClose, onSelect }: ProductPickerDi
             </div>
           ) : products.length === 0 ? (
             <div className="text-center py-10 text-sm text-muted-foreground">
-              No products found. Add products in the Library first.
+              {pp.noProducts || "No products found. Add products in the Library first."}
             </div>
           ) : (
             products.map(p => {
@@ -106,7 +109,7 @@ export function ProductPickerDialog({ open, onClose, onSelect }: ProductPickerDi
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-medium text-foreground truncate">{p.productName || 'Untitled'}</h4>
+                        <h4 className="text-sm font-medium text-foreground truncate">{p.productName || (pp.untitled || 'Untitled')}</h4>
                         {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
@@ -126,9 +129,9 @@ export function ProductPickerDialog({ open, onClose, onSelect }: ProductPickerDi
         </div>
 
         <div className="flex justify-end gap-2 pt-3 border-t">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>{pp.cancel || "Cancel"}</Button>
           <Button onClick={handleConfirm} disabled={!selected}>
-            Select Product
+            {pp.selectProduct || "Select Product"}
           </Button>
         </div>
       </DialogContent>

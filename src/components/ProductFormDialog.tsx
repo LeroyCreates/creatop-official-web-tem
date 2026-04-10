@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, Package, Plus, X } from 'lucide-react';
 import { resourceLibraryService, type ProductResource } from '@/services/resourceLibraryService';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ProductFormDialogProps {
   open: boolean;
@@ -26,6 +27,8 @@ function parseJsonArray(val?: string): string[] {
 
 export const ProductFormDialog = ({ open, onClose, product, onSaved }: ProductFormDialogProps) => {
   const { toast } = useToast();
+  const { t } = useLanguage();
+  const pf = (t as any).productForm || {} as any;
   const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState('');
@@ -65,7 +68,7 @@ export const ProductFormDialog = ({ open, onClose, product, onSaved }: ProductFo
   };
 
   const save = async () => {
-    if (!name.trim()) { toast({ title: 'Product name required', variant: 'destructive' }); return; }
+    if (!name.trim()) { toast({ title: pf.productNameRequired || 'Product name required', variant: 'destructive' }); return; }
     setSaving(true);
     try {
       const data: Partial<ProductResource> = {
@@ -84,15 +87,15 @@ export const ProductFormDialog = ({ open, onClose, product, onSaved }: ProductFo
 
       if (product?.id) {
         await resourceLibraryService.updateProducts([{ ...data, id: product.id }]);
-        toast({ title: 'Product updated' });
+        toast({ title: pf.productUpdated || 'Product updated' });
       } else {
         await resourceLibraryService.createProducts([data]);
-        toast({ title: 'Product created' });
+        toast({ title: pf.productCreated || 'Product created' });
       }
       onSaved?.();
       onClose();
     } catch (e: any) {
-      toast({ title: 'Failed to save', description: e.message, variant: 'destructive' });
+      toast({ title: pf.failedToSave || 'Failed to save', description: e.message, variant: 'destructive' });
     } finally { setSaving(false); }
   };
 
@@ -116,7 +119,7 @@ export const ProductFormDialog = ({ open, onClose, product, onSaved }: ProductFo
           </div>
         ))}
         <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => addItem(items, setItems)}>
-          <Plus className="h-3 w-3 mr-1" /> Add
+          <Plus className="h-3 w-3 mr-1" /> {pf.add || 'Add'}
         </Button>
       </div>
     </div>
@@ -127,61 +130,61 @@ export const ProductFormDialog = ({ open, onClose, product, onSaved }: ProductFo
       <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Package className="h-5 w-5" /> {product ? 'Edit Product' : 'Add Product'}
+            <Package className="h-5 w-5" /> {product ? (pf.editProduct || 'Edit Product') : (pf.addProduct || 'Add Product')}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">Product Name *</Label>
-              <Input value={name} onChange={e => setName(e.target.value)} placeholder="Product name" className="h-8 text-xs mt-1" />
+              <Label className="text-xs">{pf.productNameLabel || "Product Name *"}</Label>
+              <Input value={name} onChange={e => setName(e.target.value)} placeholder={pf.productNamePlaceholder || "Product name"} className="h-8 text-xs mt-1" />
             </div>
             <div>
-              <Label className="text-xs">Brand</Label>
-              <Input value={brand} onChange={e => setBrand(e.target.value)} placeholder="Brand name" className="h-8 text-xs mt-1" />
+              <Label className="text-xs">{pf.brand || "Brand"}</Label>
+              <Input value={brand} onChange={e => setBrand(e.target.value)} placeholder={pf.brandPlaceholder || "Brand name"} className="h-8 text-xs mt-1" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">Category</Label>
-              <Input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Beauty" className="h-8 text-xs mt-1" />
+              <Label className="text-xs">{pf.category || "Category"}</Label>
+              <Input value={category} onChange={e => setCategory(e.target.value)} placeholder={pf.categoryPlaceholder || "e.g. Beauty"} className="h-8 text-xs mt-1" />
             </div>
             <div>
-              <Label className="text-xs">Price</Label>
-              <Input value={price} onChange={e => setPrice(e.target.value)} placeholder="0.00" type="number" className="h-8 text-xs mt-1" />
+              <Label className="text-xs">{pf.price || "Price"}</Label>
+              <Input value={price} onChange={e => setPrice(e.target.value)} placeholder={pf.pricePlaceholder || "0.00"} type="number" className="h-8 text-xs mt-1" />
             </div>
           </div>
 
           <div>
-            <Label className="text-xs">Description</Label>
-            <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Product description..." className="text-xs mt-1 resize-none" rows={2} />
+            <Label className="text-xs">{pf.description || "Description"}</Label>
+            <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={pf.descriptionPlaceholder || "Product description..."} className="text-xs mt-1 resize-none" rows={2} />
           </div>
 
           <div>
-            <Label className="text-xs">Target Audience</Label>
-            <Input value={audience} onChange={e => setAudience(e.target.value)} placeholder="Who is this for?" className="h-8 text-xs mt-1" />
+            <Label className="text-xs">{pf.targetAudience || "Target Audience"}</Label>
+            <Input value={audience} onChange={e => setAudience(e.target.value)} placeholder={pf.targetAudiencePlaceholder || "Who is this for?"} className="h-8 text-xs mt-1" />
           </div>
 
           <div>
-            <Label className="text-xs">Competitive Advantage</Label>
-            <Textarea value={advantage} onChange={e => setAdvantage(e.target.value)} placeholder="What makes it special?" className="text-xs mt-1 resize-none" rows={2} />
+            <Label className="text-xs">{pf.competitiveAdvantage || "Competitive Advantage"}</Label>
+            <Textarea value={advantage} onChange={e => setAdvantage(e.target.value)} placeholder={pf.competitiveAdvantagePlaceholder || "What makes it special?"} className="text-xs mt-1 resize-none" rows={2} />
           </div>
 
           <div>
-            <Label className="text-xs">Product URL</Label>
-            <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." className="h-8 text-xs mt-1" />
+            <Label className="text-xs">{pf.productUrl || "Product URL"}</Label>
+            <Input value={url} onChange={e => setUrl(e.target.value)} placeholder={pf.productUrlPlaceholder || "https://..."} className="h-8 text-xs mt-1" />
           </div>
 
-          <ListEditor items={features} setItems={setFeatures} label="Features" placeholder="Feature..." />
-          <ListEditor items={sellingPoints} setItems={setSellingPoints} label="Selling Points" placeholder="Selling point..." />
+          <ListEditor items={features} setItems={setFeatures} label={pf.features || "Features"} placeholder={pf.featurePlaceholder || "Feature..."} />
+          <ListEditor items={sellingPoints} setItems={setSellingPoints} label={pf.sellingPoints || "Selling Points"} placeholder={pf.sellingPointPlaceholder || "Selling point..."} />
 
           <div className="flex justify-end gap-2 pt-2 border-t border-border">
-            <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={onClose}>{pf.cancel || "Cancel"}</Button>
             <Button size="sm" onClick={save} disabled={saving}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              {product ? 'Save Changes' : 'Create Product'}
+              {product ? (pf.saveChanges || 'Save Changes') : (pf.createProduct || 'Create Product')}
             </Button>
           </div>
         </div>

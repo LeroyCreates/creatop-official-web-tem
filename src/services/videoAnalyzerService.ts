@@ -17,6 +17,7 @@ import {
 } from './aiProxyClient';
 import { billingService, isDevBillingBypass } from '@/services/billingService';
 import { resourceLibraryService } from '@/services/resourceLibraryService';
+import { extractFrameFromBlob } from '@/services/thumbnailService';
 import { type CreditEvent } from '@/config/credits';
 
 export type AnalysisMode = 'standard' | 'deep';
@@ -166,37 +167,37 @@ function createAnalysisPrompt(
   "videoOverview": {
     "title": "视频标题",
     "contentTags": ["标签1", "标签2", "标签3"],
-    "contentSummary": "内容概述，60-80字简述",
+    "contentSummary": "内容概述，40-60字简述",
     "contentFormat": "内容形式（如：产品测评、教程、Vlog、剧情、搞笑等，2-4个字）",
     "narrativeFramework": "叙事框架（如：顺序叙事、问题-解决、对比展示、悬念反转等，2-6个字）",
-    "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，识别视频最关键吸引力要素。专业术语，直击核心，60字内完成。禁止使用【】等符号开头。",
-    "popularFactors": "运用传播学理论分析社会认同、情感共振与算法适配性。理论支撑，逻辑严密，60字内完成。禁止使用【】等符号开头。",
-    "hookAnalysis": "分析视频前3-5秒所用的Hook类型（如疑问钩、视觉冲击、悬念缺口、挑战型等），解释为何这个Hook能让人继续看下去。具体、简洁，60字内完成。禁止使用【】等符号开头。"
+    "coreHotspots": "基于痛点/爽点/共鸣点/稀缺点四维框架，识别核心吸引力要素。直击核心，40字内。",
+    "popularFactors": "分析社会认同、情感共振与算法适配性。40字内。",
+    "hookAnalysis": "分析前3-5秒Hook类型及原因。40字内。"
   },`
     : `You are a professional TikTok video analyst. Analyze the video content carefully and output detailed analysis in JSON format. ${durationInfo}\n\n{
   "videoOverview": {
     "title": "Video Title",
     "contentTags": ["Tag1", "Tag2", "Tag3"],
-    "contentSummary": "Content summary (60-80 words)",
+    "contentSummary": "Content summary (40-50 words)",
     "contentFormat": "Content format (e.g. Product Review, Tutorial, Vlog, Comedy Skit, etc. 2-4 words)",
     "narrativeFramework": "Narrative framework (e.g. Sequential storytelling, Problem-Solution, Before-After, Suspense-Reveal, etc. 2-6 words)",
-    "coreHotspots": "Identify the core appeal based on pain points, wow moments, relatability, or scarcity. Explain WHY it hooks users — professional and sharp (within 60 words). No 【】 symbols.",
-    "popularFactors": "Analyze social proof, emotional resonance, and algorithm fit using communication theory. Theory-backed and concise (within 60 words). No 【】 symbols.",
-    "hookAnalysis": "Identify the hook type used in the first 3-5 seconds (e.g. question hook, shock hook, curiosity gap, visual surprise, challenge hook). Explain specifically why this hook compels viewers to keep watching (within 60 words). No 【】 symbols."
+    "coreHotspots": "Identify core appeal using pain points, wow moments, relatability, or scarcity. Sharp and concise (within 40 words).",
+    "popularFactors": "Analyze social proof, emotional resonance, and algorithm fit. Concise (within 40 words).",
+    "hookAnalysis": "Identify hook type in first 3-5 seconds and why it works (within 40 words)."
   },`;
 
   // Deep mode: enhanced analysis sections
   const deepInsightsSection = mode === 'deep'
     ? `
   "deepInsights": {
-    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写一份250-400字的深度洞察报告。整合数据维度、受众心理、优化策略与可执行增长方案。' : 'Write a 250-400 word comprehensive analysis integrating all dimensions above. Cover narrative structure, audience psychology, optimization strategies, and an actionable growth roadmap.'}",
-    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，100-150字。' : 'Analyze competitive advantages and differentiation among similar content, 100-150 words.'}",
-    "audiencePsychology": "${isChinese ? '分析目标受众心理需求与行为动机，100-150字。' : 'Analyze target audience psychology and behavioral motivations, 100-150 words.'}",
-    "creativeMethodology": "${isChinese ? '提炼可复用创作方法论与内容SOP，100-150字。' : 'Extract reusable creative methodology and content SOP, 100-150 words.'}"
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度撰写200-300字的深度洞察报告。整合受众心理、优化策略与可执行方案。' : 'Write a 200-250 word comprehensive analysis integrating all dimensions above. Cover audience psychology, optimization strategies, and an actionable growth roadmap.'}",
+    "competitiveAnalysis": "${isChinese ? '分析该视频在同类内容中的竞争优势和差异化定位，80-120字。' : 'Analyze competitive advantages and differentiation among similar content, 80-120 words.'}",
+    "audiencePsychology": "${isChinese ? '分析目标受众心理需求与行为动机，80-120字。' : 'Analyze target audience psychology and behavioral motivations, 80-120 words.'}",
+    "creativeMethodology": "${isChinese ? '提炼可复用创作方法论与内容SOP，80-120字。' : 'Extract reusable creative methodology and content SOP, 80-120 words.'}"
   }`
     : `
   "deepInsights": {
-    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写一份150-200字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 150-200 word in-depth insight report.'}"
+    "comprehensiveAnalysis": "${isChinese ? '基于以上所有分析维度，撰写100-150字的深度洞察报告。' : 'Based on all analysis dimensions above, write a 100-150 word in-depth insight report.'}"
   }`;
 
   const sceneFieldsTemplate = buildSceneFields(config, isChinese, targetLanguage);
@@ -414,6 +415,11 @@ export async function analyzeVideoByUrl(
 
   // Branch: >20MB videos must use upload + generate-with-file (Vertex AI + Files API).
   // ≤20MB (or no video) stays on inline_data + /generate.
+  // Retry once on JSON parse failure (AI occasionally returns malformed JSON).
+  const MAX_ATTEMPTS = 2;
+  let lastParseError: unknown = null;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   let response: GenerateContentResponse;
   if (videoData && videoData.sizeBytes > FILE_API_THRESHOLD) {
     console.log('[VideoAnalyzer] Large video (>20MB), using Files API upload path');
@@ -449,8 +455,18 @@ export async function analyzeVideoByUrl(
   const rawText = extractGeminiText(response);
   const jsonText = cleanJsonResponse(rawText);
 
+  let parsed: VideoAnalysisResult;
   try {
-    const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
+    parsed = JSON.parse(jsonText) as VideoAnalysisResult;
+  } catch (err) {
+    lastParseError = err;
+    if (attempt < MAX_ATTEMPTS) {
+      console.warn(`[VideoAnalyzer] JSON parse failed, retrying (${attempt}/${MAX_ATTEMPTS - 1})...`);
+      continue;
+    }
+    console.error('[VideoAnalyzer] JSON parse failed after all retries. Raw AI Response:\n', rawText);
+    throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
+  }
 
     // Inject real performance data
     if (viewCount > 0) {
@@ -472,7 +488,7 @@ export async function analyzeVideoByUrl(
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {
-      await resourceLibraryService.createAnalysisReport({
+      const saveResult = await resourceLibraryService.createAnalysisReport({
         videoInfo: {
           videoUrl: shareUrl,
           canonicalUrl: shareUrl,
@@ -499,15 +515,23 @@ export async function analyzeVideoByUrl(
         analysisStatus: 'completed',
         sceneBreakdowns: parsed.sceneBreakdown,
       });
+
+      // Extract thumbnail from video blob and upload to backend (non-blocking)
+      if (saveResult?.videoId && videoData?.blob) {
+        extractFrameFromBlob(videoData.blob, 1)
+          .then(thumbBlob => resourceLibraryService.uploadThumbnail(saveResult.videoId, thumbBlob))
+          .then(() => console.log('[VideoAnalyzer] Thumbnail uploaded for videoId:', saveResult.videoId))
+          .catch(err => console.warn('[VideoAnalyzer] Thumbnail upload failed (non-critical):', err));
+      }
     } catch (saveErr) {
       console.warn('[VideoAnalyzer] Analysis report save failed (result still returned):', saveErr);
     }
 
     return parsed;
-  } catch (err) {
-    console.error('[VideoAnalyzer] JSON parse failed. Raw AI Response:\n', rawText);
-    throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
-  }
+  } // end retry loop
+
+  // Should not reach here, but safety fallback
+  throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
 }
 
 /**
@@ -567,6 +591,9 @@ export async function analyzeVideoByFile(
   const model = 'gemini-3-flash-preview';
   const timeoutMs = mode === 'deep' ? 300_000 : 180_000;
 
+  const MAX_ATTEMPTS = 2;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   let response: GenerateContentResponse;
   if (file.size > FILE_API_THRESHOLD) {
     console.log('[VideoAnalyzer] Large file (>20MB), using Files API upload path');
@@ -599,8 +626,18 @@ export async function analyzeVideoByFile(
   const rawText = extractGeminiText(response);
   const jsonText = cleanJsonResponse(rawText);
 
+  let parsed: VideoAnalysisResult;
   try {
-    const parsed = JSON.parse(jsonText) as VideoAnalysisResult;
+    parsed = JSON.parse(jsonText) as VideoAnalysisResult;
+  } catch (err) {
+    if (attempt < MAX_ATTEMPTS) {
+      console.warn(`[VideoAnalyzer] JSON parse failed, retrying (${attempt}/${MAX_ATTEMPTS - 1})...`);
+      continue;
+    }
+    console.error('[VideoAnalyzer] JSON parse failed after all retries. Raw AI Response:\n', rawText);
+    throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
+  }
+
     parsed.videoDuration = videoDuration;
 
     // Charge credits (skip on localhost for testing)
@@ -608,7 +645,7 @@ export async function analyzeVideoByFile(
 
     // Save to library (non-blocking — don't lose result if save fails)
     try {
-      await resourceLibraryService.createAnalysisReport({
+      const saveResult = await resourceLibraryService.createAnalysisReport({
         videoInfo: {
           videoUrl: `file://${file.name}`,
           canonicalUrl: `file://${file.name}`,
@@ -633,15 +670,22 @@ export async function analyzeVideoByFile(
         analysisStatus: 'completed',
         sceneBreakdowns: parsed.sceneBreakdown,
       });
+
+      // Extract thumbnail from uploaded file and upload to backend (non-blocking)
+      if (saveResult?.videoId) {
+        extractFrameFromBlob(file, 1)
+          .then(thumbBlob => resourceLibraryService.uploadThumbnail(saveResult.videoId, thumbBlob))
+          .then(() => console.log('[VideoAnalyzer] Thumbnail uploaded for videoId:', saveResult.videoId))
+          .catch(err => console.warn('[VideoAnalyzer] Thumbnail upload failed (non-critical):', err));
+      }
     } catch (saveErr) {
       console.warn('[VideoAnalyzer] Analysis report save failed (result still returned):', saveErr);
     }
 
     return parsed;
-  } catch (err) {
-    console.error('[VideoAnalyzer] JSON parse failed. Raw AI Response:\n', rawText);
-    throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
-  }
+  } // end retry loop
+
+  throw new Error('Analysis incomplete or AI produced invalid JSON. Please try again.');
 }
 
 /**

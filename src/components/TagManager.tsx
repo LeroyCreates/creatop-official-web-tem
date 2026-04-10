@@ -10,6 +10,7 @@ import { Plus, Trash2, Edit2, Check, X, FolderOpen, Tag } from 'lucide-react';
 import { resourceLibraryService, type TagInfo, type TagCategory } from '@/services/resourceLibraryService';
 import { getTagColorClass } from './TagSelector';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const PRESET_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'gray'];
 
@@ -20,6 +21,8 @@ interface TagManagerProps {
 
 export const TagManager = ({ open, onClose }: TagManagerProps) => {
   const { toast } = useToast();
+  const { t } = useLanguage();
+  const tm = (t as any).tagManager || {} as any;
   const [categories, setCategories] = useState<TagCategory[]>([]);
   const [tags, setTags] = useState<TagInfo[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
@@ -41,7 +44,7 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
       ]);
       setCategories(catRes.records);
       setTags(tagRes.records);
-    } catch { toast({ title: 'Failed to load tags', variant: 'destructive' }); }
+    } catch { toast({ title: tm.failedToLoadTags || 'Failed to load tags', variant: 'destructive' }); }
     finally { setLoading(false); }
   }, [toast]);
 
@@ -58,8 +61,8 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
       await resourceLibraryService.createTagCategories([{ tagCategoryName: newCategoryName.trim(), status: 1 }]);
       setNewCategoryName('');
       await loadData();
-      toast({ title: 'Category created' });
-    } catch { toast({ title: 'Failed', variant: 'destructive' }); }
+      toast({ title: tm.categoryCreated || 'Category created' });
+    } catch { toast({ title: tm.failed || 'Failed', variant: 'destructive' }); }
   };
 
   const deleteCategory = async (id: number) => {
@@ -67,7 +70,7 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
       await resourceLibraryService.deleteTagCategories([id]);
       if (selectedCategoryId === id) setSelectedCategoryId(null);
       await loadData();
-    } catch { toast({ title: 'Failed', variant: 'destructive' }); }
+    } catch { toast({ title: tm.failed || 'Failed', variant: 'destructive' }); }
   };
 
   // ── Tag CRUD ──
@@ -82,15 +85,15 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
       }]);
       setNewTagName('');
       await loadData();
-      toast({ title: 'Tag created' });
-    } catch { toast({ title: 'Failed', variant: 'destructive' }); }
+      toast({ title: tm.tagCreated || 'Tag created' });
+    } catch { toast({ title: tm.failed || 'Failed', variant: 'destructive' }); }
   };
 
   const deleteTag = async (id: number) => {
     try {
       await resourceLibraryService.deleteTags([id]);
       await loadData();
-    } catch { toast({ title: 'Failed', variant: 'destructive' }); }
+    } catch { toast({ title: tm.failed || 'Failed', variant: 'destructive' }); }
   };
 
   const saveTagEdit = async (id: number) => {
@@ -99,28 +102,28 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
       await resourceLibraryService.updateTags([{ id, tagName: editingTagName.trim() }]);
       setEditingTagId(null);
       await loadData();
-    } catch { toast({ title: 'Failed', variant: 'destructive' }); }
+    } catch { toast({ title: tm.failed || 'Failed', variant: 'destructive' }); }
   };
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Tag className="h-5 w-5" /> Manage Tags</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Tag className="h-5 w-5" /> {tm.title || "Manage Tags"}</DialogTitle>
         </DialogHeader>
 
         <div className="flex-1 flex gap-4 min-h-0 overflow-hidden">
           {/* Left: Categories */}
           <div className="w-48 shrink-0 flex flex-col border-r border-border pr-3 overflow-y-auto">
             <div className="text-xs font-semibold text-muted-foreground uppercase mb-2 flex items-center gap-1">
-              <FolderOpen className="h-3 w-3" /> Categories
+              <FolderOpen className="h-3 w-3" /> {tm.categories || "Categories"}
             </div>
 
             <button
               onClick={() => setSelectedCategoryId(null)}
               className={`text-left text-xs px-2 py-1.5 rounded-md mb-0.5 transition ${selectedCategoryId === null ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted text-foreground'}`}
             >
-              All Tags ({tags.length})
+              {tm.allTags || "All Tags"} ({tags.length})
             </button>
 
             {categories.map(cat => (
@@ -134,7 +137,7 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
 
             <div className="flex gap-1 mt-2">
               <Input
-                placeholder="New category..."
+                placeholder={tm.newCategoryPlaceholder || "New category..."}
                 value={newCategoryName}
                 onChange={e => setNewCategoryName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addCategory()}
@@ -186,25 +189,25 @@ export const TagManager = ({ open, onClose }: TagManagerProps) => {
                   )}
                 </div>
               ))}
-              {filteredTags.length === 0 && <p className="text-xs text-muted-foreground py-4">No tags yet</p>}
+              {filteredTags.length === 0 && <p className="text-xs text-muted-foreground py-4">{tm.noTagsYet || "No tags yet"}</p>}
             </div>
 
             {/* Add new tag */}
             <div className="border-t border-border pt-3 mt-auto">
               <div className="flex items-center gap-2">
                 <Input
-                  placeholder="New tag name..."
+                  placeholder={tm.newTagPlaceholder || "New tag name..."}
                   value={newTagName}
                   onChange={e => setNewTagName(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && addTag()}
                   className="h-8 text-xs flex-1"
                 />
                 <Button size="sm" className="h-8 text-xs" onClick={addTag}>
-                  <Plus className="h-3 w-3 mr-1" /> Add
+                  <Plus className="h-3 w-3 mr-1" /> {tm.add || "Add"}
                 </Button>
               </div>
               <div className="flex items-center gap-1.5 mt-2">
-                <span className="text-[10px] text-muted-foreground">Color:</span>
+                <span className="text-[10px] text-muted-foreground">{tm.colorLabel || "Color:"}</span>
                 {PRESET_COLORS.map(c => (
                   <button
                     key={c}

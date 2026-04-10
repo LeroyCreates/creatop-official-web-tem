@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Coins, AlertTriangle, ArrowRight } from 'lucide-react';
 import { type CreditEvent } from '@/config/credits';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface InsufficientCreditsDialogProps {
   open: boolean;
@@ -28,6 +29,8 @@ export const InsufficientCreditsDialog = ({
   giftBalance = 0,
   rechargeBalance = 0,
 }: InsufficientCreditsDialogProps) => {
+  const { t } = useLanguage();
+  const ic = (t as any).insufficientCredits || {} as any;
 
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : onClose())}>
@@ -41,35 +44,35 @@ export const InsufficientCreditsDialog = ({
         </div>
 
         <div className="px-6 pt-10 pb-2 text-center space-y-1">
-          <DialogTitle className="text-lg font-bold text-foreground">Insufficient Credits</DialogTitle>
+          <DialogTitle className="text-lg font-bold text-foreground">{ic.title || "Insufficient Credits"}</DialogTitle>
           {eventLabel && (
             <div className="text-xs text-muted-foreground mt-1">
-              Action: <span className="font-medium text-foreground">{eventLabel}</span>
+              {ic.action || "Action:"} <span className="font-medium text-foreground">{eventLabel}</span>
             </div>
           )}
           <div className="text-sm text-muted-foreground mt-2">
-            You need <span className="font-bold text-destructive">{required} CR</span> but only have <span className="font-bold text-foreground">{balance} CR</span>.
+            {ic.youNeed || "You need"} <span className="font-bold text-destructive">{required} {ic.cr || "CR"}</span> {ic.butOnlyHave || "but only have"} <span className="font-bold text-foreground">{balance} {ic.cr || "CR"}</span>.
           </div>
         </div>
 
         {/* Balance Breakdown */}
         <div className="px-6 py-4 mx-6 my-2 bg-muted/50 rounded-xl border border-border/50 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Gift Credits</span>
-            <span className="font-semibold text-foreground">{giftBalance} CR</span>
+            <span className="text-muted-foreground">{ic.giftCredits || "Gift Credits"}</span>
+            <span className="font-semibold text-foreground">{giftBalance} {ic.cr || "CR"}</span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Purchased Credits</span>
-            <span className="font-semibold text-foreground">{rechargeBalance} CR</span>
+            <span className="text-muted-foreground">{ic.purchasedCredits || "Purchased Credits"}</span>
+            <span className="font-semibold text-foreground">{rechargeBalance} {ic.cr || "CR"}</span>
           </div>
           <div className="flex items-center justify-between text-sm border-t border-border pt-2">
             <div className="flex items-center gap-1 text-muted-foreground font-semibold uppercase tracking-wider text-[10px]">
-              <Coins className="h-3 w-3" /> Total
+              <Coins className="h-3 w-3" /> {ic.total || "Total"}
             </div>
-            <span className="text-xl font-black text-foreground">{balance} CR</span>
+            <span className="text-xl font-black text-foreground">{balance} {ic.cr || "CR"}</span>
           </div>
           <div className="text-xs text-destructive font-medium text-center pt-1">
-            Shortfall: {Math.max(0, required - balance)} CR
+            {ic.shortfall || "Shortfall:"} {Math.max(0, required - balance)} {ic.cr || "CR"}
           </div>
         </div>
 
@@ -81,14 +84,14 @@ export const InsufficientCreditsDialog = ({
               window.location.href = '/settings';
             }}
           >
-            Upgrade Plan <ArrowRight className="h-4 w-4" />
+            {ic.upgradePlan || "Upgrade Plan"} <ArrowRight className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             className="h-11 w-full rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={onClose}
           >
-            Maybe Later
+            {ic.maybeLater || "Maybe Later"}
           </Button>
         </div>
 

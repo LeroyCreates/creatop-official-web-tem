@@ -19,21 +19,28 @@ export function extractThumbnail(tikHubMeta: any): string | null {
 }
 
 /**
- * Extract a frame from a video URL using canvas
- * Returns a data URL (base64 JPEG)
+ * Extract a frame from a video Blob using canvas.
+ * Returns a JPEG Blob suitable for upload.
  */
-export function extractVideoFrame(
-  videoUrl: string,
-  timeSeconds: number = 1
-): Promise<string> {
+export function extractFrameFromBlob(
+  videoBlob: Blob,
+  timeSeconds: number = 1,
+  quality: number = 0.85
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(videoBlob);
     const video = document.createElement('video');
     video.crossOrigin = 'anonymous';
     video.muted = true;
     video.preload = 'metadata';
 
+    const cleanup = () => {
+      URL.revokeObjectURL(objectUrl);
+      video.src = '';
+      video.remove();
+    };
+
     video.onloadedmetadata = () => {
-      // Clamp time to video duration
       const seekTime = Math.min(timeSeconds, video.duration - 0.1);
       video.currentTime = Math.max(0, seekTime);
     };
@@ -44,33 +51,27 @@ export function extractVideoFrame(
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas context not available'));
-          return;
-        }
+        if (!ctx) { cleanup(); reject(new Error('Canvas context not available')); return; }
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        resolve(dataUrl);
+        canvas.toBlob(
+          (blob) => {
+            cleanup();
+            if (blob) resolve(blob);
+            else reject(new Error('Canvas toBlob returned null'));
+          },
+          'image/jpeg',
+          quality
+        );
       } catch (err) {
+        cleanup();
         reject(err);
-      } finally {
-        video.src = '';
-        video.remove();
       }
     };
 
-    video.onerror = () => {
-      reject(new Error('Failed to load video for thumbnail extraction'));
-      video.remove();
-    };
+    video.onerror = () => { cleanup(); reject(new Error('Failed to load video blob for thumbnail')); };
 
-    // Timeout after 10 seconds
-    setTimeout(() => {
-      reject(new Error('Thumbnail extraction timed out'));
-      video.src = '';
-      video.remove();
-    }, 10000);
+    setTimeout(() => { cleanup(); reject(new Error('Thumbnail extraction timed out')); }, 15000);
 
-    video.src = videoUrl;
+    video.src = objectUrl;
   });
 }

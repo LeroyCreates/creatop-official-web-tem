@@ -187,6 +187,16 @@ export const resourceLibraryService = {
     return buildBackendUrl(`/reslibrary/video/thumbnail/${videoId}`);
   },
 
+  async uploadThumbnail(videoId: number | string, imageBlob: Blob): Promise<void> {
+    const formData = new FormData();
+    formData.append('videoId', String(videoId));
+    formData.append('file', imageBlob, `thumb_${videoId}.jpg`);
+    await fetchBackend('/reslibrary/video/thumbnail/upload', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
   async downloadVideo(videoId: number): Promise<void> {
     const auth = getStoredAuth();
     const url = buildBackendUrl(`/reslibrary/video/download/${videoId}`);

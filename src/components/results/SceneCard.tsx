@@ -270,6 +270,23 @@ function formatTimeRange(start: number, end: number): string {
   return `${fmt(start)}-${fmt(end)}`;
 }
 
+/** Normalize text for comparison — strip whitespace, punctuation, case */
+function normalizeForCompare(text: string): string {
+  return text.replace(/[\s\p{P}]/gu, '').toLowerCase();
+}
+
+/** Check if two texts are substantially similar (same content, minor formatting differences) */
+function isSimilarText(a: string, b: string): boolean {
+  const na = normalizeForCompare(a);
+  const nb = normalizeForCompare(b);
+  if (na === nb) return true;
+  // If >80% overlap by length ratio, treat as same
+  if (na.length === 0 || nb.length === 0) return false;
+  const shorter = Math.min(na.length, nb.length);
+  const longer = Math.max(na.length, nb.length);
+  return shorter / longer > 0.8 && na.includes(nb.slice(0, Math.floor(nb.length * 0.7)));
+}
+
 function AnalysisScene({
   timeRange, duration, sceneDescription, characterActions,
   originalDialogue, translatedDialogue, chineseDialogue, subtitleText, productionTips,
@@ -344,8 +361,8 @@ function AnalysisScene({
             </div>
           )}
 
-          {/* Translated Dialogue — violet */}
-          {resolvedTranslation && resolvedTranslation !== originalDialogue && (
+          {/* Translated Dialogue — violet (hidden when same language / similar to original) */}
+          {resolvedTranslation && originalDialogue && !isSimilarText(resolvedTranslation, originalDialogue) && (
             <div className="rounded-xl bg-violet-50/40 dark:bg-violet-950/10 border border-violet-100/50 dark:border-violet-900/20 px-4 py-3">
               <span className="text-xs font-bold text-violet-700 dark:text-violet-400 block mb-1">{L.translatedDialogue}</span>
               <p className="text-sm text-foreground leading-relaxed">{resolvedTranslation}</p>
@@ -409,7 +426,7 @@ function ScriptScene({
         <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/20 px-4 py-3">
           <span className="text-xs font-bold text-amber-700 dark:text-amber-400 block mb-1">Dialogue</span>
           <p className="text-sm italic text-foreground">"{originalDialogue}"</p>
-          {resolvedTranslation && resolvedTranslation !== originalDialogue && (
+          {resolvedTranslation && originalDialogue && !isSimilarText(resolvedTranslation, originalDialogue) && (
             <p className="text-xs text-muted-foreground mt-1">{resolvedTranslation}</p>
           )}
         </div>

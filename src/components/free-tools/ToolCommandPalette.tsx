@@ -21,7 +21,8 @@ interface ToolCommandPaletteProps {
  */
 export const ToolCommandPalette = ({ open, onOpenChange }: ToolCommandPaletteProps) => {
   const navigate = useNavigate();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const tcp = (t as any).toolCommandPalette || {} as any;
   const { favorites, recents, trackRecent } = useToolPrefs();
   const [query, setQuery] = useState("");
 
@@ -67,7 +68,7 @@ export const ToolCommandPalette = ({ open, onOpenChange }: ToolCommandPalettePro
           <Command.Input
             value={query}
             onValueChange={setQuery}
-            placeholder="Search 16 free tools…"
+            placeholder={tcp.searchPlaceholder || "Search 16 free tools…"}
             className="flex h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           <kbd className="hidden rounded border border-border/60 bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
@@ -77,14 +78,14 @@ export const ToolCommandPalette = ({ open, onOpenChange }: ToolCommandPalettePro
 
         <Command.List className="max-h-[60vh] overflow-y-auto p-2">
           <Command.Empty className="py-8 text-center text-sm text-muted-foreground">
-            No tools matched “{query}”.
+            {(tcp.noResults || 'No tools matched “{query}”.').replace('{query}', query)}
           </Command.Empty>
 
           {!query && recentTools.length > 0 && (
             <Command.Group
               heading={
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Clock className="h-3 w-3" /> Recent
+                  <Clock className="h-3 w-3" /> {tcp.recent || "Recent"}
                 </span>
               }
             >
@@ -106,7 +107,7 @@ export const ToolCommandPalette = ({ open, onOpenChange }: ToolCommandPalettePro
             <Command.Group
               heading={
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Star className="h-3 w-3" /> Favorites
+                  <Star className="h-3 w-3" /> {tcp.favorites || "Favorites"}
                 </span>
               }
             >
@@ -127,7 +128,7 @@ export const ToolCommandPalette = ({ open, onOpenChange }: ToolCommandPalettePro
           <Command.Group
             heading={
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <Sparkles className="h-3 w-3" /> All Tools
+                <Sparkles className="h-3 w-3" /> {tcp.allTools || "All Tools"}
               </span>
             }
           >

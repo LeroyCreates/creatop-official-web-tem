@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Loader2, Search, FileText, Check } from 'lucide-react';
 import { resourceLibraryService, type ScriptResource } from '@/services/resourceLibraryService';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ScriptPickerDialogProps {
   open: boolean;
@@ -19,6 +20,8 @@ interface ScriptPickerDialogProps {
 }
 
 export function ScriptPickerDialog({ open, onClose, onSelect }: ScriptPickerDialogProps) {
+  const { t } = useLanguage();
+  const sp = (t as any).scriptPicker || {} as any;
   const [scripts, setScripts] = useState<ScriptResource[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -59,14 +62,14 @@ export function ScriptPickerDialog({ open, onClose, onSelect }: ScriptPickerDial
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            Select Reference Script
+            {sp.title || "Select Reference Script"}
           </DialogTitle>
         </DialogHeader>
 
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search scripts..."
+            placeholder={sp.searchPlaceholder || "Search scripts..."}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pl-9"
@@ -80,7 +83,7 @@ export function ScriptPickerDialog({ open, onClose, onSelect }: ScriptPickerDial
             </div>
           ) : scripts.length === 0 ? (
             <div className="text-center py-10 text-sm text-muted-foreground">
-              No scripts found. Generate scripts first to build your library.
+              {sp.noScripts || "No scripts found. Generate scripts first to build your library."}
             </div>
           ) : (
             scripts.map(s => {
@@ -95,12 +98,12 @@ export function ScriptPickerDialog({ open, onClose, onSelect }: ScriptPickerDial
                     <FileText className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-medium text-foreground truncate">{s.scriptTitle || 'Untitled'}</h4>
+                        <h4 className="text-sm font-medium text-foreground truncate">{s.scriptTitle || (sp.untitled || 'Untitled')}</h4>
                         {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
                         {s.scriptType && <Badge variant="outline" className="text-[9px]">{s.scriptType}</Badge>}
-                        {s.wordCount != null && <span className="text-[10px] text-muted-foreground">{s.wordCount} words</span>}
+                        {s.wordCount != null && <span className="text-[10px] text-muted-foreground">{s.wordCount} {sp.words || "words"}</span>}
                         {s.createTime && <span className="text-[10px] text-muted-foreground">{new Date(s.createTime).toLocaleDateString()}</span>}
                       </div>
                       {s.scriptContent && (
@@ -115,9 +118,9 @@ export function ScriptPickerDialog({ open, onClose, onSelect }: ScriptPickerDial
         </div>
 
         <div className="flex justify-end gap-2 pt-3 border-t">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>{sp.cancel || "Cancel"}</Button>
           <Button onClick={handleConfirm} disabled={!selected}>
-            Use as Reference
+            {sp.useAsReference || "Use as Reference"}
           </Button>
         </div>
       </DialogContent>
